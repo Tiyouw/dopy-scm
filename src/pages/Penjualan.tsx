@@ -1,5 +1,6 @@
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { toISO } from '../domain/dates';
 import { allSkus, skuPrice } from '../domain/inventory';
 import { sell, stockOf } from '../domain/ops';
@@ -148,6 +149,7 @@ function SaleDetail({ db, sale, title }: { db: DB; sale: Sale; title?: string })
                 <span key={c.lotId} className="rounded-md bg-cream px-1.5 py-0.5 font-mono text-[11px]">{c.batchNo} −{c.qty}</span>
               ))}
             </div>
+            <Link to={`/stok?item=${encodeURIComponent(l.skuKey)}`} className="mt-1 inline-block text-xs font-bold text-caramel-600 underline" data-testid="see-batch">Lihat sisa batch di Stok &amp; Batch →</Link>
           </div>
         ))}
         <div className="flex justify-between border-t border-cream-200 pt-2 font-extrabold"><span>Total</span><span>{fmtRp(sale.total)}</span></div>

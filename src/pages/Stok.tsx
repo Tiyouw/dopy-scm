@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { daysBetween, today } from '../domain/dates';
 import { allSkus, bulkKey, fifoOrder, lotKey } from '../domain/inventory';
-import { opname, stockOf } from '../domain/ops';
+import { batchUsage, lastChangedItem, opname, stockOf } from '../domain/ops';
 import { FORMS, type DB } from '../domain/types';
 import { mutate, useDB, useRole } from '../data/store';
-import { attempt, Badge, Btn, Card, Empty, Field, fmtDate, fmtNum, inputCls, PageHeader, Table, Tabs, downloadCsv } from '../ui/kit';
+import { attempt, Badge, Btn, Card, cx, Empty, Field, fmtDate, fmtNum, inputCls, PageHeader, Table, Tabs, downloadCsv } from '../ui/kit';
 import { label, MOVE_LABEL } from '../ui/names';
 
 type Tab = 'batch' | 'kartu' | 'opname';
@@ -26,7 +27,17 @@ export default function Stok() {
   const db = useDB();
   const role = useRole();
   const [tab, setTab] = useState<Tab>('batch');
-  const [key, setKey] = useState('S|arabika|roast|p200');
+  const [params, setParams] = useSearchParams();
+  // Open on the item in the URL, else on whatever was sold/produced last, so a fresh sale is visible right away.
+  const [key, setKeyState] = useState(() => params.get('item') ?? lastChangedItem(db) ?? 'S|arabika|roast|p200');
+  const urlItem = params.get('item');
+  useEffect(() => {
+    if (urlItem && urlItem !== key) setKeyState(urlItem);
+  }, [urlItem]); // eslint-disable-line react-hooks/exhaustive-deps
+  const setKey = (k: string) => {
+    setKeyState(k);
+    setParams({ item: k }, { replace: true });
+  };
   const items: { id: Tab; label: string }[] = [{ id: 'batch', label: 'Batch FIFO' }, { id: 'kartu', label: 'Kartu stok' }];
   if (role !== 'kasir') items.push({ id: 'opname', label: 'Stock opname' });
   return (
@@ -43,27 +54,52 @@ export default function Stok() {
 
 function Batches({ db, itemKey }: { db: DB; itemKey: string }) {
   const [showEmpty, setShowEmpty] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
   const ref = today();
   const lots = fifoOrder(db.lots.filter((l) => lotKey(l) === itemKey && (showEmpty || l.qtyLeft > 1e-9)));
   const active = lots.filter((l) => l.qtyLeft > 1e-9);
   return (
     <Card title={`${label(db, itemKey)} — total ${fmtNum(stockOf(db, itemKey), itemKey.startsWith('B') ? 2 : 0)} ${itemKey.startsWith('B') ? 'kg' : 'pcs'}`} actions={<label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={showEmpty} onChange={(e) => setShowEmpty(e.target.checked)} /> Tampilkan batch habis</label>} pad={false}>
+      <p className="border-b border-cream-200 px-4 py-2 text-xs text-espresso-600">Setiap penjualan dan produksi memotong batch paling atas (tertua) dulu. <b>Terpakai</b> = total keluar dari batch itu; ketuk baris untuk melihat riwayatnya. Baris berwarna = dipotong hari ini.</p>
       {lots.length === 0 ? <div className="p-4"><Empty>Belum ada batch.</Empty></div> : (
         <Table>
-          <thead><tr><th>FIFO</th><th>No. batch</th><th>Tgl produksi/terima</th><th className="text-right">Awal</th><th className="text-right">Sisa</th><th>Kedaluwarsa</th></tr></thead>
+          <thead><tr><th>FIFO</th><th>No. batch</th><th>Tgl produksi/terima</th><th className="text-right">Awal</th><th className="text-right">Terpakai</th><th className="text-right">Sisa</th><th>Mutasi terakhir</th><th>Kedaluwarsa</th></tr></thead>
           <tbody data-testid="batch-table">
             {lots.map((l) => {
               const days = daysBetween(ref, l.expiry);
               const order = active.indexOf(l);
+              const u = batchUsage(db, l.id);
+              const last = u.log[0];
+              const d = l.unit === 'kg' ? 2 : 0;
+              const isOpen = open === l.id;
+              const fresh = last && last.qty < 0 && last.date === ref;
               return (
-                <tr key={l.id} className={l.qtyLeft <= 1e-9 ? 'opacity-50' : ''}>
-                  <td>{order === 0 ? <Badge tone="roast">Keluar dulu</Badge> : order > 0 ? `#${order + 1}` : '-'}</td>
-                  <td className="font-mono text-xs">{l.batchNo}{l.form === 'green' && l.kind === 'bulk' && <span className="ml-1">{l.sorted ? <Badge tone="good">sortasi</Badge> : <Badge tone="warn">belum sortasi</Badge>}</span>}</td>
-                  <td>{fmtDate(l.date)}</td>
-                  <td className="text-right">{fmtNum(l.qtyIn, l.unit === 'kg' ? 2 : 0)}</td>
-                  <td className="text-right font-bold">{fmtNum(l.qtyLeft, l.unit === 'kg' ? 2 : 0)}</td>
-                  <td>{fmtDate(l.expiry)} {l.qtyLeft > 0 && <Badge tone={days < 0 ? 'bad' : days <= db.settings.nearExpiryDays ? 'warn' : 'default'}>{days < 0 ? 'lewat' : `${days} hr`}</Badge>}</td>
-                </tr>
+                <Fragment key={l.id}>
+                  <tr className={cx(l.qtyLeft <= 1e-9 && 'opacity-50', fresh && 'bg-caramel-100/50', 'cursor-pointer')} onClick={() => setOpen(isOpen ? null : l.id)} data-testid={`batch-row-${l.batchNo}`}>
+                    <td>{order === 0 ? <Badge tone="roast">Keluar dulu</Badge> : order > 0 ? `#${order + 1}` : '-'}</td>
+                    <td className="font-mono text-xs">{l.batchNo}{l.form === 'green' && l.kind === 'bulk' && <span className="ml-1">{l.sorted ? <Badge tone="good">sortasi</Badge> : <Badge tone="warn">belum sortasi</Badge>}</span>}</td>
+                    <td>{fmtDate(l.date)}</td>
+                    <td className="text-right">{fmtNum(l.qtyIn, d)}</td>
+                    <td className="text-right text-berry" data-testid="batch-used">{u.used > 0 ? `−${fmtNum(u.used, d)}` : '0'}</td>
+                    <td className="text-right font-bold" data-testid="batch-left">{fmtNum(l.qtyLeft, d)}</td>
+                    <td className="text-xs">{last ? <>{MOVE_LABEL[last.type]} <b className={last.qty < 0 ? 'text-berry' : 'text-leaf'}>{last.qty > 0 ? '+' : '−'}{fmtNum(Math.abs(last.qty), d)}</b> · {fmtDate(last.date)}{fresh && <span className="ml-1"><Badge tone="warn">hari ini</Badge></span>}</> : '-'}</td>
+                    <td>{fmtDate(l.expiry)} {l.qtyLeft > 0 && <Badge tone={days < 0 ? 'bad' : days <= db.settings.nearExpiryDays ? 'warn' : 'default'}>{days < 0 ? 'lewat' : `${days} hr`}</Badge>}</td>
+                  </tr>
+                  {isOpen && (
+                    <tr className="bg-cream/60">
+                      <td colSpan={8}>
+                        <div className="py-1 text-xs" data-testid="batch-log">
+                          <div className="mb-1 font-bold">Riwayat batch {l.batchNo}: masuk {fmtNum(u.qtyIn, d)} · terpakai {fmtNum(u.used, d)} (terjual {fmtNum(u.sold, d)}) · sisa {fmtNum(u.left, d)} {l.unit}</div>
+                          <ul className="space-y-0.5">
+                            {u.log.slice(0, 30).map((m) => (
+                              <li key={m.id} className="flex gap-2"><span className="w-24 shrink-0">{fmtDate(m.date)}</span><span className="w-32 shrink-0">{MOVE_LABEL[m.type]}</span><b className={cx('w-16 shrink-0 text-right', m.qty < 0 ? 'text-berry' : 'text-leaf')}>{m.qty > 0 ? '+' : '−'}{fmtNum(Math.abs(m.qty), d)}</b><span className="font-mono text-espresso-600">{saleNo(db, m.ref)}</span></li>
+                            ))}
+                          </ul>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               );
             })}
           </tbody>
@@ -102,6 +138,10 @@ function StockCard({ db, itemKey }: { db: DB; itemKey: string }) {
       )}
     </Card>
   );
+}
+
+function saleNo(db: DB, ref: string) {
+  return db.sales.find((x) => x.id === ref)?.no ?? ref;
 }
 
 const REASONS = ['Kemasan rusak/bocor', 'Selisih hitung fisik', 'Sampel/tester', 'Hilang', 'Kedaluwarsa dibuang'];

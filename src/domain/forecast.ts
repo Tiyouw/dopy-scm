@@ -74,8 +74,11 @@ export function evaluate(series: number[], forecasts: (number | null)[], fromPer
   });
   const errs = rows.map((r) => r.errorPct).filter((e): e is number => e != null);
   const mape = errs.length ? errs.reduce((a, b) => a + b, 0) / errs.length : null;
+  // MAD (mean absolute deviation): average error in kg, easier to read than a percentage
+  const abs = rows.map((r) => r.absError).filter((e): e is number => e != null);
+  const mad = abs.length ? abs.reduce((a, b) => a + b, 0) / abs.length : null;
   const next = forecasts[series.length] ?? null;
-  return { rows, mape, n: errs.length, next };
+  return { rows, mape, mad, n: errs.length, next };
 }
 
 export function lewisCategory(mape: number | null): { label: string; tone: 'good' | 'ok' | 'warn' | 'bad' } {

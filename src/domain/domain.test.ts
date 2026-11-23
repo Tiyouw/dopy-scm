@@ -3,7 +3,7 @@ import { compareMethods, evaluate, lewisCategory, ses, sma, stdev, wma } from '.
 import { allocateFifo, afterSortasi, greenForRoast, groundFromRoast, rawGreenForRoast, roastFromGreen, bulkKey, skuKey } from './inventory';
 import { computeRecommendation, safetyAndRop } from './recommend';
 import { buildSeed, emptyDB, TABLE2 } from './seed';
-import { pack, receiveGreen, roast, sell, sortasi, stockOf, grind, opname } from './ops';
+import { batchUsage, lastChangedItem, pack, receiveGreen, roast, sell, sortasi, stockOf, grind, opname } from './ops';
 import { lastWeeks } from './dates';
 import { weeklyKg } from './analytics';
 
@@ -22,6 +22,7 @@ describe('SMA-4 — Tabel 2 proposal', () => {
     expect(ev.rows.slice(4).map((r) => r.absError)).toEqual([2.5, 0, 1.5, 1]);
     expect(ev.rows.slice(4).map((r) => r.errorPct)).toEqual([11.36, 0, 7.89, 4.76]);
     expect(ev.mape).toBeCloseTo(6.0025, 10);
+    expect(ev.mad).toBeCloseTo(1.25, 10); // (2,5 + 0 + 1,5 + 1) / 4 kg
     expect(ev.next).toBeCloseTo(20.5, 10);
     expect(lewisCategory(ev.mape).label).toMatch(/Sangat akurat/);
   });
@@ -133,6 +134,28 @@ describe('operations end to end', () => {
     const lot = db.lots.find((l) => l.kind === 'pack' && l.qtyLeft === 5)!;
     opname(db, { lotId: lot.id, actual: 4, reason: 'Kemasan rusak', date: '2025-01-08' });
     expect(stockOf(db, key)).toBe(4);
+  });
+});
+
+describe('kasir sale updates batches FIFO (Dewi #1)', () => {
+  it('a sale lowers the oldest batch first and shows up in its usage log', () => {
+    const db = buildSeed('2025-11-26');
+    const key = skuKey('robusta', 'roast', 'p500');
+    const lots = db.lots.filter((l) => l.kind === 'pack' && l.typeId === 'robusta' && l.form === 'roast' && l.packId === 'p500' && l.qtyLeft > 0)
+      .sort((a, b) => (a.date === b.date ? a.seq - b.seq : a.date < b.date ? -1 : 1));
+    expect(lots.length).toBeGreaterThan(0);
+    const oldest = lots[0];
+    const before = oldest.qtyLeft;
+    const stockBefore = stockOf(db, key);
+    const sale = sell(db, { customerId: 'c-umum', at: '2025-11-26T10:00', lines: [{ skuKey: key, qty: 1 }] });
+    expect(sale.lines[0].cuts[0].lotId).toBe(oldest.id);
+    expect(db.lots.find((l) => l.id === oldest.id)!.qtyLeft).toBe(before - 1);
+    expect(stockOf(db, key)).toBe(stockBefore - 1);
+    const u = batchUsage(db, oldest.id);
+    expect(u.left).toBe(before - 1);
+    expect(u.used).toBe(u.qtyIn - u.left);
+    expect(u.log[0]).toMatchObject({ type: 'sale', qty: -1, ref: sale.id });
+    expect(lastChangedItem(db)).toBe(key);
   });
 });
 

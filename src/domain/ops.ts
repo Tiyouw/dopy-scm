@@ -223,3 +223,18 @@ export function skuKeyOf(typeId: string, form: Form, packId: string) {
 export function activeLotsFifo(db: DB, key: string) {
   return fifoOrder(lotsOf(db, key));
 }
+
+/** Per-batch usage: what went in, what was taken out (sales, production, opname) and its movement log, newest first. */
+export function batchUsage(db: DB, lotId: string) {
+  const lot = db.lots.find((l) => l.id === lotId);
+  if (!lot) throw new OpError('Batch tidak ditemukan');
+  const log = db.movements.filter((m) => m.lotId === lotId);
+  const out = r3(-log.filter((m) => m.qty < 0).reduce((a, m) => a + m.qty, 0));
+  const sold = r3(-log.filter((m) => m.type === 'sale').reduce((a, m) => a + m.qty, 0));
+  return { qtyIn: lot.qtyIn, used: out, sold, left: lot.qtyLeft, log: [...log].reverse() };
+}
+
+/** The item whose stock changed most recently (used to open Stok & Batch on what was just sold or produced). */
+export function lastChangedItem(db: DB): string | undefined {
+  return db.movements[db.movements.length - 1]?.itemKey;
+}

@@ -8,6 +8,49 @@ let state: DB | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
+/*
+ * Cross-tab sync. Each tab keeps the DB in memory; without this, a sale made as Kasir in one tab
+ * stayed invisible in another tab (e.g. Owner on Stok & Batch) until a manual reload.
+ * After every save we tell the other tabs, and they re-read IndexedDB. We also re-read when a tab
+ * comes back into view, as a fallback where BroadcastChannel is missing.
+ */
+const channel: BroadcastChannel | null = (() => {
+  try {
+    return typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dopy-scm-db') : null;
+  } catch {
+    return null;
+  }
+})();
+let lastSaved = 0;
+function persist(db: DB): Promise<void> {
+  const stamp = Date.now();
+  lastSaved = stamp;
+  return repo
+    .save(db)
+    .then(() => channel?.postMessage({ type: 'saved', stamp }))
+    .catch(() => undefined);
+}
+export async function reloadFromStorage(): Promise<void> {
+  if (!state) return;
+  try {
+    const loaded = await repo.load();
+    if (loaded && loaded.version === DB_VERSION) {
+      state = loaded;
+      emit();
+    }
+  } catch {
+    /* keep the in-memory copy */
+  }
+}
+channel?.addEventListener('message', (e) => {
+  if (e.data?.type === 'saved' && e.data.stamp !== lastSaved) void reloadFromStorage();
+});
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void reloadFromStorage();
+  });
+}
+
 export async function initStore(): Promise<void> {
   let loaded: DB | null = null;
   try {
@@ -44,15 +87,15 @@ export function mutate<T>(fn: (db: DB) => T): T {
   const out = fn(draft);
   state = draft;
   emit();
-  void repo.save(draft).catch(() => undefined);
+  void persist(draft);
   return out;
 }
 
 export async function resetDemo(): Promise<void> {
   await repo.clear().catch(() => undefined);
   state = buildSeed();
-  await repo.save(state).catch(() => undefined);
   emit();
+  await persist(state);
 }
 
 /* ---------- session (demo roles) ---------- */
