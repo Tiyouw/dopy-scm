@@ -7,3 +7,4 @@ playwright-report
 
 .vercel
 .env*
+docs/PRD.html
