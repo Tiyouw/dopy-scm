@@ -14,3 +14,5 @@ td, th { font-variant-numeric: tabular-nums; }
   body { background: white; }
   .print\:hidden { display: none !important; }
 }
+/* grid/flex children must be allowed to shrink so wide tables scroll inside their card */
+.grid > *, main { min-width: 0; }

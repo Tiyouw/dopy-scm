@@ -1,4 +1,153 @@
-import { PageHeader } from '../ui/kit';
+import { useMemo, useState } from 'react';
+import { daysBetween, today } from '../domain/dates';
+import { allSkus, bulkKey, fifoOrder, lotKey } from '../domain/inventory';
+import { opname, stockOf } from '../domain/ops';
+import { FORMS, type DB } from '../domain/types';
+import { mutate, useDB, useRole } from '../data/store';
+import { attempt, Badge, Btn, Card, Empty, Field, fmtDate, fmtNum, inputCls, PageHeader, Table, Tabs, downloadCsv } from '../ui/kit';
+import { label, MOVE_LABEL } from '../ui/names';
+
+type Tab = 'batch' | 'kartu' | 'opname';
+
+function ItemSelect({ db, value, onChange }: { db: DB; value: string; onChange: (v: string) => void }) {
+  return (
+    <select className={inputCls} value={value} onChange={(e) => onChange(e.target.value)} aria-label="Item" name="item">
+      <optgroup label="SKU kemasan">
+        {allSkus(db.settings).map((s) => <option key={s.key} value={s.key}>{label(db, s.key)} · {stockOf(db, s.key)} pcs</option>)}
+      </optgroup>
+      <optgroup label="Curah (kg)">
+        {FORMS.flatMap((f) => db.settings.coffeeTypes.map((t) => bulkKey(f, t.id))).map((k) => <option key={k} value={k}>{label(db, k)} · {fmtNum(stockOf(db, k), 1)} kg</option>)}
+      </optgroup>
+    </select>
+  );
+}
+
 export default function Stok() {
-  return <PageHeader title="Stok" subtitle="Segera hadir." />;
+  const db = useDB();
+  const role = useRole();
+  const [tab, setTab] = useState<Tab>('batch');
+  const [key, setKey] = useState('S|arabika|roast|p200');
+  const items: { id: Tab; label: string }[] = [{ id: 'batch', label: 'Batch FIFO' }, { id: 'kartu', label: 'Kartu stok' }];
+  if (role !== 'kasir') items.push({ id: 'opname', label: 'Stock opname' });
+  return (
+    <div>
+      <PageHeader title="Stok & Batch" subtitle="Batch per SKU dengan urutan FIFO, kartu stok (riwayat mutasi), dan penyesuaian stock opname." />
+      <Tabs value={tab} onChange={setTab} items={items} />
+      <div className="mb-4 max-w-xl"><ItemSelect db={db} value={key} onChange={setKey} /></div>
+      {tab === 'batch' && <Batches db={db} itemKey={key} />}
+      {tab === 'kartu' && <StockCard db={db} itemKey={key} />}
+      {tab === 'opname' && <Opname db={db} itemKey={key} />}
+    </div>
+  );
+}
+
+function Batches({ db, itemKey }: { db: DB; itemKey: string }) {
+  const [showEmpty, setShowEmpty] = useState(false);
+  const ref = today();
+  const lots = fifoOrder(db.lots.filter((l) => lotKey(l) === itemKey && (showEmpty || l.qtyLeft > 1e-9)));
+  const active = lots.filter((l) => l.qtyLeft > 1e-9);
+  return (
+    <Card title={`${label(db, itemKey)} — total ${fmtNum(stockOf(db, itemKey), itemKey.startsWith('B') ? 2 : 0)} ${itemKey.startsWith('B') ? 'kg' : 'pcs'}`} actions={<label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={showEmpty} onChange={(e) => setShowEmpty(e.target.checked)} /> Tampilkan batch habis</label>} pad={false}>
+      {lots.length === 0 ? <div className="p-4"><Empty>Belum ada batch.</Empty></div> : (
+        <Table>
+          <thead><tr><th>FIFO</th><th>No. batch</th><th>Tgl produksi/terima</th><th className="text-right">Awal</th><th className="text-right">Sisa</th><th>Kedaluwarsa</th></tr></thead>
+          <tbody data-testid="batch-table">
+            {lots.map((l) => {
+              const days = daysBetween(ref, l.expiry);
+              const order = active.indexOf(l);
+              return (
+                <tr key={l.id} className={l.qtyLeft <= 1e-9 ? 'opacity-50' : ''}>
+                  <td>{order === 0 ? <Badge tone="roast">Keluar dulu</Badge> : order > 0 ? `#${order + 1}` : '-'}</td>
+                  <td className="font-mono text-xs">{l.batchNo}{l.form === 'green' && l.kind === 'bulk' && <span className="ml-1">{l.sorted ? <Badge tone="good">sortasi</Badge> : <Badge tone="warn">belum sortasi</Badge>}</span>}</td>
+                  <td>{fmtDate(l.date)}</td>
+                  <td className="text-right">{fmtNum(l.qtyIn, l.unit === 'kg' ? 2 : 0)}</td>
+                  <td className="text-right font-bold">{fmtNum(l.qtyLeft, l.unit === 'kg' ? 2 : 0)}</td>
+                  <td>{fmtDate(l.expiry)} {l.qtyLeft > 0 && <Badge tone={days < 0 ? 'bad' : days <= db.settings.nearExpiryDays ? 'warn' : 'default'}>{days < 0 ? 'lewat' : `${days} hr`}</Badge>}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </Table>
+      )}
+    </Card>
+  );
+}
+
+function StockCard({ db, itemKey }: { db: DB; itemKey: string }) {
+  const rows = useMemo(() => {
+    const ms = db.movements.filter((m) => m.itemKey === itemKey);
+    let bal = 0;
+    return ms.map((m) => ({ ...m, bal: (bal = Math.round((bal + m.qty) * 1000) / 1000) })).reverse();
+  }, [db, itemKey]);
+  const unit = itemKey.startsWith('B') ? 'kg' : 'pcs';
+  const d = unit === 'kg' ? 2 : 0;
+  return (
+    <Card title={`Kartu stok: ${label(db, itemKey)}`} actions={<button className="text-xs font-bold text-caramel" onClick={() => downloadCsv(`kartu-stok-${itemKey.replace(/\|/g, '-')}.csv`, [['Tanggal', 'Jenis', 'No batch', 'Masuk', 'Keluar', 'Saldo', 'Ref', 'Catatan'], ...[...rows].reverse().map((r) => [r.date, MOVE_LABEL[r.type], r.batchNo, r.qty > 0 ? r.qty : '', r.qty < 0 ? -r.qty : '', r.bal, r.ref, r.note ?? ''])])}>Ekspor CSV</button>} pad={false}>
+      {rows.length === 0 ? <div className="p-4"><Empty>Belum ada mutasi.</Empty></div> : (
+        <Table className="max-h-[70vh] overflow-y-auto">
+          <thead><tr><th>Tanggal</th><th>Mutasi</th><th>No. batch</th><th className="text-right">Masuk</th><th className="text-right">Keluar</th><th className="text-right">Saldo ({unit})</th></tr></thead>
+          <tbody data-testid="stock-card">
+            {rows.slice(0, 300).map((r) => (
+              <tr key={r.id}>
+                <td>{fmtDate(r.date)}</td>
+                <td>{MOVE_LABEL[r.type]}{r.note ? <span className="block text-xs text-espresso-600">{r.note}</span> : null}</td>
+                <td className="font-mono text-xs">{r.batchNo}</td>
+                <td className="text-right text-leaf">{r.qty > 0 ? fmtNum(r.qty, d) : ''}</td>
+                <td className="text-right text-berry">{r.qty < 0 ? fmtNum(-r.qty, d) : ''}</td>
+                <td className="text-right font-bold">{fmtNum(r.bal, d)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      )}
+    </Card>
+  );
+}
+
+const REASONS = ['Kemasan rusak/bocor', 'Selisih hitung fisik', 'Sampel/tester', 'Hilang', 'Kedaluwarsa dibuang'];
+
+function Opname({ db, itemKey }: { db: DB; itemKey: string }) {
+  const lots = fifoOrder(db.lots.filter((l) => lotKey(l) === itemKey && l.qtyLeft > 1e-9));
+  const [lotId, setLotId] = useState('');
+  const lot = lots.find((l) => l.id === lotId) ?? lots[0];
+  const [actual, setActual] = useState('');
+  const [reason, setReason] = useState(REASONS[0]);
+  const [note, setNote] = useState('');
+  const adj = [...db.adjustments].reverse().slice(0, 20);
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Card title="Penyesuaian stok">
+        {!lot ? <Empty>Tidak ada batch aktif untuk item ini.</Empty> : (
+          <form className="space-y-3" data-testid="form-opname" onSubmit={(e) => {
+            e.preventDefault();
+            const r = attempt(() => mutate((d) => opname(d, { lotId: lot.id, actual: Number(actual), reason: note ? `${reason}: ${note}` : reason, date: today() })), 'Stock opname tersimpan');
+            if (r) { setActual(''); setNote(''); }
+          }}>
+            <Field label="Batch">
+              <select className={inputCls} value={lot.id} onChange={(e) => setLotId(e.target.value)}>
+                {lots.map((l) => <option key={l.id} value={l.id}>{l.batchNo} · sisa sistem {fmtNum(l.qtyLeft, l.unit === 'kg' ? 2 : 0)} {l.unit}</option>)}
+              </select>
+            </Field>
+            <Field label={`Jumlah fisik (${lot.unit})`}>
+              <input className={inputCls} type="number" step={lot.unit === 'kg' ? '0.01' : '1'} min="0" required value={actual} onChange={(e) => setActual(e.target.value)} name="actual" />
+            </Field>
+            <Field label="Alasan">
+              <select className={inputCls} value={reason} onChange={(e) => setReason(e.target.value)} name="reason">{REASONS.map((r) => <option key={r}>{r}</option>)}</select>
+            </Field>
+            <Field label="Catatan (opsional)"><input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+            {actual !== '' && <div className="rounded-xl bg-cream p-3 text-sm">Selisih: <b>{fmtNum(Number(actual) - lot.qtyLeft, lot.unit === 'kg' ? 2 : 0)} {lot.unit}</b></div>}
+            <Btn type="submit" className="w-full">Simpan penyesuaian</Btn>
+          </form>
+        )}
+      </Card>
+      <Card title="Riwayat stock opname" pad={false}>
+        {adj.length === 0 ? <div className="p-4"><Empty>Belum ada penyesuaian.</Empty></div> : (
+          <Table>
+            <thead><tr><th>Tanggal</th><th>Batch</th><th className="text-right">Sistem → Fisik</th><th>Alasan</th></tr></thead>
+            <tbody>{adj.map((a) => <tr key={a.id}><td>{fmtDate(a.date)}</td><td className="font-mono text-xs">{a.batchNo}</td><td className="text-right">{fmtNum(a.before, 2)} → <b>{fmtNum(a.after, 2)}</b></td><td>{a.reason}</td></tr>)}</tbody>
+          </Table>
+        )}
+      </Card>
+    </div>
+  );
 }

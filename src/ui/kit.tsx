@@ -172,3 +172,4 @@ export function downloadCsv(filename: string, rows: (string | number)[][]) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+export { fmtDate, fmtShort } from '../domain/dates';
