@@ -103,7 +103,7 @@ test('Reset data demo rebuilds the seed', async ({ page }) => {
   await expect(page.getByRole('cell', { name: 'E2E-RESET' })).toBeVisible();
   await page.goto('/pengaturan');
   page.once('dialog', (d) => d.accept());
-  await page.getByTestId('reset-demo').last().click();
+  await page.locator('main').getByTestId('reset-demo').click();
   await expect(page.getByText('Data demo sudah di-reset')).toBeVisible();
   await page.goto('/penerimaan');
   await expect(page.getByRole('cell', { name: 'E2E-RESET' })).toHaveCount(0);
