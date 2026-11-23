@@ -8,3 +8,8 @@ playwright-report
 .vercel
 .env*
 docs/PRD.html
+docs/RINGKASAN-DEMO.html
+tsconfig.tsbuildinfo
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
