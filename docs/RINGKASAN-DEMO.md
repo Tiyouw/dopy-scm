@@ -50,7 +50,7 @@ Dopy Coffee Roastery (Jember) mencatat stok secara manual, FIFO tidak konsisten,
 
 **Datanya disimpan di mana? Kenapa tiap HP beda?** Demo menyimpan data di peramban masing-masing (IndexedDB), jadi tiap penguji punya data sendiri. Lapisan penyimpanan (`DataRepository`) sudah dipisah supaya bisa diganti database cloud.
 
-**Kodenya di mana, pakai apa?** Repositori GitHub *(link menyusul dari Owner)*. Stack: **React 18 + TypeScript + Vite + Tailwind CSS**, grafik Recharts, PWA (bisa dipasang di HP), di-deploy di **Vercel**. Logika di `src/domain/` (forecast.ts, inventory.ts, recommend.ts, ops.ts), halaman di `src/pages/`.
+**Kodenya di mana, pakai apa?** Repositori GitHub: **https://github.com/tiyouw/dopy-scm** (publik). Stack: **React 18 + TypeScript + Vite + Tailwind CSS**, grafik Recharts, PWA (bisa dipasang di HP), di-deploy di **Vercel**. Logika di `src/domain/` (forecast.ts, inventory.ts, recommend.ts, ops.ts), halaman di `src/pages/`.
 
 **Bagaimana mengujinya?** 17 unit test (Vitest), termasuk Tabel 2 → MAPE 6,0025%, dan 4 skenario e2e (Playwright) di layar laptop dan HP.
 

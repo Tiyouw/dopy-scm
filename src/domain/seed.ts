@@ -45,21 +45,21 @@ export function defaultSettings(): Settings {
 
 export function defaultSuppliers(): Supplier[] {
   return [
-    { id: 'sup-ara', name: 'KT Argopuro Arabika', kind: 'green', typeId: 'arabika', city: 'Panti, Jember', phone: '0812-3400-1101', leadTimeDays: 5 },
-    { id: 'sup-rob', name: 'UD Tani Makmur Silo', kind: 'green', typeId: 'robusta', city: 'Silo, Jember', phone: '0813-3600-2202', leadTimeDays: 3 },
-    { id: 'sup-lib', name: 'Koperasi Liberika Tempurejo', kind: 'green', typeId: 'liberika', city: 'Tempurejo, Jember', phone: '0852-3300-3303', leadTimeDays: 7 },
-    { id: 'sup-kms', name: 'CV Kemas Prima Jember', kind: 'packaging', city: 'Kaliwates, Jember', phone: '0331-480-404', leadTimeDays: 4 },
+    { id: 'sup-ara', name: 'KT Argopuro Arabika', kind: 'green', typeId: 'arabika', city: 'Panti, Jember', phone: '0812-xxxx-1101', leadTimeDays: 5 },
+    { id: 'sup-rob', name: 'UD Tani Makmur Silo', kind: 'green', typeId: 'robusta', city: 'Silo, Jember', phone: '0813-xxxx-2202', leadTimeDays: 3 },
+    { id: 'sup-lib', name: 'Koperasi Liberika Tempurejo', kind: 'green', typeId: 'liberika', city: 'Tempurejo, Jember', phone: '0852-xxxx-3303', leadTimeDays: 7 },
+    { id: 'sup-kms', name: 'CV Kemas Prima Jember', kind: 'packaging', city: 'Kaliwates, Jember', phone: '0331-xxx-404', leadTimeDays: 4 },
   ];
 }
 
 export function defaultCustomers(): Customer[] {
   return [
     { id: 'c-umum', name: 'Konsumen umum (walk-in)', segment: 'retail' },
-    { id: 'c-tegal', name: 'Kafe Tegal Boto', segment: 'b2b', phone: '0812-1111-0001' },
-    { id: 'c-kahur', name: 'Kedai Kahuripan', segment: 'b2b', phone: '0812-1111-0002' },
-    { id: 'c-seduh', name: 'Rumah Seduh Sumbersari', segment: 'b2b', phone: '0812-1111-0003' },
-    { id: 'c-ruang', name: 'Kopi Ruang Tengah', segment: 'b2b', phone: '0812-1111-0004' },
-    { id: 'c-tiga', name: 'Warung Tiga Biji', segment: 'b2b', phone: '0812-1111-0005' },
+    { id: 'c-tegal', name: 'Kafe Tegal Boto', segment: 'b2b', phone: '0812-xxxx-0001' },
+    { id: 'c-kahur', name: 'Kedai Kahuripan', segment: 'b2b', phone: '0812-xxxx-0002' },
+    { id: 'c-seduh', name: 'Rumah Seduh Sumbersari', segment: 'b2b', phone: '0812-xxxx-0003' },
+    { id: 'c-ruang', name: 'Kopi Ruang Tengah', segment: 'b2b', phone: '0812-xxxx-0004' },
+    { id: 'c-tiga', name: 'Warung Tiga Biji', segment: 'b2b', phone: '0812-xxxx-0005' },
   ];
 }
 

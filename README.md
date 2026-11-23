@@ -3,6 +3,7 @@
 Aplikasi demo untuk tugas Supply Chain Management (Kelompok 3) dengan studi kasus **Dopy Coffee Roastery, Jember**.
 
 - **URL live:** https://dopy-scm.vercel.app
+- **Kode:** https://github.com/tiyouw/dopy-scm
 - Bisa dipasang sebagai aplikasi (PWA): buka di Chrome/Safari, lalu pilih *Add to Home Screen* / *Instal aplikasi*.
 - Semua data adalah **data contoh** yang tersimpan di peramban masing-masing (IndexedDB). Setiap penguji punya data sendiri. Tombol **Reset data demo** membuat ulang data awal.
 
