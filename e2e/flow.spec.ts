@@ -71,13 +71,25 @@ test('receive → sortasi → sangrai → kemas → jual FIFO → forecast → r
   const table = page.getByTestId('sma-table');
   for (const v of ['19,50', '20,00', '20,50', '11,36', '7,89', '4,76']) await expect(table).toContainText(v);
   await expect(page.getByText('Sangat akurat (highly accurate)').first()).toBeVisible();
-  await expect(page.getByTestId('method-compare')).toContainText('Terbaik');
+  // comparison methods are secondary: collapsed until opened, SMA-4 marked as the one used
+  await expect(page.getByTestId('method-compare')).toBeHidden();
+  await expect(page.getByTestId('mad')).toHaveText('1,25 kg');
+  await page.getByTestId('method-compare-box').locator('summary').click();
+  await expect(page.getByTestId('method-compare')).toContainText('Dipakai');
+  await expect(page.getByTestId('compare-why')).toContainText('membuktikan pilihan SMA-4');
 
   // 7. Rekomendasi
   await page.goto('/rekomendasi');
   await expect(page.getByTestId('rec-roast')).toContainText('kg');
   await expect(page.getByTestId('rec-steps')).toContainText('SS = z × σ(permintaan mingguan) × √LT');
   await expect(page.getByTestId('rec-steps')).toContainText('roast ÷ yield ÷ (1 − sortasi)');
+  // every step and parameter carries a plain-language explanation (Dewi #2)
+  await expect(page.getByTestId('step-hint')).toHaveCount(11);
+  await expect(page.getByTestId('rec-steps').getByTestId('info')).toHaveCount(11);
+  for (const id of ['info-z', 'info-lt', 'info-yield', 'info-sortasi', 'info-giling', 'info-sigma']) await expect(page.getByTestId(id)).toHaveCount(1);
+  await page.getByTestId('info-z').locator('summary').click();
+  await expect(page.getByTestId('info-z')).toContainText('Rumus:');
+  await expect(page.getByTestId('info-z')).toContainText('Contoh:');
 
   expect(errors).toEqual([]);
 });
@@ -107,4 +119,40 @@ test('Reset data demo rebuilds the seed', async ({ page }) => {
   await expect(page.getByText('Data demo sudah di-reset')).toBeVisible();
   await page.goto('/penerimaan');
   await expect(page.getByRole('cell', { name: 'E2E-RESET' })).toHaveCount(0);
+});
+
+test('kasir sale cuts the oldest batch and Stok & Batch shows it, also in another tab (Dewi #1)', async ({ page, context }) => {
+  const key = 'S|robusta|roast|p500';
+  await page.goto('/');
+  await page.getByTestId('login-kasir').click();
+
+  // a second tab already open on Stok & Batch (e.g. owner checking stock)
+  const other = await context.newPage();
+  await other.goto(`/stok?item=${encodeURIComponent(key)}`);
+  const firstRow = other.getByTestId('batch-table').locator('tr').first();
+  const before = Number((await firstRow.getByTestId('batch-left').textContent())!.replace(/\./g, ''));
+  const oldestBatch = (await firstRow.locator('td').nth(1).textContent())!.trim().split(/\s/)[0];
+
+  await page.goto('/penjualan');
+  await page.getByTestId(`sku-${key}`).click();
+  await page.getByLabel('Jumlah').fill('2');
+  await page.getByTestId('pay').click();
+  await expect(page.getByTestId('sale-detail')).toContainText(`${oldestBatch} −2`);
+
+  // the other tab updates without a reload
+  await expect(other.getByTestId('batch-table').locator('tr').first().getByTestId('batch-left')).toHaveText(String(before - 2));
+
+  // the sale links straight to the right item, with "Terpakai" and a per-batch log
+  await page.getByTestId('see-batch').first().click();
+  await expect(page.getByRole('heading', { name: 'Stok & Batch' })).toBeVisible();
+  const row = page.getByTestId(`batch-row-${oldestBatch}`);
+  await expect(row.getByTestId('batch-left')).toHaveText(String(before - 2));
+  await expect(row).toContainText('Penjualan');
+  await expect(row).toContainText('hari ini');
+  await row.click();
+  await expect(page.getByTestId('batch-log')).toContainText(/INV-\d{6}-\d{4}/);
+
+  // and a fresh visit to Stok & Batch opens on the item just sold
+  await page.goto('/stok');
+  await expect(page.locator('select[name=item]')).toHaveValue(key);
 });

@@ -26,6 +26,7 @@ export default function Peramalan() {
   const [form, setForm] = useState<Form>('roast');
   const [typeId, setTypeId] = useState<string>('all');
   const [weeksN, setWeeksN] = useState(8);
+  const [showCompare, setShowCompare] = useState(false);
   const alpha = db.settings.sesAlpha;
   const target: Target = useMemo(() => (mode === 'sku' ? { kind: 'sku', key: sku } : { kind: 'form', form, typeId }), [mode, sku, form, typeId]);
   const { weeks, series, cmp } = useForecast(target, weeksN, alpha);
@@ -51,7 +52,7 @@ export default function Peramalan() {
     <div>
       <PageHeader
         title="Peramalan Permintaan"
-        subtitle="Simple Moving Average 4 minggu (SMA-4) sesuai proposal, dievaluasi dengan MAPE dan kriteria Lewis (1982), dibandingkan dengan WMA-4 dan Single Exponential Smoothing."
+        subtitle="Metode yang dipakai: Simple Moving Average 4 minggu (SMA-4), sesuai proposal. Akurasinya diukur dengan MAPE dan kriteria Lewis (1982). Hasil ramalan ini yang dipakai di menu Rekomendasi."
         actions={<button className="rounded-xl border border-cream-300 bg-white px-3 py-2 text-sm font-bold" onClick={() => downloadCsv(`peramalan-${title}.csv`, [['Minggu', 'Mulai', 'Aktual (kg)', 'Ramalan SMA-4 (kg)', 'Selisih absolut (kg)', 'Error (%)'], ...sma4.rows.map((r, i) => [r.period, weeks[i], r.actual, r.forecast ?? '', r.absError ?? '', r.errorPct ?? '']), [series.length + 1, addDays(weeks[weeks.length - 1], 7), '', sma4.next ?? '', '', ''], ['MAPE', '', '', '', '', sma4.mape ?? '']])}>Ekspor CSV</button>}
       />
       <Card className="mb-4">
@@ -125,36 +126,55 @@ export default function Peramalan() {
         </Card>
 
         <div className="space-y-4 lg:col-span-2">
-          <Card title="Perbandingan metode (MAPE)">
-            <div className="space-y-2" data-testid="method-compare">
-              {(Object.keys(cmp.res) as Method[]).map((m) => {
-                const r = cmp.res[m];
-                const best = cmp.best === m;
-                return (
-                  <div key={m} className={cx('flex items-center justify-between rounded-xl border p-3', best ? 'border-leaf bg-leaf-100' : 'border-cream-300')}>
-                    <div>
-                      <div className="font-extrabold">{m}{m === 'SES' ? ` (α = ${fmtNum(alpha, 2)})` : ''} {best && <Badge tone="good">Terbaik</Badge>}</div>
-                      <div className="text-xs text-espresso-600">Ramalan minggu ini: {fmtNum(r.next ?? 0)} kg</div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-lg font-extrabold tabular-nums">{fmtNum(r.mape ?? 0, 2)}%</div>
-                      <div className="text-[11px] text-espresso-600">{lewisCategory(r.mape).label.split(' (')[0]}</div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="mt-4">
-              <Field label={`Alpha SES: ${fmtNum(alpha, 2)}`}>
-                <input type="range" min="0.05" max="0.95" step="0.05" value={alpha} className="w-full accent-caramel" aria-label="Alpha SES" onChange={(e) => { const v = Number(e.target.value); mutate((d) => { d.settings.sesAlpha = v; }); }} />
-              </Field>
-              <p className="mt-2 text-xs text-espresso-600">WMA-4 memakai bobot 1, 2, 3, 4 (minggu terbaru terberat). SES: F(t+1) = α·D(t) + (1−α)·F(t), F(1) = D(1). Semua metode dievaluasi pada minggu 5 s.d. {series.length}.</p>
+          <Card title="Hasil ramalan SMA-4">
+            <div className="text-sm" data-testid="sma-summary">
+              <div className="text-xs font-semibold uppercase tracking-wide text-espresso-600">Ramalan minggu ini</div>
+              <div className="text-3xl font-extrabold tabular-nums">{fmtNum(sma4.next ?? 0)} kg</div>
+              <div className="mt-2 flex justify-between"><span>MAPE (rata-rata error %)</span><b>{fmtNum(sma4.mape ?? 0, 2)}%</b></div>
+              <div className="flex justify-between"><span>MAD (rata-rata meleset, kg)</span><b data-testid="mad">{fmtNum(sma4.mad ?? 0, 2)} kg</b></div>
+              <div className="mt-2"><Badge tone={lewis.tone}>{lewis.label}</Badge></div>
+              <p className="mt-2 text-xs text-espresso-600">SMA-4 dipilih di proposal karena sederhana, mudah dihitung pemilik tanpa software khusus, dan cocok untuk permintaan kopi yang relatif stabil dari minggu ke minggu.</p>
             </div>
           </Card>
+
+          <details className="rounded-2xl border border-cream-300 bg-white" data-testid="method-compare-box" open={showCompare} onToggle={(e) => setShowCompare((e.target as HTMLDetailsElement).open)}>
+            <summary className="cursor-pointer list-none px-4 py-3 font-bold [&::-webkit-details-marker]:hidden">
+              <span className="mr-1">{showCompare ? '▾' : '▸'}</span> Perbandingan akurasi (MAPE/MAD) <span className="block pl-4 text-xs font-normal text-espresso-600">pembanding saja, bukan metode utama</span>
+            </summary>
+            <div className="border-t border-cream-200 p-4">
+              <p className="mb-3 text-xs text-espresso-700" data-testid="compare-why">
+                <b>Kenapa ada metode lain?</b> Hanya untuk <b>membuktikan pilihan SMA-4 sudah tepat</b>: kita hitung error dua metode lain (WMA-4 dan SES) pada minggu yang sama. Kalau SMA-4 tetap &ldquo;sangat akurat&rdquo; (MAPE &lt; 10%), SMA-4 dipertahankan. Proposal §6.3 menyebut peramalan adaptif (WMA/Exponential Smoothing) sebagai pengembangan bila MAPE bulanan &gt; 10%. Ramalan yang dipakai sistem tetap SMA-4.
+              </p>
+              <div className="space-y-2" data-testid="method-compare">
+                {(Object.keys(cmp.res) as Method[]).map((m) => {
+                  const r = cmp.res[m];
+                  const best = cmp.best === m;
+                  return (
+                    <div key={m} className={cx('flex items-center justify-between rounded-xl border p-3', m === 'SMA-4' ? 'border-caramel bg-caramel-100/40' : 'border-cream-300')}>
+                      <div>
+                        <div className="font-extrabold">{m}{m === 'SES' ? ` (α = ${fmtNum(alpha, 2)})` : ''} {m === 'SMA-4' && <Badge tone="roast">Dipakai</Badge>} {best && <Badge tone="good">MAPE terkecil</Badge>}</div>
+                        <div className="text-xs text-espresso-600">Ramalan: {fmtNum(r.next ?? 0)} kg · MAD {fmtNum(r.mad ?? 0)} kg</div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-lg font-extrabold tabular-nums">{fmtNum(r.mape ?? 0, 2)}%</div>
+                        <div className="text-[11px] text-espresso-600">{lewisCategory(r.mape).label.split(' (')[0]}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="mt-4">
+                <Field label={`Alpha SES: ${fmtNum(alpha, 2)}`}>
+                  <input type="range" min="0.05" max="0.95" step="0.05" value={alpha} className="w-full accent-caramel" aria-label="Alpha SES" onChange={(e) => { const v = Number(e.target.value); mutate((d) => { d.settings.sesAlpha = v; }); }} />
+                </Field>
+                <p className="mt-2 text-xs text-espresso-600">WMA-4: rata-rata 4 minggu dengan bobot 1, 2, 3, 4 (minggu terbaru paling berat). SES: F(t+1) = α·D(t) + (1−α)·F(t), F(1) = D(1). MAPE = rata-rata error dalam %, MAD = rata-rata meleset dalam kg. Semua dihitung pada minggu 5 s.d. {series.length}. Garis WMA-4 dan SES muncul di grafik selama bagian ini terbuka.</p>
+              </div>
+            </div>
+          </details>
         </div>
       </div>
 
-      <Card title="Aktual vs ramalan (kg/minggu)" className="mt-4">
+      <Card title="Aktual vs ramalan SMA-4 (kg/minggu)" className="mt-4">
         <div className="h-72">
           <ResponsiveContainer>
             <LineChart data={chart} margin={{ left: -16, right: 8, top: 8 }}>
@@ -165,8 +185,8 @@ export default function Peramalan() {
               <Legend wrapperStyle={{ fontSize: 12 }} />
               <Line type="monotone" dataKey="Aktual" stroke="#2b1d16" strokeWidth={2.5} dot={{ r: 3 }} isAnimationActive={false} />
               <Line type="monotone" dataKey="SMA-4" stroke="#b8672e" strokeWidth={2} strokeDasharray="6 3" isAnimationActive={false} connectNulls />
-              <Line type="monotone" dataKey="WMA-4" stroke="#4f7a45" strokeWidth={1.5} strokeDasharray="2 3" isAnimationActive={false} connectNulls />
-              <Line type="monotone" dataKey="SES" stroke="#8a6f5f" strokeWidth={1.5} isAnimationActive={false} connectNulls />
+              {showCompare && <Line type="monotone" dataKey="WMA-4" stroke="#4f7a45" strokeWidth={1.5} strokeDasharray="2 3" isAnimationActive={false} connectNulls />}
+              {showCompare && <Line type="monotone" dataKey="SES" stroke="#8a6f5f" strokeWidth={1.5} isAnimationActive={false} connectNulls />}
             </LineChart>
           </ResponsiveContainer>
         </div>
