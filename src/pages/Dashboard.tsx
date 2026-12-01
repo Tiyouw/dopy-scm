@@ -1,7 +1,6 @@
 import { AlertTriangle, ArrowRight, Clock, Flame } from 'lucide-react';
-import { useMemo } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formStockKg, nearExpiryLots, recommendationFor, skuStatuses, thisWeek, weeklyRevenue } from '../domain/analytics';
 import { fmtShort, lastWeeks, today } from '../domain/dates';
 import { skuKey } from '../domain/inventory';
@@ -11,6 +10,11 @@ import { useDB, useRole } from '../data/store';
 import { Badge, Card, cx, fmtInt, fmtKg, fmtNum, fmtRp, PageHeader, Stat } from '../ui/kit';
 import { FORM_COLORS, formName, label, packName, typeName } from '../ui/names';
 import { ROLE_LABEL } from '../ui/Layout';
+
+// the chart library is big; load it after the numbers are on screen
+const StockChart = lazy(() => import('./DashboardCharts').then((m) => ({ default: m.StockChart })));
+const SalesChart = lazy(() => import('./DashboardCharts').then((m) => ({ default: m.SalesChart })));
+const ChartSlot = () => <div className="h-64 animate-pulse rounded-xl bg-cream/60" />;
 
 export default function Dashboard() {
   const db = useDB();
@@ -74,20 +78,7 @@ export default function Dashboard() {
         </Card>
 
         <Card title="Stok per bentuk & jenis (kg)" className="lg:col-span-2">
-          <div className="h-64">
-            <ResponsiveContainer>
-              <BarChart data={data.byType} margin={{ left: -16, right: 8, top: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#ece3d7" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip formatter={(v: number) => fmtKg(v, 1)} />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                {FORMS.map((f) => (
-                  <Bar key={f} dataKey={f} name={formName(db, f)} fill={FORM_COLORS[f]} radius={[6, 6, 0, 0]} isAnimationActive={false} />
-                ))}
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          <Suspense fallback={<ChartSlot />}><StockChart data={data.byType} forms={FORMS.map((f) => ({ key: f, name: formName(db, f) }))} /></Suspense>
         </Card>
       </div>
 
@@ -132,19 +123,7 @@ export default function Dashboard() {
       </div>
 
       <Card title="Penjualan mingguan (juta Rp)" className="mt-4">
-        <div className="h-64">
-          <ResponsiveContainer>
-            <BarChart data={data.sales} margin={{ left: -16, right: 8, top: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#ece3d7" vertical={false} />
-              <XAxis dataKey="label" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
-              <YAxis tick={{ fontSize: 12 }} />
-              <Tooltip formatter={(v: number) => `Rp${fmtNum(v, 2)} jt`} />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="b2bJt" stackId="a" name="Kafe langganan (B2B)" fill="#2b1d16" isAnimationActive={false} />
-              <Bar dataKey="retailJt" stackId="a" name="Konsumen akhir" fill="#b8672e" radius={[6, 6, 0, 0]} isAnimationActive={false} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+        <Suspense fallback={<ChartSlot />}><SalesChart data={data.sales} /></Suspense>
       </Card>
 
       <Card title="Stok per SKU (pcs kemasan)" className="mt-4" pad={false}>

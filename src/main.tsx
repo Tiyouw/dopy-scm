@@ -2,6 +2,8 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
+// font is bundled with the app (no Google Fonts request), so it is cached for offline use too
+import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import './index.css';
 import { initStore, onSaveConflict } from './data/store';
 import { toast } from './ui/kit';

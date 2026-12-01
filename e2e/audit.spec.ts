@@ -335,3 +335,20 @@ test('R1: a save made after another tab saved a newer copy is refused, not overw
   await expect.poll(async () => (await readDb(page)).receipts.some((r: { batchNo: string }) => r.batchNo === 'E2E-R1B')).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('R5: the font is served by the app itself and the chart library is not part of the first load', async ({ page, baseURL }) => {
+  const errors = watchErrors(page);
+  const external: string[] = [];
+  page.on('request', (r) => { if (!r.url().startsWith(baseURL!) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) external.push(r.url()); });
+  const html = await (await page.request.get('/')).text();
+  expect(html).not.toContain('fonts.googleapis.com');
+  expect(html).not.toMatch(/charts-[\w-]+\.js/);
+  await page.goto('/');
+  await page.getByTestId('login-owner').click();
+  await expect(page.getByTestId('rec-arabika')).toBeVisible();
+  await expect(page.locator('.recharts-surface').first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.fonts.check('16px "Plus Jakarta Sans Variable"'))).toBe(true);
+  expect(external).toEqual([]);
+  expect(errors).toEqual([]);
+});
