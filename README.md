@@ -2,7 +2,7 @@
 
 Aplikasi demo untuk tugas Supply Chain Management (Kelompok 3) dengan studi kasus **Dopy Coffee Roastery, Jember**.
 
-- **URL live:** https://dopy-scm.vercel.app
+- **URL live:** https://scm.tiyoouw.app (alamat lama https://dopy-scm.vercel.app tetap jalan)
 - **Kode:** https://github.com/tiyouw/dopy-scm
 - Bisa dipasang sebagai aplikasi (PWA): buka di Chrome/Safari, lalu pilih *Add to Home Screen* / *Instal aplikasi*.
 - Semua data adalah **data contoh** yang tersimpan di peramban masing-masing (IndexedDB). Setiap penguji punya data sendiri. Tombol **Reset data demo** membuat ulang data awal.
@@ -21,7 +21,7 @@ Ganti peran dari menu samping (desktop) atau **Menu → Ganti peran** (ponsel).
 
 Kerjakan berurutan sebagai **Owner** (kecuali disebut lain). Centang bila hasilnya sesuai.
 
-1. **Masuk.** Buka https://dopy-scm.vercel.app → ketuk **Owner**. Dashboard tampil dengan kartu stok Green bean / Roast bean / Bubuk, grafik, peringatan, dan rekomendasi sangrai.
+1. **Masuk.** Buka https://scm.tiyoouw.app → ketuk **Owner**. Dashboard tampil dengan kartu stok Green bean / Roast bean / Bubuk, grafik, peringatan, dan rekomendasi sangrai.
 2. **Cek Tabel 2 proposal.** Menu **Peramalan** → SKU *Roast bean Arabika 200 g*, periode *8 minggu terakhir*. Tabel harus berisi aktual 20, 18, 21, 19, 22, 20, 19, 21; ramalan 19,50 · 20,00 · 20,50 · 20,00; minggu 9 = **20,50**; **MAPE = 6,0025%** dengan kategori *Sangat akurat*.
 3. **Perbandingan akurasi.** Di halaman yang sama, buka bagian lipat **Perbandingan akurasi (MAPE/MAD)**. SMA-4 bertanda *Dipakai*; WMA-4 dan SES hanya pembanding. Geser **Alpha SES**: MAPE SES berubah dan label *MAPE terkecil* pindah ke metode dengan MAPE terendah.
 4. **Penerimaan.** Menu **Penerimaan** → pemasok *KT Argopuro Arabika*, 30 kg, Rp95.000/kg, no. batch `UJI-001` → **Simpan**. Baris baru muncul di riwayat dengan status sortasi *Belum*.

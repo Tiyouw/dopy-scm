@@ -1,6 +1,6 @@
 ---
 title: "Ringkasan Demo: Dopy SCM"
-subtitle: "Contekan presentasi · Kelompok 3 · https://dopy-scm.vercel.app"
+subtitle: "Contekan presentasi · Kelompok 3 · https://scm.tiyoouw.app"
 ---
 
 ## 1. Sistem ini untuk apa?
