@@ -3,7 +3,8 @@ import { compareMethods, evaluate, lewisCategory, ses, sma, stdev, wma } from '.
 import { allocateFifo, afterSortasi, greenForRoast, groundFromRoast, rawGreenForRoast, roastFromGreen, bulkKey, skuKey } from './inventory';
 import { computeRecommendation, safetyAndRop } from './recommend';
 import { buildSeed, emptyDB, TABLE2 } from './seed';
-import { batchUsage, lastChangedItem, pack, receiveGreen, roast, sell, sortasi, stockOf, grind, opname } from './ops';
+import { activeLotsFifo, batchUsage, expiredLots, lastChangedItem, pack, receiveGreen, roast, sell, sortasi, stockOf, grind, opname } from './ops';
+import { addDays } from './dates';
 import { lastWeeks } from './dates';
 import { recommendationFor, weeklyKg } from './analytics';
 
@@ -236,5 +237,84 @@ describe('T1 current week is not counted twice', () => {
       Math.max(0, input.forecastRoastKg - input.soldRoastKg!) + Math.max(0, input.forecastGroundKg - input.soldGroundKg!) / (1 - db.settings.grindLoss), 10);
     const doubled = computeRecommendation({ ...input, soldRoastKg: 0, soldGroundKg: 0, soldGreenKg: 0 });
     expect(doubled.roastKg - result.roastKg).toBeGreaterThan(10);
+  });
+});
+
+/** green → sortasi → roast on the given dates (Arabika), returns the roast lot */
+function roastedOn(db: ReturnType<typeof emptyDB>, recv: string, roastDate: string, kg = 50) {
+  const r = receiveGreen(db, { supplierId: 'sup-ara', typeId: 'arabika', kg, pricePerKg: 90000, date: recv });
+  sortasi(db, { lotId: r.lotId!, defectKg: 0, date: recv });
+  const p = roast(db, { typeId: 'arabika', greenKg: kg, date: roastDate });
+  return db.lots.find((l) => l.id === p.outLotId)!;
+}
+
+describe('T2 expiry of ground and packed coffee follows its ingredients', () => {
+  it('packing weeks after roasting keeps the roast batch expiry (not pack date + shelf life)', () => {
+    const db = emptyDB();
+    const rb = roastedOn(db, '2026-01-01', '2026-01-02'); // roast shelf 8 weeks → 2026-02-27
+    expect(rb.expiry).toBe('2026-02-27');
+    const p = pack(db, { typeId: 'arabika', form: 'roast', packId: 'p200', qty: 10, date: '2026-01-30' });
+    const pr = db.lots.find((l) => l.id === p.outLotId)!;
+    expect(pr.expiry).toBe('2026-02-27'); // was 2026-03-27 before the fix
+  });
+  it('grinding: min(roast batch expiry, grind date + ground shelf life)', () => {
+    const db = emptyDB();
+    roastedOn(db, '2026-01-01', '2026-01-02'); // expires 2026-02-27
+    const early = grind(db, { typeId: 'arabika', roastKg: 5, date: '2026-01-05' });
+    expect(db.lots.find((l) => l.id === early.outLotId)!.expiry).toBe(addDays('2026-01-05', 28)); // own shelf life is shorter
+    const late = grind(db, { typeId: 'arabika', roastKg: 5, date: '2026-02-10' });
+    const bk = db.lots.find((l) => l.id === late.outLotId)!;
+    expect(bk.expiry).toBe('2026-02-27'); // roast batch expires first
+    const pb = pack(db, { typeId: 'arabika', form: 'ground', packId: 'p200', qty: 5, date: '2026-02-12' });
+    expect(db.lots.find((l) => l.id === pb.outLotId)!.expiry <= bk.expiry).toBe(true);
+  });
+  it('in the seed no batch expires after the batches it was made from', () => {
+    const db = buildSeed('2026-12-02');
+    for (const p of db.productions.filter((x) => x.step === 'grind' || x.step === 'pack')) {
+      const out = db.lots.find((l) => l.id === p.outLotId)!;
+      for (const c of p.cuts) expect(out.expiry <= db.lots.find((l) => l.id === c.lotId)!.expiry).toBe(true);
+    }
+  });
+});
+
+describe('T3 FIFO skips expired batches', () => {
+  function twoBatches() {
+    const db = emptyDB();
+    const rb = roastedOn(db, '2026-01-01', '2026-01-02'); // RB expires 2026-02-27
+    pack(db, { typeId: 'arabika', form: 'roast', packId: 'p200', qty: 10, date: '2026-01-03' }); // old, expires 2026-02-27
+    opname(db, { lotId: rb.id, actual: 0, reason: 'habis', date: '2026-01-04', confirmed: true }); // rest of the old roast is gone
+    roastedOn(db, '2026-02-20', '2026-02-21');
+    pack(db, { typeId: 'arabika', form: 'roast', packId: 'p200', qty: 10, date: '2026-02-22' }); // fresh
+    return db;
+  }
+  const key = skuKey('arabika', 'roast', 'p200');
+  it('a sale after the expiry date cuts the fresh batch, not the expired one', () => {
+    const db = twoBatches();
+    const [old, fresh] = activeLotsFifo(db, key);
+    expect(old.expiry).toBe('2026-02-27');
+    const onExpiryDay = sell(db, { customerId: 'c-umum', at: '2026-02-27T10:00', lines: [{ skuKey: key, qty: 1 }] });
+    expect(onExpiryDay.lines[0].cuts[0].lotId).toBe(old.id); // the expiry day itself is still sellable
+    const after = sell(db, { customerId: 'c-umum', at: '2026-02-28T10:00', lines: [{ skuKey: key, qty: 2 }] });
+    expect(after.lines[0].cuts).toEqual([{ lotId: fresh.id, batchNo: fresh.batchNo, qty: 2 }]);
+  });
+  it('expired stock is not sellable stock and is listed as "perlu dibuang"', () => {
+    const db = twoBatches();
+    expect(stockOf(db, key)).toBe(20);
+    expect(stockOf(db, key, undefined, '2026-02-28')).toBe(10);
+    expect(expiredLots(db, '2026-02-28', key).map((l) => l.qtyLeft)).toEqual([10]);
+    expect(() => sell(db, { customerId: 'c-umum', at: '2026-02-28T10:00', lines: [{ skuKey: key, qty: 11 }] })).toThrow(/tersedia 10/);
+  });
+  it('production does not use expired bulk either', () => {
+    const db = emptyDB();
+    roastedOn(db, '2026-01-01', '2026-01-02', 10); // 8,2 kg roast, expires 2026-02-27
+    expect(() => pack(db, { typeId: 'arabika', form: 'roast', packId: 'p200', qty: 5, date: '2026-03-01' })).toThrow(/Stok tidak cukup/);
+  });
+  it('the recommendation ignores expired stock', () => {
+    const db = buildSeed('2026-12-02');
+    const before = recommendationFor(db, 'arabika', '2026-12-02');
+    // make every packed roast Arabika batch expired
+    for (const l of db.lots) if (l.typeId === 'arabika' && l.form === 'roast' && l.kind === 'pack') l.expiry = '2026-11-01';
+    const after = recommendationFor(db, 'arabika', '2026-12-02');
+    expect(after.input.roastStockKg).toBeLessThan(before.input.roastStockKg);
   });
 });

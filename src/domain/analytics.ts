@@ -37,17 +37,18 @@ export function targetPred(t: Target) {
   };
 }
 
-export function packedKg(db: DB, typeId: string, form: Form) {
-  return db.settings.packs.reduce((a, p) => a + stockOf(db, skuKey(typeId, form, p.id)) * (p.grams / 1000), 0);
+export function packedKg(db: DB, typeId: string, form: Form, asOf?: string) {
+  return db.settings.packs.reduce((a, p) => a + stockOf(db, skuKey(typeId, form, p.id), undefined, asOf) * (p.grams / 1000), 0);
 }
 
-export function formStockKg(db: DB, form: Form, typeId?: string) {
+/** kg of a form in stock (bulk + packed). With asOf, expired batches are left out. */
+export function formStockKg(db: DB, form: Form, typeId?: string, asOf?: string) {
   const types = typeId ? [typeId] : db.settings.coffeeTypes.map((t) => t.id);
   let bulk = 0;
   let packed = 0;
   for (const t of types) {
-    bulk += stockOf(db, bulkKey(form, t));
-    packed += packedKg(db, t, form);
+    bulk += stockOf(db, bulkKey(form, t), undefined, asOf);
+    packed += packedKg(db, t, form, asOf);
   }
   return { bulk, packed, total: bulk + packed };
 }
@@ -76,10 +77,10 @@ export function recommendationFor(db: DB, typeId: string, ref = today()) {
     soldGroundKg: sold('ground'),
     soldGreenKg: sold('green'),
     historyRoastEq: roastEqHist,
-    roastStockKg: formStockKg(db, 'roast', typeId).total,
-    groundStockKg: formStockKg(db, 'ground', typeId).total,
-    greenSortedKg: stockOf(db, bulkKey('green', typeId), (l) => !!l.sorted),
-    greenUnsortedKg: stockOf(db, bulkKey('green', typeId), (l) => !l.sorted),
+    roastStockKg: formStockKg(db, 'roast', typeId, ref).total,
+    groundStockKg: formStockKg(db, 'ground', typeId, ref).total,
+    greenSortedKg: stockOf(db, bulkKey('green', typeId), (l) => !!l.sorted, ref),
+    greenUnsortedKg: stockOf(db, bulkKey('green', typeId), (l) => !l.sorted, ref),
     z: s.z,
     leadTimeWeeks: s.leadTimeWeeks,
     roastYield: s.roastYield,
@@ -107,7 +108,7 @@ export function skuStatuses(db: DB, ref = today()): SkuStatus[] {
   return allSkus(db.settings).map((sku) => {
     const hist = weeklyKg(db, weeks, (k) => k === sku.key);
     const { ss, rop } = safetyAndRop(hist, db.settings.z, db.settings.leadTimeWeeks);
-    const stockPcs = stockOf(db, sku.key);
+    const stockPcs = stockOf(db, sku.key, undefined, ref);
     const stockKg = (stockPcs * sku.grams) / 1000;
     const avgKg = hist.reduce((a, b) => a + b, 0) / hist.length;
     return { key: sku.key, typeId: sku.typeId, form: sku.form, grams: sku.grams, stockPcs, stockKg, avgKg, ss, rop, below: avgKg > 0 && stockKg < rop };

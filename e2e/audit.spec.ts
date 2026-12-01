@@ -48,3 +48,69 @@ test('K1: data made in an earlier week is rebuilt, with a notice, and Tabel 2 st
   expect(seedRef).toBe(iso(now));
   expect(errors).toEqual([]);
 });
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+const fmt = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+
+test('T2+T3: a batch packed from old roast keeps its expiry, is skipped by FIFO and shown as "kedaluwarsa, perlu dibuang"', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await page.getByTestId('login-owner').click();
+  // green bean received 200 days ago, sorted, roasted 190 days ago, packed 185 days ago
+  await page.goto('/penerimaan');
+  const rf = page.getByTestId('form-penerimaan');
+  await rf.locator('input[name=kg]').fill('10');
+  await rf.locator('input[name=price]').fill('90000');
+  await rf.locator('input[name=date]').fill(iso(daysAgo(200)));
+  await rf.locator('input[name=batch]').fill('E2E-OLD');
+  await rf.getByRole('button', { name: 'Simpan penerimaan' }).click();
+  await expect(page.getByRole('cell', { name: 'E2E-OLD' })).toBeVisible();
+
+  await page.goto('/produksi');
+  const sort = page.getByTestId('form-sortasi');
+  const opt = sort.locator('select[name=lot] option', { hasText: 'E2E-OLD' });
+  await sort.locator('select[name=lot]').selectOption((await opt.getAttribute('value'))!);
+  await sort.locator('input[name=defect]').fill('0');
+  await sort.locator('input[type=date]').fill(iso(daysAgo(199)));
+  await sort.getByRole('button', { name: 'Simpan sortasi' }).click();
+  await expect(page.getByTestId('prod-result')).toContainText('E2E-OLD');
+
+  await page.getByRole('tab', { name: '2. Sangrai' }).click();
+  const sg = page.getByTestId('form-sangrai');
+  await sg.locator('input[name=greenKg]').fill('10');
+  await sg.locator('input[type=date]').fill(iso(daysAgo(190)));
+  await sg.getByRole('button', { name: 'Simpan sangrai' }).click();
+  await expect(page.getByTestId('prod-result')).toContainText(/RB-ARA-/);
+
+  await page.getByRole('tab', { name: '4. Kemas' }).click();
+  const km = page.getByTestId('form-kemas');
+  await km.locator('select[name=pack]').selectOption({ label: '200 g' });
+  await km.locator('input[name=qty]').fill('20');
+  await km.locator('input[type=date]').fill(iso(daysAgo(185)));
+  await km.getByRole('button', { name: 'Simpan kemas' }).click();
+  const oldBatch = (await page.getByTestId('prod-result').locator('b.font-mono').first().textContent())!.trim();
+
+  const key = 'S|arabika|roast|p200';
+  await page.goto(`/stok?item=${encodeURIComponent(key)}`);
+  const row = page.getByTestId(`batch-row-${oldBatch}`);
+  await expect(row.getByTestId('batch-expired')).toContainText('kedaluwarsa, perlu dibuang');
+  // T2: expiry = the roast batch's (roasted 190 days ago + 8 weeks), not pack date + 8 weeks
+  await expect(row).toContainText(fmt(daysAgo(190 - 56)));
+  await expect(page.getByTestId('expired-total')).toContainText('20 pcs kedaluwarsa');
+
+  // T3: the POS does not count it and a sale cuts another batch
+  await page.goto('/penjualan');
+  await page.getByTestId(`sku-${key}`).click();
+  await page.getByTestId('pay').click();
+  await expect(page.getByTestId('sale-detail')).toBeVisible();
+  await expect(page.getByTestId('sale-detail')).not.toContainText(oldBatch);
+
+  // throwing it away books it out as an opname
+  await page.goto(`/stok?item=${encodeURIComponent(key)}`);
+  page.once('dialog', (d) => d.accept());
+  await page.getByTestId(`batch-row-${oldBatch}`).getByTestId('discard').click();
+  await expect(page.getByTestId(`batch-row-${oldBatch}`)).toHaveCount(0);
+  await expect(page.getByTestId('expired-total')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

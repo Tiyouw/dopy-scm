@@ -17,10 +17,10 @@ export default function Dashboard() {
   const role = useRole()!;
   const ref = today();
   const data = useMemo(() => {
-    const forms = FORMS.map((f) => ({ form: f, ...formStockKg(db, f) }));
+    const forms = FORMS.map((f) => ({ form: f, ...formStockKg(db, f, undefined, ref) }));
     const byType = db.settings.coffeeTypes.map((t) => {
       const row: Record<string, string | number> = { name: t.name };
-      for (const f of FORMS) row[f] = Math.round(formStockKg(db, f, t.id).total * 10) / 10;
+      for (const f of FORMS) row[f] = Math.round(formStockKg(db, f, t.id, ref).total * 10) / 10;
       return row;
     });
     const weeks = [...lastWeeks(16, ref), thisWeek(ref).start];
@@ -120,7 +120,7 @@ export default function Dashboard() {
                     <span className="font-mono text-xs text-espresso-600">{l.batchNo}</span>
                   </span>
                   <span className="whitespace-nowrap text-right">
-                    <Badge tone={l.days <= 7 ? 'bad' : 'warn'}>{l.days < 0 ? 'Kedaluwarsa' : `${l.days} hari lagi`}</Badge>
+                    <Badge tone={l.days <= 7 ? 'bad' : 'warn'}>{l.days < 0 ? 'kedaluwarsa, perlu dibuang' : `${l.days} hari lagi`}</Badge>
                     <span className="block text-xs text-espresso-600">sisa {fmtNum(l.qtyLeft, l.unit === 'kg' ? 1 : 0)} {l.unit === 'kg' ? 'kg' : 'pcs'}</span>
                   </span>
                 </li>
@@ -170,7 +170,7 @@ export default function Dashboard() {
                       const st = data.statuses.find((s) => s.key === k);
                       return (
                         <td key={p.id} className={cx('px-3 py-2 text-right font-bold tabular-nums', st?.below && 'text-berry')}>
-                          {fmtInt(stockOf(db, k))}
+                          {fmtInt(stockOf(db, k, undefined, ref))}
                         </td>
                       );
                     })}

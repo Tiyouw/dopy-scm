@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { daysBetween, today } from '../domain/dates';
 import { allSkus, bulkKey, fifoOrder, lotKey } from '../domain/inventory';
-import { batchUsage, lastChangedItem, opname, stockOf } from '../domain/ops';
+import { batchUsage, isExpired, lastChangedItem, opname, stockOf } from '../domain/ops';
 import { FORMS, type DB } from '../domain/types';
 import { mutate, useDB, useRole } from '../data/store';
 import { attempt, Badge, Btn, Card, cx, Empty, Field, fmtDate, fmtNum, inputCls, PageHeader, Table, Tabs, downloadCsv } from '../ui/kit';
@@ -14,10 +14,10 @@ function ItemSelect({ db, value, onChange }: { db: DB; value: string; onChange: 
   return (
     <select className={inputCls} value={value} onChange={(e) => onChange(e.target.value)} aria-label="Item" name="item">
       <optgroup label="SKU kemasan">
-        {allSkus(db.settings).map((s) => <option key={s.key} value={s.key}>{label(db, s.key)} · {stockOf(db, s.key)} pcs</option>)}
+        {allSkus(db.settings).map((s) => <option key={s.key} value={s.key}>{label(db, s.key)} · {stockOf(db, s.key, undefined, today())} pcs</option>)}
       </optgroup>
       <optgroup label="Curah (kg)">
-        {FORMS.flatMap((f) => db.settings.coffeeTypes.map((t) => bulkKey(f, t.id))).map((k) => <option key={k} value={k}>{label(db, k)} · {fmtNum(stockOf(db, k), 1)} kg</option>)}
+        {FORMS.flatMap((f) => db.settings.coffeeTypes.map((t) => bulkKey(f, t.id))).map((k) => <option key={k} value={k}>{label(db, k)} · {fmtNum(stockOf(db, k, undefined, today()), 1)} kg</option>)}
       </optgroup>
     </select>
   );
@@ -45,22 +45,31 @@ export default function Stok() {
       <PageHeader title="Stok & Batch" subtitle="Batch per SKU dengan urutan FIFO, kartu stok (riwayat mutasi), dan penyesuaian stock opname." />
       <Tabs value={tab} onChange={setTab} items={items} />
       <div className="mb-4 max-w-xl"><ItemSelect db={db} value={key} onChange={setKey} /></div>
-      {tab === 'batch' && <Batches db={db} itemKey={key} />}
+      {tab === 'batch' && <Batches db={db} itemKey={key} canDiscard={role !== 'kasir'} />}
       {tab === 'kartu' && <StockCard db={db} itemKey={key} />}
       {tab === 'opname' && <Opname db={db} itemKey={key} />}
     </div>
   );
 }
 
-function Batches({ db, itemKey }: { db: DB; itemKey: string }) {
+function discard(lotId: string, batchNo: string) {
+  if (!confirm(`Buang batch ${batchNo}? Sisa stoknya dicatat keluar sebagai "Kedaluwarsa dibuang" (stock opname ke 0).`)) return;
+  attempt(() => mutate((d) => opname(d, { lotId, actual: 0, reason: 'Kedaluwarsa dibuang', date: today(), confirmed: true })), `Batch ${batchNo} dibuang`);
+}
+
+function Batches({ db, itemKey, canDiscard }: { db: DB; itemKey: string; canDiscard: boolean }) {
   const [showEmpty, setShowEmpty] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const ref = today();
   const lots = fifoOrder(db.lots.filter((l) => lotKey(l) === itemKey && (showEmpty || l.qtyLeft > 1e-9)));
-  const active = lots.filter((l) => l.qtyLeft > 1e-9);
+  // FIFO order counts only batches that can still be sold or used; expired ones wait to be thrown away
+  const active = lots.filter((l) => l.qtyLeft > 1e-9 && !isExpired(l, ref));
+  const unit = itemKey.startsWith('B') ? 'kg' : 'pcs';
+  const dd = unit === 'kg' ? 2 : 0;
+  const expiredQty = lots.filter((l) => l.qtyLeft > 1e-9 && isExpired(l, ref)).reduce((a, l) => a + l.qtyLeft, 0);
   return (
-    <Card title={`${label(db, itemKey)} — total ${fmtNum(stockOf(db, itemKey), itemKey.startsWith('B') ? 2 : 0)} ${itemKey.startsWith('B') ? 'kg' : 'pcs'}`} actions={<label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={showEmpty} onChange={(e) => setShowEmpty(e.target.checked)} /> Tampilkan batch habis</label>} pad={false}>
-      <p className="border-b border-cream-200 px-4 py-2 text-xs text-espresso-600">Setiap penjualan dan produksi memotong batch paling atas (tertua) dulu. <b>Terpakai</b> = total keluar dari batch itu; ketuk baris untuk melihat riwayatnya. Baris berwarna = dipotong hari ini.</p>
+    <Card title={<>{label(db, itemKey)} — stok {fmtNum(stockOf(db, itemKey, undefined, ref), dd)} {unit}{expiredQty > 0 && <span className="ml-2 text-sm font-semibold text-berry" data-testid="expired-total">+ {fmtNum(expiredQty, dd)} {unit} kedaluwarsa</span>}</>} actions={<label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={showEmpty} onChange={(e) => setShowEmpty(e.target.checked)} /> Tampilkan batch habis</label>} pad={false}>
+      <p className="border-b border-cream-200 px-4 py-2 text-xs text-espresso-600">Setiap penjualan dan produksi memotong batch tertua yang belum kedaluwarsa dulu. Batch yang sudah lewat tanggal kedaluwarsa dilewati dan tidak dihitung sebagai stok jual. <b>Terpakai</b> = total keluar dari batch itu; ketuk baris untuk melihat riwayatnya. Baris berwarna = dipotong hari ini.</p>
       {lots.length === 0 ? <div className="p-4"><Empty>Belum ada batch.</Empty></div> : (
         <Table>
           <thead><tr><th>FIFO</th><th>No. batch</th><th>Tgl produksi/terima</th><th className="text-right">Awal</th><th className="text-right">Terpakai</th><th className="text-right">Sisa</th><th>Mutasi terakhir</th><th>Kedaluwarsa</th></tr></thead>
@@ -73,10 +82,13 @@ function Batches({ db, itemKey }: { db: DB; itemKey: string }) {
               const d = l.unit === 'kg' ? 2 : 0;
               const isOpen = open === l.id;
               const fresh = last && last.qty < 0 && last.date === ref;
+              const expired = l.qtyLeft > 1e-9 && isExpired(l, ref);
               return (
                 <Fragment key={l.id}>
                   <tr className={cx(l.qtyLeft <= 1e-9 && 'opacity-50', fresh && 'bg-caramel-100/50', 'cursor-pointer')} onClick={() => setOpen(isOpen ? null : l.id)} data-testid={`batch-row-${l.batchNo}`}>
-                    <td>{order === 0 ? <Badge tone="roast">Keluar dulu</Badge> : order > 0 ? `#${order + 1}` : '-'}</td>
+                    <td>{expired ? (
+                      <span className="flex flex-wrap items-center gap-1" data-testid="batch-expired"><Badge tone="bad">kedaluwarsa, perlu dibuang</Badge>{canDiscard && <button type="button" className="rounded-lg bg-berry px-2 py-1 text-[11px] font-bold text-white" onClick={(e) => { e.stopPropagation(); discard(l.id, l.batchNo); }} data-testid="discard">Buang</button>}</span>
+                    ) : order === 0 ? <Badge tone="roast">Keluar dulu</Badge> : order > 0 ? `#${order + 1}` : '-'}</td>
                     <td className="font-mono text-xs">{l.batchNo}{l.form === 'green' && l.kind === 'bulk' && <span className="ml-1">{l.sorted ? <Badge tone="good">sortasi</Badge> : <Badge tone="warn">belum sortasi</Badge>}</span>}</td>
                     <td>{fmtDate(l.date)}</td>
                     <td className="text-right">{fmtNum(l.qtyIn, d)}</td>

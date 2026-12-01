@@ -175,27 +175,29 @@ export function buildSeed(ref = today()): DB {
       const late = rnd() < 0.25 ? 2 : 0;
       receivePackaging(db, { supplierId: 'sup-kms', item: 'Standing pouch foil + valve (campur)', pcs: 1500, unitPrice: 1800 + w * 10, date: addDays(monday, -3), expectedDate: addDays(monday, -3 - late) });
     }
+    // plan with stock that stays usable for the whole week (expired batches are not sold)
+    const valid = addDays(monday, 6);
     const daysElapsed = Math.round((parseISO(ref).getTime() - parseISO(monday).getTime()) / 86400000);
     // the current week's roasting is left to the user when today is its first day
     for (const t of w === 16 && daysElapsed < 1 ? [] : s.coffeeTypes) {
       // 1) packs needed this week
       const packPlan: { sku: Sku; qty: number }[] = [];
       for (const sku of skus.filter((x) => x.typeId === t.id)) {
-        const onHand = stockOf(db, sku.key);
+        const onHand = stockOf(db, sku.key, undefined, valid);
         const step = sku.grams <= 200 ? 5 : sku.grams <= 500 ? 2 : 1;
         const need = cover(w, sku.key) - onHand;
         if (need > 0) packPlan.push({ sku, qty: ceilTo(need, step) });
       }
       const bulkNeed = (form: Form) => packPlan.filter((p) => p.sku.form === form).reduce((a, p) => a + (p.qty * p.sku.grams) / 1000, 0);
-      const groundShort = Math.max(0, bulkNeed('ground') - stockOf(db, bulkKey('ground', t.id)));
+      const groundShort = Math.max(0, bulkNeed('ground') - stockOf(db, bulkKey('ground', t.id), undefined, valid));
       const roastForGrind = groundShort > 0 ? ceilTo(groundShort / (1 - s.grindLoss), 0.5) : 0;
-      const roastShort = Math.max(0, bulkNeed('roast') + roastForGrind - stockOf(db, bulkKey('roast', t.id)));
+      const roastShort = Math.max(0, bulkNeed('roast') + roastForGrind - stockOf(db, bulkKey('roast', t.id), undefined, valid));
       const greenForRoast = roastShort > 0 ? ceilTo(roastShort / s.roastYield, 1) : 0;
       const greenNeed = greenForRoast + bulkNeed('green');
       // 2) buy green (borongan) when sorted stock can't cover this week + next
       const prodDay = monday;
       let guard = 0;
-      while (stockOf(db, bulkKey('green', t.id), (l) => !!l.sorted) < greenNeed * 1.6 && guard++ < 4) {
+      while (stockOf(db, bulkKey('green', t.id), (l) => !!l.sorted, monday) < greenNeed * 1.6 && guard++ < 4) {
         buyGreen(t.id, addDays(prodDay, -4 - guard));
       }
       // 3) roast, grind, pack

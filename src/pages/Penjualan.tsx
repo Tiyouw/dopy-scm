@@ -1,7 +1,7 @@
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { toISO } from '../domain/dates';
+import { today, toISO } from '../domain/dates';
 import { allSkus, skuPrice } from '../domain/inventory';
 import { sell, stockOf } from '../domain/ops';
 import type { DB, Form, Sale } from '../domain/types';
@@ -44,7 +44,7 @@ function Pos({ db }: { db: DB }) {
   const lines = Object.entries(cart).filter(([, q]) => q > 0);
   const total = lines.reduce((a, [k, q]) => a + price(k) * q, 0);
   const add = (k: string, d: number) => setCart((c) => {
-    const q = Math.max(0, Math.min(stockOf(db, k), (c[k] ?? 0) + d));
+    const q = Math.max(0, Math.min(stockOf(db, k, undefined, today()), (c[k] ?? 0) + d));
     return { ...c, [k]: q };
   });
 
@@ -84,7 +84,7 @@ function Pos({ db }: { db: DB }) {
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {skus.map((s) => {
-            const st = stockOf(db, s.key);
+            const st = stockOf(db, s.key, undefined, today());
             const inCart = cart[s.key] ?? 0;
             return (
               <button key={s.key} data-testid={`sku-${s.key}`} disabled={st - inCart <= 0} onClick={() => add(s.key, 1)} className={cx('relative rounded-2xl border bg-white p-3 text-left transition hover:border-caramel disabled:opacity-40', inCart ? 'border-caramel ring-2 ring-caramel/20' : 'border-cream-300')}>
@@ -113,7 +113,7 @@ function Pos({ db }: { db: DB }) {
                       <div className="text-xs text-espresso-600">{fmtRp(price(k))} × {q}</div>
                     </div>
                     <button aria-label="Kurangi" className="rounded-lg bg-cream p-1.5" onClick={() => add(k, -1)}><Minus size={14} /></button>
-                    <input aria-label="Jumlah" className="w-12 rounded-lg border border-cream-300 py-1 text-center" type="number" value={q} onChange={(e) => setCart((c) => ({ ...c, [k]: Math.max(0, Math.min(stockOf(db, k), Math.floor(Number(e.target.value) || 0))) }))} />
+                    <input aria-label="Jumlah" className="w-12 rounded-lg border border-cream-300 py-1 text-center" type="number" value={q} onChange={(e) => setCart((c) => ({ ...c, [k]: Math.max(0, Math.min(stockOf(db, k, undefined, today()), Math.floor(Number(e.target.value) || 0))) }))} />
                     <button aria-label="Tambah" className="rounded-lg bg-cream p-1.5" onClick={() => add(k, 1)}><Plus size={14} /></button>
                     <button aria-label="Hapus" className="p-1.5 text-berry" onClick={() => setCart((c) => ({ ...c, [k]: 0 }))}><Trash2 size={14} /></button>
                   </li>
