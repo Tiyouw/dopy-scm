@@ -52,6 +52,19 @@ export default function Stok() {
   );
 }
 
+/** true from Tailwind's sm breakpoint (640 px) up */
+function useWide() {
+  const q = '(min-width: 640px)';
+  const [wide, setWide] = useState(() => typeof matchMedia === 'undefined' || matchMedia(q).matches);
+  useEffect(() => {
+    const m = matchMedia(q);
+    const on = () => setWide(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return wide;
+}
+
 function discard(lotId: string, batchNo: string) {
   if (!confirm(`Buang batch ${batchNo}? Sisa stoknya dicatat keluar sebagai "Kedaluwarsa dibuang" (stock opname ke 0).`)) return;
   attempt(() => mutate((d) => opname(d, { lotId, actual: 0, reason: 'Kedaluwarsa dibuang', date: today(), confirmed: true })), `Batch ${batchNo} dibuang`);
@@ -66,13 +79,14 @@ function Batches({ db, itemKey, canDiscard }: { db: DB; itemKey: string; canDisc
   const active = lots.filter((l) => l.qtyLeft > 1e-9 && !isExpired(l, ref));
   const unit = itemKey.startsWith('B') ? 'kg' : 'pcs';
   const dd = unit === 'kg' ? 2 : 0;
+  const wide = useWide();
   const expiredQty = lots.filter((l) => l.qtyLeft > 1e-9 && isExpired(l, ref)).reduce((a, l) => a + l.qtyLeft, 0);
   return (
     <Card title={<>{label(db, itemKey)} — stok {fmtNum(stockOf(db, itemKey, undefined, ref), dd)} {unit}{expiredQty > 0 && <span className="ml-2 text-sm font-semibold text-berry" data-testid="expired-total">+ {fmtNum(expiredQty, dd)} {unit} kedaluwarsa</span>}</>} actions={<label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={showEmpty} onChange={(e) => setShowEmpty(e.target.checked)} /> Tampilkan batch habis</label>} pad={false}>
       <p className="border-b border-cream-200 px-4 py-2 text-xs text-espresso-600">Setiap penjualan dan produksi memotong batch tertua yang belum kedaluwarsa dulu. Batch yang sudah lewat tanggal kedaluwarsa dilewati dan tidak dihitung sebagai stok jual. <b>Terpakai</b> = total keluar dari batch itu; ketuk baris untuk melihat riwayatnya. Baris berwarna = dipotong hari ini.</p>
       {lots.length === 0 ? <div className="p-4"><Empty>Belum ada batch.</Empty></div> : (
         <Table>
-          <thead><tr><th>FIFO</th><th>No. batch</th><th>Tgl produksi/terima</th><th className="text-right">Awal</th><th className="text-right">Terpakai</th><th className="text-right">Sisa</th><th>Mutasi terakhir</th><th>Kedaluwarsa</th></tr></thead>
+          <thead><tr><th className="hidden sm:table-cell">FIFO</th><th>No. batch</th><th className="text-right">Sisa</th><th className="text-right">Terpakai</th><th className="text-right">Awal</th><th>Tgl produksi/terima</th><th>Mutasi terakhir</th><th>Kedaluwarsa</th></tr></thead>
           <tbody data-testid="batch-table">
             {lots.map((l) => {
               const days = daysBetween(ref, l.expiry);
@@ -83,17 +97,19 @@ function Batches({ db, itemKey, canDiscard }: { db: DB; itemKey: string; canDisc
               const isOpen = open === l.id;
               const fresh = last && last.qty < 0 && last.date === ref;
               const expired = l.qtyLeft > 1e-9 && isExpired(l, ref);
+              // shown in its own column on wider screens, under the batch number on phones; test ids on the visible one only
+              const fifoCell = (ids: boolean) => expired ? (
+                <span className="flex flex-wrap items-center gap-1" data-testid={ids ? 'batch-expired' : undefined}><Badge tone="bad">kedaluwarsa, perlu dibuang</Badge>{canDiscard && <button type="button" className="min-h-[28px] rounded-lg bg-berry px-2 py-1 text-[11px] font-bold text-white" onClick={(e) => { e.stopPropagation(); discard(l.id, l.batchNo); }} data-testid={ids ? 'discard' : undefined}>Buang</button>}</span>
+              ) : order === 0 ? <Badge tone="roast">Keluar dulu</Badge> : order > 0 ? <span className="text-xs">#{order + 1}</span> : '-';
               return (
                 <Fragment key={l.id}>
                   <tr className={cx(l.qtyLeft <= 1e-9 && 'opacity-50', fresh && 'bg-caramel-100/50', 'cursor-pointer')} onClick={() => setOpen(isOpen ? null : l.id)} data-testid={`batch-row-${l.batchNo}`}>
-                    <td>{expired ? (
-                      <span className="flex flex-wrap items-center gap-1" data-testid="batch-expired"><Badge tone="bad">kedaluwarsa, perlu dibuang</Badge>{canDiscard && <button type="button" className="rounded-lg bg-berry px-2 py-1 text-[11px] font-bold text-white" onClick={(e) => { e.stopPropagation(); discard(l.id, l.batchNo); }} data-testid="discard">Buang</button>}</span>
-                    ) : order === 0 ? <Badge tone="roast">Keluar dulu</Badge> : order > 0 ? `#${order + 1}` : '-'}</td>
-                    <td className="font-mono text-xs">{l.batchNo}{l.form === 'green' && l.kind === 'bulk' && <span className="ml-1">{l.sorted ? <Badge tone="good">sortasi</Badge> : <Badge tone="warn">belum sortasi</Badge>}</span>}</td>
-                    <td>{fmtDate(l.date)}</td>
-                    <td className="text-right">{fmtNum(l.qtyIn, d)}</td>
-                    <td className="text-right text-berry" data-testid="batch-used">{u.used > 0 ? `−${fmtNum(u.used, d)}` : '0'}</td>
+                    <td className="hidden sm:table-cell">{fifoCell(wide)}</td>
+                    <td className="font-mono text-xs">{l.batchNo}{l.form === 'green' && l.kind === 'bulk' && <span className="ml-1">{l.sorted ? <Badge tone="good">sortasi</Badge> : <Badge tone="warn">belum sortasi</Badge>}</span>}<div className="mt-0.5 font-sans sm:hidden">{fifoCell(!wide)}</div></td>
                     <td className="text-right font-bold" data-testid="batch-left">{fmtNum(l.qtyLeft, d)}</td>
+                    <td className="text-right text-berry" data-testid="batch-used">{u.used > 0 ? `−${fmtNum(u.used, d)}` : '0'}</td>
+                    <td className="text-right">{fmtNum(l.qtyIn, d)}</td>
+                    <td>{fmtDate(l.date)}</td>
                     <td className="text-xs">{last ? <>{MOVE_LABEL[last.type]} <b className={last.qty < 0 ? 'text-berry' : 'text-leaf'}>{last.qty > 0 ? '+' : '−'}{fmtNum(Math.abs(last.qty), d)}</b> · {fmtDate(last.date)}{fresh && <span className="ml-1"><Badge tone="warn">hari ini</Badge></span>}</> : '-'}</td>
                     <td>{fmtDate(l.expiry)} {l.qtyLeft > 0 && <Badge tone={days < 0 ? 'bad' : days <= db.settings.nearExpiryDays ? 'warn' : 'default'}>{days < 0 ? 'lewat' : `${days} hr`}</Badge>}</td>
                   </tr>

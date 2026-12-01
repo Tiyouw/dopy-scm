@@ -212,3 +212,21 @@ test('S5: supplier lead time drives the green-bean buy-by date; produksi sees z 
   await expect(page.locator('input[name=z]')).toBeDisabled();
   expect(errors).toEqual([]);
 });
+
+test('S4: on a 390 px phone the Sisa and Terpakai columns are on screen without scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByTestId('login-owner').click();
+  await page.goto(`/stok?item=${encodeURIComponent('S|arabika|roast|p200')}`);
+  await expect(page.getByTestId('batch-table')).toBeVisible();
+  for (const name of ['Sisa', 'Terpakai']) {
+    const box = (await page.locator('main th', { hasText: new RegExp(`^${name}$`) }).boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+  }
+  const first = page.getByTestId('batch-table').locator('tr').first();
+  await expect(first.getByTestId('batch-left')).toBeInViewport();
+  await expect(first).toContainText('Keluar dulu');
+  // the rest of the columns are still reachable, and the table says so
+  await expect(page.getByTestId('scroll-hint').first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+});

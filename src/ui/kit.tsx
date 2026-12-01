@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { checkSetting, type SettingKey } from '../domain/settings';
 
 export const fmtNum = (x: number, d = 2) => x.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -108,12 +108,32 @@ export function Tabs<T extends string>({ value, onChange, items }: { value: T; o
   );
 }
 
+/** Wide table that scrolls sideways inside its card; a fade and a "geser" hint show when more columns are hidden. */
 export function Table({ children, className }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  const check = useCallback(() => {
+    const el = ref.current;
+    if (el) setMore(el.scrollWidth - el.clientWidth - el.scrollLeft > 4);
+  }, []);
+  useEffect(() => {
+    check();
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => ro.disconnect();
+  }, [check]);
   return (
-    <div className={cx('overflow-x-auto', className)}>
+    <div className="relative">
+      {more && <div className="pointer-events-none absolute right-2 top-1 z-10 rounded-full bg-espresso/80 px-2 py-0.5 text-[10px] font-bold text-cream print:hidden" data-testid="scroll-hint">geser →</div>}
+      {more && <div className="pointer-events-none absolute inset-y-0 right-0 z-[5] w-8 bg-gradient-to-l from-white to-transparent print:hidden" />}
+      <div ref={ref} onScroll={check} className={cx('overflow-x-auto', className)}>
       <table className="w-full min-w-max text-left text-sm [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2 [&_th]:text-xs [&_th]:font-bold [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-espresso-600 [&_thead]:bg-cream/60 [&_tr]:border-b [&_tr]:border-cream-200">
         {children}
       </table>
+      </div>
     </div>
   );
 }
