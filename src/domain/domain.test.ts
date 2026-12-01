@@ -3,10 +3,17 @@ import { adaptiveNote, evaluate, forecastSma4, lewisCategory, sma, stdev } from 
 import { allocateFifo, afterSortasi, greenForRoast, groundFromRoast, rawGreenForRoast, roastFromGreen, bulkKey, skuKey } from './inventory';
 import { computeRecommendation, safetyAndRop } from './recommend';
 import { buildSeed, emptyDB, TABLE2 } from './seed';
-import { activeLotsFifo, batchUsage, expiredLots, opnameWarning, lastChangedItem, pack, receiveGreen, roast, sell, sortasi, stockOf, grind, opname } from './ops';
+import { activeLotsFifo, batchUsage, expiredLots, opnameWarning, pouchStock, receivePackaging, lastChangedItem, pack, receiveGreen, roast, sell, sortasi, stockOf, grind, opname } from './ops';
 import { addDays } from './dates';
 import { lastWeeks } from './dates';
 import { recommendationFor, weeklyKg } from './analytics';
+
+/** empty data with 1.000 pouches of every size, received on 1 Jan 2025 */
+function freshDB() {
+  const db = emptyDB();
+  for (const p of db.settings.packs) receivePackaging(db, { supplierId: 'sup-kms', packId: p.id, pcs: 1000, unitPrice: 2000, date: '2025-01-01' });
+  return db;
+}
 
 describe('SMA-4 — Tabel 2 proposal', () => {
   const f = sma(TABLE2, 4);
@@ -123,7 +130,7 @@ describe('recommendation math', () => {
 
 describe('operations end to end', () => {
   it('receive → sortasi → roast → grind → pack → sell FIFO → opname', () => {
-    const db = emptyDB();
+    const db = freshDB();
     const r1 = receiveGreen(db, { supplierId: 'sup-ara', typeId: 'arabika', kg: 50, pricePerKg: 90000, date: '2025-01-01' });
     const r2 = receiveGreen(db, { supplierId: 'sup-ara', typeId: 'arabika', kg: 50, pricePerKg: 91000, date: '2025-01-03' });
     sortasi(db, { lotId: r1.lotId!, defectKg: 2, date: '2025-01-04' });
@@ -249,7 +256,7 @@ describe('T1 current week is not counted twice', () => {
 });
 
 /** green → sortasi → roast on the given dates (Arabika), returns the roast lot */
-function roastedOn(db: ReturnType<typeof emptyDB>, recv: string, roastDate: string, kg = 50) {
+function roastedOn(db: ReturnType<typeof freshDB>, recv: string, roastDate: string, kg = 50) {
   const r = receiveGreen(db, { supplierId: 'sup-ara', typeId: 'arabika', kg, pricePerKg: 90000, date: recv });
   sortasi(db, { lotId: r.lotId!, defectKg: 0, date: recv });
   const p = roast(db, { typeId: 'arabika', greenKg: kg, date: roastDate });
@@ -258,7 +265,7 @@ function roastedOn(db: ReturnType<typeof emptyDB>, recv: string, roastDate: stri
 
 describe('T2 expiry of ground and packed coffee follows its ingredients', () => {
   it('packing weeks after roasting keeps the roast batch expiry (not pack date + shelf life)', () => {
-    const db = emptyDB();
+    const db = freshDB();
     const rb = roastedOn(db, '2026-01-01', '2026-01-02'); // roast shelf 8 weeks → 2026-02-27
     expect(rb.expiry).toBe('2026-02-27');
     const p = pack(db, { typeId: 'arabika', form: 'roast', packId: 'p200', qty: 10, date: '2026-01-30' });
@@ -266,7 +273,7 @@ describe('T2 expiry of ground and packed coffee follows its ingredients', () => 
     expect(pr.expiry).toBe('2026-02-27'); // was 2026-03-27 before the fix
   });
   it('grinding: min(roast batch expiry, grind date + ground shelf life)', () => {
-    const db = emptyDB();
+    const db = freshDB();
     roastedOn(db, '2026-01-01', '2026-01-02'); // expires 2026-02-27
     const early = grind(db, { typeId: 'arabika', roastKg: 5, date: '2026-01-05' });
     expect(db.lots.find((l) => l.id === early.outLotId)!.expiry).toBe(addDays('2026-01-05', 28)); // own shelf life is shorter
@@ -287,7 +294,7 @@ describe('T2 expiry of ground and packed coffee follows its ingredients', () => 
 
 describe('T3 FIFO skips expired batches', () => {
   function twoBatches() {
-    const db = emptyDB();
+    const db = freshDB();
     const rb = roastedOn(db, '2026-01-01', '2026-01-02'); // RB expires 2026-02-27
     pack(db, { typeId: 'arabika', form: 'roast', packId: 'p200', qty: 10, date: '2026-01-03' }); // old, expires 2026-02-27
     opname(db, { lotId: rb.id, actual: 0, reason: 'habis', date: '2026-01-04', confirmed: true }); // rest of the old roast is gone
@@ -313,7 +320,7 @@ describe('T3 FIFO skips expired batches', () => {
     expect(() => sell(db, { customerId: 'c-umum', at: '2026-02-28T10:00', lines: [{ skuKey: key, qty: 11 }] })).toThrow(/tersedia 10/);
   });
   it('production does not use expired bulk either', () => {
-    const db = emptyDB();
+    const db = freshDB();
     roastedOn(db, '2026-01-01', '2026-01-02', 10); // 8,2 kg roast, expires 2026-02-27
     expect(() => pack(db, { typeId: 'arabika', form: 'roast', packId: 'p200', qty: 5, date: '2026-03-01' })).toThrow(/Stok tidak cukup/);
   });
@@ -399,7 +406,7 @@ describe('S6 opname asks for confirmation on suspicious counts', () => {
     expect(opnameWarning({ qtyIn: 10, qtyLeft: 0, unit: 'pcs' }, 2)).toMatch(/10%/);
   });
   it('refuses without confirmation and changes nothing; accepts once confirmed', () => {
-    const db = emptyDB();
+    const db = freshDB();
     const r = receiveGreen(db, { supplierId: 'sup-ara', typeId: 'arabika', kg: 100, pricePerKg: 90000, date: '2026-01-01' });
     expect(() => opname(db, { lotId: r.lotId!, actual: 9999, reason: 'hitung', date: '2026-01-02' })).toThrow(/konfirmasi/);
     expect(db.lots[0].qtyLeft).toBe(100);
@@ -407,5 +414,36 @@ describe('S6 opname asks for confirmation on suspicious counts', () => {
     opname(db, { lotId: r.lotId!, actual: 97, reason: 'hitung', date: '2026-01-02' }); // −3%, no question
     opname(db, { lotId: r.lotId!, actual: 50, reason: 'hitung', date: '2026-01-03', confirmed: true });
     expect(db.lots[0].qtyLeft).toBe(50);
+  });
+});
+
+describe('S7 packaging stock', () => {
+  it('receiving adds pouches per size, packing uses them, and packing stops when they run out', () => {
+    const db = emptyDB();
+    const r = receiveGreen(db, { supplierId: 'sup-ara', typeId: 'arabika', kg: 50, pricePerKg: 90000, date: '2026-01-01' });
+    sortasi(db, { lotId: r.lotId!, defectKg: 0, date: '2026-01-01' });
+    roast(db, { typeId: 'arabika', greenKg: 50, date: '2026-01-02' });
+    expect(() => pack(db, { typeId: 'arabika', form: 'roast', packId: 'p200', qty: 5, date: '2026-01-03' })).toThrow(/Stok kemasan 200 g tidak cukup: tersedia 0 pcs/);
+    const rc = receivePackaging(db, { supplierId: 'sup-kms', packId: 'p200', pcs: 30, unitPrice: 1500, date: '2026-01-02' });
+    expect(rc.batchNo).toMatch(/^KM-200-260102-\d{3}$/);
+    expect(pouchStock(db, 'p200')).toBe(30);
+    expect(pouchStock(db, 'p500')).toBe(0);
+    pack(db, { typeId: 'arabika', form: 'roast', packId: 'p200', qty: 25, date: '2026-01-03' });
+    expect(pouchStock(db, 'p200')).toBe(5);
+    expect(() => pack(db, { typeId: 'arabika', form: 'roast', packId: 'p200', qty: 6, date: '2026-01-03' })).toThrow(/tersedia 5 pcs/);
+  });
+  it('refuses a green-bean supplier or a broken quantity', () => {
+    const db = emptyDB();
+    expect(() => receivePackaging(db, { supplierId: 'sup-ara', packId: 'p200', pcs: 10, unitPrice: 1, date: '2026-01-01' })).toThrow(/pemasok kemasan/);
+    expect(() => receivePackaging(db, { supplierId: 'sup-kms', packId: 'p200', pcs: 2.5, unitPrice: 1, date: '2026-01-01' })).toThrow(/bilangan bulat/);
+  });
+  it('in the seed every size has pouches left and received − used reconciles', () => {
+    const db = buildSeed('2026-12-02');
+    for (const p of db.settings.packs) {
+      const inn = db.receipts.filter((r) => r.kind === 'packaging' && r.packId === p.id).reduce((a, r) => a + r.qty, 0);
+      const used = db.productions.filter((x) => x.step === 'pack' && x.packId === p.id).reduce((a, x) => a + x.outputQty, 0);
+      expect(pouchStock(db, p.id)).toBe(inn - used);
+      expect(pouchStock(db, p.id)).toBeGreaterThan(0);
+    }
   });
 });

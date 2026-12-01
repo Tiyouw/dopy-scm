@@ -102,13 +102,37 @@ export function receiveGreen(db: DB, inp: ReceiveInput): Receipt {
   return r;
 }
 
-export function receivePackaging(db: DB, inp: { supplierId: string; item: string; pcs: number; unitPrice: number; date: string; expectedDate: string }) {
+export interface PackagingInput {
+  supplierId: string;
+  packId: string;
+  pcs: number;
+  unitPrice: number;
+  date: string;
+  expectedDate?: string;
+}
+
+/** Pouches received from the packaging supplier, per pouch size. They go straight to the packing step. */
+export function receivePackaging(db: DB, inp: PackagingInput): Receipt {
+  const sup = db.suppliers.find((s) => s.id === inp.supplierId);
+  if (!sup || sup.kind !== 'packaging') throw new OpError('Pilih pemasok kemasan');
+  const pk = db.settings.packs.find((p) => p.id === inp.packId);
+  if (!pk) throw new OpError('Ukuran kemasan tidak ditemukan');
+  if (!(inp.pcs > 0) || !Number.isInteger(inp.pcs)) throw new OpError('Jumlah kemasan harus bilangan bulat > 0');
+  if (!(inp.unitPrice >= 0)) throw new OpError('Harga per pcs tidak valid');
   const r: Receipt = {
-    id: nid(db, 'R'), kind: 'packaging', supplierId: inp.supplierId, item: inp.item, qty: inp.pcs, unit: 'pcs', unitPrice: inp.unitPrice,
-    date: inp.date, expectedDate: inp.expectedDate, batchNo: `KM-${yymmdd(inp.date)}-${nextSeq(db, 'b-KM')}`,
+    id: nid(db, 'R'), kind: 'packaging', supplierId: inp.supplierId, item: `Standing pouch ${pk.grams >= 1000 ? pk.grams / 1000 + ' kg' : pk.grams + ' g'}`, packId: inp.packId,
+    qty: inp.pcs, unit: 'pcs', unitPrice: inp.unitPrice, date: inp.date, expectedDate: inp.expectedDate || inp.date,
+    batchNo: `KM-${pk.grams >= 1000 ? pk.grams / 1000 + 'K' : pk.grams}-${yymmdd(inp.date)}-${String(nextSeq(db, 'b-KM')).padStart(3, '0')}`,
   };
   db.receipts.push(r);
   return r;
+}
+
+/** Empty pouches in stock for a size: received − used by packing. */
+export function pouchStock(db: DB, packId: string): number {
+  const inn = db.receipts.filter((r) => r.kind === 'packaging' && r.packId === packId).reduce((a, r) => a + r.qty, 0);
+  const used = db.productions.filter((p) => p.step === 'pack' && p.packId === packId).reduce((a, p) => a + p.outputQty, 0);
+  return inn - used;
 }
 
 /* ---------------- Produksi ---------------- */
@@ -176,6 +200,8 @@ export function pack(db: DB, inp: { typeId: string; form: Form; packId: string; 
   const pk = db.settings.packs.find((p) => p.id === inp.packId);
   if (!pk) throw new OpError('Ukuran kemasan tidak ditemukan');
   if (!(inp.qty > 0) || !Number.isInteger(inp.qty)) throw new OpError('Jumlah kemasan harus bilangan bulat > 0');
+  const pouches = pouchStock(db, inp.packId);
+  if (pouches < inp.qty) throw new OpError(`Stok kemasan ${pk.grams >= 1000 ? pk.grams / 1000 + ' kg' : pk.grams + ' g'} tidak cukup: tersedia ${pouches} pcs. Catat penerimaan kemasan dulu.`);
   const kg = r3((inp.qty * pk.grams) / 1000);
   const ref = nid(db, 'P');
   const cuts = consume(db, bulkKey(inp.form, inp.typeId), kg, inp.date, 'pack_in', ref, inp.form === 'green' ? (l) => !!l.sorted : undefined);

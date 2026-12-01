@@ -105,7 +105,7 @@ function Batches({ db, itemKey, canDiscard }: { db: DB; itemKey: string; canDisc
                 <Fragment key={l.id}>
                   <tr className={cx(l.qtyLeft <= 1e-9 && 'opacity-50', fresh && 'bg-caramel-100/50', 'cursor-pointer')} onClick={() => setOpen(isOpen ? null : l.id)} data-testid={`batch-row-${l.batchNo}`}>
                     <td className="hidden sm:table-cell">{fifoCell(wide)}</td>
-                    <td className="font-mono text-xs">{l.batchNo}{l.form === 'green' && l.kind === 'bulk' && <span className="ml-1">{l.sorted ? <Badge tone="good">sortasi</Badge> : <Badge tone="warn">belum sortasi</Badge>}</span>}<div className="mt-0.5 font-sans sm:hidden">{fifoCell(!wide)}</div></td>
+                    <td className="font-mono text-xs"><span data-testid="batch-no">{l.batchNo}</span>{l.form === 'green' && l.kind === 'bulk' && <span className="ml-1">{l.sorted ? <Badge tone="good">sortasi</Badge> : <Badge tone="warn">belum sortasi</Badge>}</span>}<div className="mt-0.5 font-sans sm:hidden">{fifoCell(!wide)}</div></td>
                     <td className="text-right font-bold" data-testid="batch-left">{fmtNum(l.qtyLeft, d)}</td>
                     <td className="text-right text-berry" data-testid="batch-used">{u.used > 0 ? `−${fmtNum(u.used, d)}` : '0'}</td>
                     <td className="text-right">{fmtNum(l.qtyIn, d)}</td>

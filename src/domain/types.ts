@@ -78,6 +78,8 @@ export interface Receipt {
   supplierId: string;
   typeId?: string;
   item?: string;
+  /** packaging receipts: the pouch size received */
+  packId?: string;
   qty: number;
   unit: 'kg' | 'pcs';
   unitPrice: number;

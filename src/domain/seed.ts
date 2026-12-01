@@ -5,7 +5,7 @@
  */
 import { addDays, lastWeeks, today, toISO, parseISO } from './dates';
 import { allSkus, bulkKey, r3 } from './inventory';
-import { pack, grind, receiveGreen, receivePackaging, roast, sell, sortasi, stockOf } from './ops';
+import { pack, grind, pouchStock, receiveGreen, receivePackaging, roast, sell, sortasi, stockOf } from './ops';
 import type { Customer, DB, Form, Settings, Sku, Supplier } from './types';
 
 export const DB_VERSION = 2;
@@ -169,10 +169,15 @@ export function buildSeed(ref = today()): DB {
   for (let w = 0; w < 17; w++) {
     const monday = allWeeks[w];
     if (monday > ref) break;
-    // packaging restock every 4 weeks
+    // packaging restock every 4 weeks, per pouch size, for about 5 weeks of packing
     if (w % 4 === 0) {
       const late = rnd() < 0.25 ? 2 : 0;
-      receivePackaging(db, { supplierId: 'sup-kms', item: 'Standing pouch foil + valve (campur)', pcs: 1500, unitPrice: 1800 + w * 10, date: addDays(monday, -3), expectedDate: addDays(monday, -3 - late) });
+      for (const p of s.packs) {
+        const weekly = skus.filter((k) => k.packId === p.id).reduce((a, k) => a + (plan.get(k.key)![Math.min(w, 16)] ?? 0), 0);
+        const pcs = Math.max(100, Math.ceil((weekly * 5 * 1.25 - pouchStock(db, p.id)) / 100) * 100);
+        const price = (p.grams <= 200 ? 1500 : p.grams <= 500 ? 2000 : 2600) + w * 10;
+        receivePackaging(db, { supplierId: 'sup-kms', packId: p.id, pcs, unitPrice: price, date: addDays(monday, -3), expectedDate: addDays(monday, -3 - late) });
+      }
     }
     // plan with stock that stays usable for the whole week (expired batches are not sold)
     const valid = addDays(monday, 6);
@@ -202,7 +207,12 @@ export function buildSeed(ref = today()): DB {
       // 3) roast, grind, pack
       if (greenForRoast > 0) roast(db, { typeId: t.id, greenKg: greenForRoast, date: prodDay });
       if (roastForGrind > 0) grind(db, { typeId: t.id, roastKg: roastForGrind, date: prodDay });
-      for (const p of packPlan) pack(db, { typeId: t.id, form: p.sku.form, packId: p.sku.packId, qty: p.qty, date: prodDay });
+      for (const p of packPlan) {
+        // rare top-up when a busy week runs out of pouches
+        const short = p.qty - pouchStock(db, p.sku.packId);
+        if (short > 0) receivePackaging(db, { supplierId: 'sup-kms', packId: p.sku.packId, pcs: Math.ceil(short / 100) * 100, unitPrice: 2000, date: addDays(prodDay, -1) });
+        pack(db, { typeId: t.id, form: p.sku.form, packId: p.sku.packId, qty: p.qty, date: prodDay });
+      }
     }
 
     // 4) sales of the week

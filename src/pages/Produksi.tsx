@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { recommendationFor } from '../domain/analytics';
 import { today } from '../domain/dates';
 import { allocateFifo, bulkKey, groundFromRoast, roastFromGreen } from '../domain/inventory';
-import { activeLotsFifo, grind, pack, roast, sortasi, stockOf } from '../domain/ops';
+import { activeLotsFifo, grind, pack, pouchStock, roast, sortasi, stockOf } from '../domain/ops';
 import type { DB, Form, Production } from '../domain/types';
 import { mutate, useDB } from '../data/store';
 import { attempt, Badge, Btn, Card, Empty, Field, fmtDate, fmtKg, fmtNum, inputCls, PageHeader, Table, Tabs } from '../ui/kit';
@@ -234,7 +234,7 @@ function Kemas({ db, onDone }: { db: DB; onDone: (p: Production) => void }) {
         {form === 'green' && <p className="text-xs text-espresso-600">Green bean dikemas langsung tanpa disangrai (harus sudah disortasi).</p>}
         <div className="grid grid-cols-2 gap-3">
           <TypeSelect db={db} value={typeId} onChange={setTypeId} />
-          <Field label="Kemasan">
+          <Field label="Kemasan" hint={<span data-testid="pouch-left">Stok pouch {packName(db, packId)}: {pouchStock(db, packId)} pcs</span>}>
             <select className={inputCls} value={packId} onChange={(e) => setPackId(e.target.value)} name="pack">
               {db.settings.packs.map((p) => <option key={p.id} value={p.id}>{packName(db, p.id)}</option>)}
             </select>

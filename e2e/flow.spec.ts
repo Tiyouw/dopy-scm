@@ -133,7 +133,7 @@ test('kasir sale cuts the oldest batch and Stok & Batch shows it, also in anothe
   await other.goto(`/stok?item=${encodeURIComponent(key)}`);
   const firstRow = other.getByTestId('batch-table').locator('tr').first();
   const before = Number((await firstRow.getByTestId('batch-left').textContent())!.replace(/\./g, ''));
-  const oldestBatch = (await firstRow.locator('td').nth(1).textContent())!.trim().split(/\s/)[0];
+  const oldestBatch = (await firstRow.getByTestId('batch-no').textContent())!.trim();
 
   await page.goto('/penjualan');
   await page.getByTestId(`sku-${key}`).click();

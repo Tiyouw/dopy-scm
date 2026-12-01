@@ -121,10 +121,11 @@ test('T5 (Dewi): an SKU with MAPE ≥ 10% shows only the adaptive note; Laporan 
   await page.getByTestId('login-owner').click();
   await page.goto('/peramalan');
   const select = page.locator('select[name=sku]');
-  const values = await select.locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+  const opts = await select.locator('option').evaluateAll((os) => os.map((o) => ({ value: (o as HTMLOptionElement).value, text: o.textContent! })));
   let found = false;
-  for (const v of values) {
-    await select.selectOption(v);
+  for (const o of opts) {
+    await select.selectOption(o.value);
+    await expect(page.getByRole('heading', { name: `Tabel SMA-4: ${o.text} (kg)` })).toBeVisible();
     const mape = Number(((await page.getByTestId('mape').textContent()) ?? '').replace('%', '').replace(',', '.'));
     if (mape >= 10) {
       await expect(page.getByTestId('adaptive-note')).toContainText('akurasi kurang, pertimbangkan metode adaptif (proposal §6.3)');
@@ -254,5 +255,41 @@ test('S6: an opname far off the system stock asks first; cancel keeps the stock'
   await form.locator('input[name=actual]').fill(before.replace(/\./g, ''));
   await form.getByRole('button', { name: 'Simpan penyesuaian' }).click();
   await expect(page.getByText('Stock opname tersimpan')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('S7: pouches are received per size and packing uses them', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await page.getByTestId('login-produksi').click();
+  await page.goto('/penerimaan');
+  await page.getByRole('tab', { name: 'Kemasan (pouch)' }).click();
+  const stock200 = async () => Number((await page.getByTestId('pouch-p200').locator('.text-lg').textContent())!.replace(/\./g, ''));
+  const before = await stock200();
+  expect(before).toBeGreaterThan(0);
+  const f = page.getByTestId('form-kemasan');
+  await f.locator('select[name=pack]').selectOption({ label: '200 g' });
+  await f.locator('input[name=pcs]').fill('250');
+  await f.locator('input[name=price]').fill('1600');
+  await f.getByRole('button', { name: 'Simpan penerimaan kemasan' }).click();
+  await expect.poll(stock200).toBe(before + 250);
+  await expect(page.getByTestId('kemasan-history').locator('tr').first()).toContainText('250');
+
+  // packing 10 × 200 g takes 10 pouches
+  await page.goto('/produksi');
+  await page.getByRole('tab', { name: '2. Sangrai' }).click();
+  await page.getByTestId('form-sangrai').locator('input[name=greenKg]').fill('5');
+  await page.getByTestId('form-sangrai').getByRole('button', { name: 'Simpan sangrai' }).click();
+  await expect(page.getByTestId('prod-result')).toContainText(/RB-ARA-/);
+  await page.getByRole('tab', { name: '4. Kemas' }).click();
+  const km = page.getByTestId('form-kemas');
+  await km.locator('select[name=pack]').selectOption({ label: '200 g' });
+  await expect(page.getByTestId('pouch-left')).toContainText(`${before + 250} pcs`);
+  await km.locator('input[name=qty]').fill('10');
+  await km.getByRole('button', { name: 'Simpan kemas' }).click();
+  await expect(page.getByTestId('prod-result')).toContainText(/PR-ARA200-/);
+  await page.goto('/penerimaan');
+  await page.getByRole('tab', { name: 'Kemasan (pouch)' }).click();
+  await expect.poll(stock200).toBe(before + 240);
   expect(errors).toEqual([]);
 });
