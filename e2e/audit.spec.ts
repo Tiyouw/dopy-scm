@@ -121,6 +121,7 @@ test('T5 (Dewi): an SKU with MAPE ≥ 10% shows only the adaptive note; Laporan 
   await page.getByTestId('login-owner').click();
   await page.goto('/peramalan');
   const select = page.locator('select[name=sku]');
+  await expect(select.locator('option')).toHaveCount(27);
   const opts = await select.locator('option').evaluateAll((os) => os.map((o) => ({ value: (o as HTMLOptionElement).value, text: o.textContent! })));
   let found = false;
   for (const o of opts) {
@@ -350,5 +351,24 @@ test('R5: the font is served by the app itself and the chart library is not part
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => document.fonts.check('16px "Plus Jakarta Sans Variable"'))).toBe(true);
   expect(external).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('R2: security headers are sent and the app runs under the CSP without violations', async ({ page }) => {
+  const errors = watchErrors(page);
+  const res = await page.request.get('/');
+  const h = res.headers();
+  expect(h['content-security-policy']).toContain("default-src 'self'");
+  expect(h['content-security-policy']).toContain("frame-ancestors 'none'");
+  expect(h['x-content-type-options']).toBe('nosniff');
+  expect(h['x-frame-options']).toBe('DENY');
+  expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin');
+  await page.goto('/');
+  await page.getByTestId('login-owner').click();
+  for (const p of ['/', '/penjualan', '/penerimaan', '/produksi', '/stok', '/peramalan', '/rekomendasi', '/pemasok', '/laporan', '/pengaturan']) {
+    await page.goto(p);
+    await expect(page.locator('main h1')).toBeVisible();
+  }
+  expect(errors.filter((e) => /Content Security Policy|Refused/i.test(e))).toEqual([]);
   expect(errors).toEqual([]);
 });
