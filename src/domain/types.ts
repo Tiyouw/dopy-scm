@@ -157,6 +157,8 @@ export interface DB {
   seededAt: string;
   /** local date (yyyy-mm-dd) the sample data was generated for */
   seedRef?: string;
+  /** revision, +1 on every saved change; a save is refused when the stored copy moved on (another tab) */
+  rev?: number;
   settings: Settings;
   suppliers: Supplier[];
   customers: Customer[];

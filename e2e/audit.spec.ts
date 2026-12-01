@@ -293,3 +293,45 @@ test('S7: pouches are received per size and packing uses them', async ({ page })
   await expect.poll(stock200).toBe(before + 240);
   expect(errors).toEqual([]);
 });
+
+test('R1: a save made after another tab saved a newer copy is refused, not overwriting it', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await page.getByTestId('login-owner').click();
+  await page.goto('/penerimaan');
+  await expect(page.getByTestId('form-penerimaan')).toBeVisible();
+  // "another tab" saves a newer copy straight into storage (no broadcast reaches this tab)
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const r = indexedDB.open('dopy-scm');
+        r.onsuccess = () => {
+          const st = r.result.transaction('kv', 'readwrite').objectStore('kv');
+          const g = st.get('db');
+          g.onsuccess = () => {
+            const db = g.result;
+            db.rev = (db.rev ?? 0) + 1;
+            db.customers.push({ id: 'c-other', name: 'Kafe Dari Tab Lain', segment: 'b2b' });
+            st.put(db, 'db').onsuccess = () => resolve();
+          };
+        };
+      }),
+  );
+  const f = page.getByTestId('form-penerimaan');
+  await f.locator('input[name=kg]').fill('10');
+  await f.locator('input[name=price]').fill('90000');
+  await f.locator('input[name=batch]').fill('E2E-R1');
+  await f.getByRole('button', { name: 'Simpan penerimaan' }).click();
+  await expect(page.getByText('perubahan terakhir di sini tidak disimpan')).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'E2E-R1' })).toHaveCount(0);
+  const stored = await readDb(page);
+  expect(stored.customers.some((c: { id: string }) => c.id === 'c-other')).toBe(true);
+  expect(stored.receipts.some((r: { batchNo: string }) => r.batchNo === 'E2E-R1')).toBe(false);
+  // after the refresh, saving works again
+  await f.locator('input[name=kg]').fill('10');
+  await f.locator('input[name=batch]').fill('E2E-R1B');
+  await f.getByRole('button', { name: 'Simpan penerimaan' }).click();
+  await expect(page.getByRole('cell', { name: 'E2E-R1B' })).toBeVisible();
+  await expect.poll(async () => (await readDb(page)).receipts.some((r: { batchNo: string }) => r.batchNo === 'E2E-R1B')).toBe(true);
+  expect(errors).toEqual([]);
+});

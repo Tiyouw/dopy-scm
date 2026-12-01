@@ -23,19 +23,43 @@ const channel: BroadcastChannel | null = (() => {
   }
 })();
 let lastSaved = 0;
-function persist(db: DB): Promise<void> {
+/* saves run one after another, so each one's expected revision is the one the previous save wrote */
+let queue: Promise<unknown> = Promise.resolve();
+const conflictListeners = new Set<() => void>();
+/** Called when a change made here was not saved because another tab saved first. */
+export function onSaveConflict(fn: () => void) {
+  conflictListeners.add(fn);
+  return () => conflictListeners.delete(fn);
+}
+function persist(db: DB, expectedRev?: number): Promise<void> {
   const stamp = Date.now();
   lastSaved = stamp;
-  return repo
-    .save(db)
-    .then(() => channel?.postMessage({ type: 'saved', stamp }))
-    .catch(() => undefined);
+  const run = () =>
+    repo
+      .save(db, expectedRev)
+      .then(async (res) => {
+        if (res === 'ok') {
+          channel?.postMessage({ type: 'saved', stamp });
+          return;
+        }
+        // another tab saved a newer copy in between: keep theirs, drop ours, and say so
+        const stored = await repo.load();
+        if (stored) {
+          state = stored;
+          emit();
+        }
+        conflictListeners.forEach((l) => l());
+      })
+      .catch(() => undefined);
+  queue = queue.then(run, run);
+  return queue as Promise<void>;
 }
 export async function reloadFromStorage(): Promise<void> {
   if (!state) return;
   try {
     const loaded = await repo.load();
-    if (loaded && loaded.version === DB_VERSION) {
+    // never step back to an older copy than the one on screen (our own save may still be on its way)
+    if (loaded && loaded.version === DB_VERSION && (loaded.rev ?? 0) >= (state.rev ?? 0)) {
       state = loaded;
       emit();
     }
@@ -114,11 +138,13 @@ export function useDB(): DB {
 
 /** Runs fn on a copy of the DB; commits and persists only if fn succeeds. */
 export function mutate<T>(fn: (db: DB) => T): T {
-  const draft = structuredClone(getDB());
+  const base = getDB();
+  const draft = structuredClone(base);
   const out = fn(draft);
+  draft.rev = (base.rev ?? 0) + 1;
   state = draft;
   emit();
-  void persist(draft);
+  void persist(draft, base.rev ?? 0);
   return out;
 }
 

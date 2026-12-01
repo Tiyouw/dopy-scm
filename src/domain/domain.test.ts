@@ -447,3 +447,17 @@ describe('S7 packaging stock', () => {
     }
   });
 });
+
+describe('R1 saves refuse to overwrite a newer copy', () => {
+  it('compare-and-set on the revision', async () => {
+    const { MemoryRepository } = await import('../data/repository');
+    const repo = new MemoryRepository();
+    const a = emptyDB();
+    expect(await repo.save({ ...a, rev: 0 })).toBe('ok'); // first save, no check
+    expect(await repo.save({ ...a, rev: 1 }, 0)).toBe('ok'); // tab A: 0 → 1
+    expect(await repo.save({ ...a, rev: 1, seq: { x: 1 } }, 0)).toBe('conflict'); // tab B still thinks 0
+    expect((await repo.load())!.seq).toEqual({}); // tab A's copy kept
+    expect(await repo.save({ ...a, rev: 2 }, 1)).toBe('ok');
+    expect(await repo.save({ ...a, rev: 0 })).toBe('ok'); // reset writes without a check
+  });
+});

@@ -3,10 +3,13 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './index.css';
-import { initStore } from './data/store';
+import { initStore, onSaveConflict } from './data/store';
+import { toast } from './ui/kit';
 import { registerSW } from 'virtual:pwa-register';
 
 registerSW({ immediate: true });
+
+onSaveConflict(() => toast('Data baru saja diubah di tab/jendela lain, jadi perubahan terakhir di sini tidak disimpan. Tampilan sudah diperbarui, silakan ulangi.', 'err'));
 
 const root = ReactDOM.createRoot(document.getElementById('root')!);
 root.render(
