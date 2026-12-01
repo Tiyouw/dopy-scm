@@ -34,7 +34,6 @@ export function defaultSettings(): Settings {
     nearExpiryDays: 14,
     z: 1.65,
     leadTimeWeeks: 1,
-    sesAlpha: 0.3,
     pricePerKg: {
       arabika: { green: 140000, roast: 260000, ground: 270000 },
       robusta: { green: 75000, roast: 150000, ground: 160000 },

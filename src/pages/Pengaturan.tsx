@@ -43,10 +43,9 @@ export default function Pengaturan() {
           </div>
         </Card>
         <Card title="Parameter peramalan & persediaan">
-          <div className="grid grid-cols-2 gap-3" key={`${s.z}-${s.leadTimeWeeks}-${s.sesAlpha}`}>
+          <div className="grid grid-cols-2 gap-3" key={`${s.z}-${s.leadTimeWeeks}`}>
             <Num label="z (tingkat layanan)" step="0.01" value={s.z} onChange={(v) => set((d) => { d.settings.z = v; })} hint="1,65 ≈ 95%" />
             <Num label="Lead time" suffix="minggu" step="0.5" value={s.leadTimeWeeks} onChange={(v) => set((d) => { if (v <= 0) throw new Error('Lead time harus > 0'); d.settings.leadTimeWeeks = v; })} />
-            <Num label="Alpha SES" step="0.05" value={s.sesAlpha} onChange={(v) => set((d) => { if (v <= 0 || v >= 1) throw new Error('Alpha harus antara 0 dan 1'); d.settings.sesAlpha = v; })} />
           </div>
         </Card>
 

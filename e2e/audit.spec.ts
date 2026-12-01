@@ -114,3 +114,30 @@ test('T2+T3: a batch packed from old roast keeps its expiry, is skipped by FIFO 
   await expect(page.getByTestId('expired-total')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('T5 (Dewi): an SKU with MAPE ≥ 10% shows only the adaptive note; Laporan has 3 reports, no forecast', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await page.getByTestId('login-owner').click();
+  await page.goto('/peramalan');
+  const select = page.locator('select[name=sku]');
+  const values = await select.locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+  let found = false;
+  for (const v of values) {
+    await select.selectOption(v);
+    const mape = Number(((await page.getByTestId('mape').textContent()) ?? '').replace('%', '').replace(',', '.'));
+    if (mape >= 10) {
+      await expect(page.getByTestId('adaptive-note')).toContainText('akurasi kurang, pertimbangkan metode adaptif (proposal §6.3)');
+      found = true;
+      break;
+    }
+    await expect(page.getByTestId('adaptive-note')).toHaveCount(0);
+  }
+  expect(found).toBe(true);
+  await expect(page.locator('main')).not.toContainText('WMA');
+
+  await page.goto('/laporan');
+  await expect(page.locator('main section h2')).toHaveText(['1. Laporan stok', '2. Laporan penjualan', '3. Laporan rekomendasi sangrai & pembelian']);
+  await expect(page.locator('main')).not.toContainText('Laporan peramalan');
+  expect(errors).toEqual([]);
+});

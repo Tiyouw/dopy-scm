@@ -71,12 +71,11 @@ test('receive → sortasi → sangrai → kemas → jual FIFO → forecast → r
   const table = page.getByTestId('sma-table');
   for (const v of ['19,50', '20,00', '20,50', '11,36', '7,89', '4,76']) await expect(table).toContainText(v);
   await expect(page.getByText('Sangat akurat (highly accurate)').first()).toBeVisible();
-  // comparison methods are secondary: collapsed until opened, SMA-4 marked as the one used
-  await expect(page.getByTestId('method-compare')).toBeHidden();
-  await expect(page.getByTestId('mad')).toHaveText('1,25 kg');
-  await page.getByTestId('method-compare-box').locator('summary').click();
-  await expect(page.getByTestId('method-compare')).toContainText('Dipakai');
-  await expect(page.getByTestId('compare-why')).toContainText('membuktikan pilihan SMA-4');
+  // Dewi: SMA-4 only, MAPE only — no comparison methods, no MAD, no adaptive note while MAPE < 10%
+  await expect(page.getByTestId('method-compare-box')).toHaveCount(0);
+  await expect(page.getByTestId('mad')).toHaveCount(0);
+  await expect(page.getByTestId('adaptive-note')).toHaveCount(0);
+  for (const t of ['WMA', 'SES', 'MAD', 'MAPE terkecil']) await expect(page.locator('main')).not.toContainText(t);
 
   // 7. Rekomendasi
   await page.goto('/rekomendasi');

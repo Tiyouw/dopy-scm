@@ -26,7 +26,6 @@ export interface Settings {
   nearExpiryDays: number;
   z: number;
   leadTimeWeeks: number;
-  sesAlpha: number;
   /** selling price per kg, by coffee type id then form */
   pricePerKg: Record<string, Record<Form, number>>;
 }

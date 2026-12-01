@@ -1,5 +1,5 @@
 import { addDays, daysBetween, lastWeeks, today, weekStart } from './dates';
-import { compareMethods, sma } from './forecast';
+import { sma } from './forecast';
 import { allSkus, bulkKey, parseKey, skuKey } from './inventory';
 import { stockOf } from './ops';
 import { computeRecommendation, safetyAndRop } from './recommend';
@@ -145,4 +145,3 @@ export function thisWeek(ref = today()) {
   return { start: ws, end: addDays(ws, 6) };
 }
 
-export { compareMethods };

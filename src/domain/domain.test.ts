@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareMethods, evaluate, lewisCategory, ses, sma, stdev, wma } from './forecast';
+import { adaptiveNote, evaluate, forecastSma4, lewisCategory, sma, stdev } from './forecast';
 import { allocateFifo, afterSortasi, greenForRoast, groundFromRoast, rawGreenForRoast, roastFromGreen, bulkKey, skuKey } from './inventory';
 import { computeRecommendation, safetyAndRop } from './recommend';
 import { buildSeed, emptyDB, TABLE2 } from './seed';
@@ -23,32 +23,36 @@ describe('SMA-4 — Tabel 2 proposal', () => {
     expect(ev.rows.slice(4).map((r) => r.absError)).toEqual([2.5, 0, 1.5, 1]);
     expect(ev.rows.slice(4).map((r) => r.errorPct)).toEqual([11.36, 0, 7.89, 4.76]);
     expect(ev.mape).toBeCloseTo(6.0025, 10);
-    expect(ev.mad).toBeCloseTo(1.25, 10); // (2,5 + 0 + 1,5 + 1) / 4 kg
     expect(ev.next).toBeCloseTo(20.5, 10);
     expect(lewisCategory(ev.mape).label).toMatch(/Sangat akurat/);
   });
 });
 
-describe('WMA-4 and SES', () => {
-  it('WMA weights newest highest (1,2,3,4)/10', () => {
-    const f = wma([20, 18, 21, 19]);
-    expect(f[4]).toBeCloseTo((20 * 1 + 18 * 2 + 21 * 3 + 19 * 4) / 10, 10);
-  });
-  it('SES: F1 = D1, F(t+1) = αD(t) + (1-α)F(t)', () => {
-    const f = ses([10, 20, 30], 0.5);
-    expect(f).toEqual([10, 10, 15, 22.5]);
-  });
-  it('compareMethods picks lowest MAPE on the same window', () => {
-    const { res, best } = compareMethods(TABLE2, 0.3);
-    const mapes = Object.values(res).map((r) => r.mape!);
-    expect(res[best].mape).toBe(Math.min(...mapes));
-    expect(res['SMA-4'].n).toBe(4);
-    expect(res.SES.n).toBe(4);
+describe('SMA-4 accuracy (MAPE only)', () => {
+  it('forecastSma4 evaluates weeks 5..n like Tabel 2', () => {
+    const ev = forecastSma4(TABLE2);
+    expect(ev.n).toBe(4);
+    expect(ev.mape).toBeCloseTo(6.0025, 10);
+    expect(ev).not.toHaveProperty('mad');
   });
   it('Lewis categories', () => {
     expect(lewisCategory(15).label).toMatch(/Baik/);
     expect(lewisCategory(30).label).toMatch(/Cukup/);
     expect(lewisCategory(60).label).toMatch(/Tidak akurat/);
+  });
+  it('the adaptive note shows only from MAPE 10%', () => {
+    expect(adaptiveNote(6.0025)).toBeNull();
+    expect(adaptiveNote(9.99)).toBeNull();
+    expect(adaptiveNote(10)).toBe('akurasi kurang, pertimbangkan metode adaptif (proposal §6.3)');
+    expect(adaptiveNote(11.05)).toMatch(/metode adaptif/);
+    expect(adaptiveNote(null)).toBeNull();
+  });
+  it('S1: weeks with 0 kg sold get no error % and are left out of MAPE', () => {
+    const ev = forecastSma4([20, 18, 21, 19, 0, 20, 0, 21]);
+    expect(ev.rows[4].errorPct).toBeNull();
+    expect(ev.rows[6].errorPct).toBeNull();
+    expect(ev.n).toBe(2);
+    expect(ev.mape).toBeCloseTo((ev.rows[5].errorPct! + ev.rows[7].errorPct!) / 2, 10);
   });
 });
 

@@ -2,21 +2,20 @@ import { useMemo, useState } from 'react';
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { targetPred, weeklyKg, type Target } from '../domain/analytics';
 import { addDays, fmtShort, lastWeeks } from '../domain/dates';
-import { compareMethods, lewisCategory, ses, sma, wma, type Method } from '../domain/forecast';
+import { adaptiveNote, forecastSma4, lewisCategory, sma } from '../domain/forecast';
 import { allSkus } from '../domain/inventory';
 import { FORMS, type Form } from '../domain/types';
-import { mutate, useDB } from '../data/store';
-import { Badge, Card, cx, downloadCsv, Field, fmtNum, inputCls, PageHeader, Table, Tabs } from '../ui/kit';
+import { useDB } from '../data/store';
+import { Badge, Card, downloadCsv, Field, fmtNum, inputCls, PageHeader, Table, Tabs } from '../ui/kit';
 import { formName, label } from '../ui/names';
 
-export function useForecast(target: Target, weeksN: number, alpha: number) {
+export function useForecast(target: Target, weeksN: number) {
   const db = useDB();
   return useMemo(() => {
     const weeks = lastWeeks(weeksN);
     const series = weeklyKg(db, weeks, targetPred(target));
-    const cmp = compareMethods(series, alpha);
-    return { weeks, series, cmp };
-  }, [db, target, weeksN, alpha]);
+    return { weeks, series, sma4: forecastSma4(series) };
+  }, [db, target, weeksN]);
 }
 
 export default function Peramalan() {
@@ -26,34 +25,28 @@ export default function Peramalan() {
   const [form, setForm] = useState<Form>('roast');
   const [typeId, setTypeId] = useState<string>('all');
   const [weeksN, setWeeksN] = useState(8);
-  const [showCompare, setShowCompare] = useState(false);
-  const alpha = db.settings.sesAlpha;
   const target: Target = useMemo(() => (mode === 'sku' ? { kind: 'sku', key: sku } : { kind: 'form', form, typeId }), [mode, sku, form, typeId]);
-  const { weeks, series, cmp } = useForecast(target, weeksN, alpha);
-  const sma4 = cmp.res['SMA-4'];
+  const { weeks, series, sma4 } = useForecast(target, weeksN);
   const lewis = lewisCategory(sma4.mape);
+  const note = adaptiveNote(sma4.mape);
   const title = mode === 'sku' ? label(db, sku) : `${formName(db, form)} ${typeId === 'all' ? '(semua jenis)' : db.settings.coffeeTypes.find((t) => t.id === typeId)?.name}`;
 
   const chart = useMemo(() => {
-    const s = sma(series), w = wma(series), e = ses(series, alpha);
-    return [...series, null].map((a, i) => ({
-      name: i < series.length ? `M${i + 1}` : `M${i + 1}*`,
-      Aktual: a,
-      'SMA-4': s[i],
-      'WMA-4': w[i],
-      SES: i === 0 ? null : e[i],
-    }));
-  }, [series, alpha]);
+    const s = sma(series);
+    return [...series, null].map((a, i) => ({ name: i < series.length ? `M${i + 1}` : `M${i + 1}*`, Aktual: a, 'SMA-4': s[i] }));
+  }, [series]);
 
   const rows = sma4.rows.slice(4);
-  const errs = rows.map((r) => r.errorPct ?? 0);
+  // weeks with 0 kg sold have no error % (division by 0), so they are left out of MAPE
+  const counted = rows.filter((r) => r.errorPct != null).map((r) => r.errorPct as number);
+  const skipped = rows.length - counted.length;
 
   return (
     <div>
       <PageHeader
         title="Peramalan Permintaan"
         subtitle="Metode yang dipakai: Simple Moving Average 4 minggu (SMA-4), sesuai proposal. Akurasinya diukur dengan MAPE dan kriteria Lewis (1982). Hasil ramalan ini yang dipakai di menu Rekomendasi."
-        actions={<button className="rounded-xl border border-cream-300 bg-white px-3 py-2 text-sm font-bold" onClick={() => downloadCsv(`peramalan-${title}.csv`, [['Minggu', 'Mulai', 'Aktual (kg)', 'Ramalan SMA-4 (kg)', 'Selisih absolut (kg)', 'Error (%)'], ...sma4.rows.map((r, i) => [r.period, weeks[i], r.actual, r.forecast ?? '', r.absError ?? '', r.errorPct ?? '']), [series.length + 1, addDays(weeks[weeks.length - 1], 7), '', sma4.next ?? '', '', ''], ['MAPE', '', '', '', '', sma4.mape ?? '']])}>Ekspor CSV</button>}
+        actions={<button className="rounded-xl border border-cream-300 bg-white px-3 py-2 text-sm font-bold" onClick={() => downloadCsv(`peramalan-${title}.csv`, [['Minggu', 'Mulai', 'Aktual (kg)', 'Ramalan SMA-4 (kg)', 'Selisih absolut (kg)', 'Error (%)'], ...sma4.rows.map((r, i) => [r.period, weeks[i], r.actual, r.forecast ?? '', r.absError ?? '', r.errorPct ?? (r.forecast != null && i >= 4 ? 'aktual 0, tidak dihitung' : '')]), [series.length + 1, addDays(weeks[weeks.length - 1], 7), '', sma4.next ?? '', '', ''], ['MAPE', '', '', '', '', sma4.mape ?? '']])}>Ekspor CSV</button>}
       />
       <Card className="mb-4">
         <div className="grid gap-3 md:grid-cols-4">
@@ -105,7 +98,7 @@ export default function Peramalan() {
                   <td className="text-right">{fmtNum(r.actual, r.actual % 1 ? 2 : 0)}</td>
                   <td className="text-right">{fmtNum(r.forecast ?? 0)}</td>
                   <td className="text-right">{fmtNum(r.absError ?? 0)}</td>
-                  <td className="text-right">{fmtNum(r.errorPct ?? 0)}</td>
+                  <td className="text-right">{r.errorPct == null ? <span title="aktual 0, tidak dihitung" data-testid="err-skip">-*</span> : fmtNum(r.errorPct)}</td>
                 </tr>
               ))}
               <tr className="bg-caramel-100/60 font-bold">
@@ -119,7 +112,8 @@ export default function Peramalan() {
           <div className="space-y-1 border-t border-cream-200 p-4 text-sm">
             <div className="font-mono text-xs">F(t+1) = [D(t) + D(t−1) + D(t−2) + D(t−3)] / 4</div>
             <div className="font-mono text-xs">F(5) = ({series.slice(0, 4).map((x) => fmtNum(x, x % 1 ? 1 : 0)).join(' + ')}) / 4 = {fmtNum(sma4.rows[4]?.forecast ?? 0)} kg</div>
-            <div className="font-mono text-xs">MAPE = (1/{sma4.n}) × ({errs.map((e) => fmtNum(e)).join(' + ')}) = <b data-testid="mape">{fmtNum(sma4.mape ?? 0, 4)}%</b></div>
+            <div className="font-mono text-xs" data-testid="mape-formula">MAPE = (1/{sma4.n}) × ({counted.map((e) => fmtNum(e)).join(' + ')}) = <b data-testid="mape">{sma4.mape == null ? '-' : `${fmtNum(sma4.mape, 4)}%`}</b></div>
+            {skipped > 0 && <p className="text-xs text-espresso-600" data-testid="mape-skip-note">* {skipped} minggu dengan aktual 0 kg tidak dihitung (error % tidak bisa dibagi 0).</p>}
             <div className="flex flex-wrap items-center gap-2 pt-1">Kategori Lewis (1982): <Badge tone={lewis.tone}>{lewis.label}</Badge></div>
             <p className="pt-1 text-xs text-espresso-600">Error (%) per minggu dibulatkan 2 desimal sebelum dirata-rata, sama seperti perhitungan di proposal. Lewis: &lt;10% sangat akurat, 10–20% baik, 20–50% cukup, &gt;50% tidak akurat.</p>
           </div>
@@ -130,47 +124,12 @@ export default function Peramalan() {
             <div className="text-sm" data-testid="sma-summary">
               <div className="text-xs font-semibold uppercase tracking-wide text-espresso-600">Ramalan minggu ini</div>
               <div className="text-3xl font-extrabold tabular-nums">{fmtNum(sma4.next ?? 0)} kg</div>
-              <div className="mt-2 flex justify-between"><span>MAPE (rata-rata error %)</span><b>{fmtNum(sma4.mape ?? 0, 2)}%</b></div>
-              <div className="flex justify-between"><span>MAD (rata-rata meleset, kg)</span><b data-testid="mad">{fmtNum(sma4.mad ?? 0, 2)} kg</b></div>
+              <div className="mt-2 flex justify-between"><span>MAPE (rata-rata error %)</span><b>{sma4.mape == null ? '-' : `${fmtNum(sma4.mape, 2)}%`}</b></div>
               <div className="mt-2"><Badge tone={lewis.tone}>{lewis.label}</Badge></div>
+              {note && <p className="mt-2 rounded-lg bg-berry-100 px-2 py-1.5 text-xs font-semibold text-berry" data-testid="adaptive-note">MAPE {fmtNum(sma4.mape ?? 0, 2)}%: {note}</p>}
               <p className="mt-2 text-xs text-espresso-600">SMA-4 dipilih di proposal karena sederhana, mudah dihitung pemilik tanpa software khusus, dan cocok untuk permintaan kopi yang relatif stabil dari minggu ke minggu.</p>
             </div>
           </Card>
-
-          <details className="rounded-2xl border border-cream-300 bg-white" data-testid="method-compare-box" open={showCompare} onToggle={(e) => setShowCompare((e.target as HTMLDetailsElement).open)}>
-            <summary className="cursor-pointer list-none px-4 py-3 font-bold [&::-webkit-details-marker]:hidden">
-              <span className="mr-1">{showCompare ? '▾' : '▸'}</span> Perbandingan akurasi (MAPE/MAD) <span className="block pl-4 text-xs font-normal text-espresso-600">pembanding saja, bukan metode utama</span>
-            </summary>
-            <div className="border-t border-cream-200 p-4">
-              <p className="mb-3 text-xs text-espresso-700" data-testid="compare-why">
-                <b>Kenapa ada metode lain?</b> Hanya untuk <b>membuktikan pilihan SMA-4 sudah tepat</b>: kita hitung error dua metode lain (WMA-4 dan SES) pada minggu yang sama. Kalau SMA-4 tetap &ldquo;sangat akurat&rdquo; (MAPE &lt; 10%), SMA-4 dipertahankan. Proposal §6.3 menyebut peramalan adaptif (WMA/Exponential Smoothing) sebagai pengembangan bila MAPE bulanan &gt; 10%. Ramalan yang dipakai sistem tetap SMA-4.
-              </p>
-              <div className="space-y-2" data-testid="method-compare">
-                {(Object.keys(cmp.res) as Method[]).map((m) => {
-                  const r = cmp.res[m];
-                  const best = cmp.best === m;
-                  return (
-                    <div key={m} className={cx('flex items-center justify-between rounded-xl border p-3', m === 'SMA-4' ? 'border-caramel bg-caramel-100/40' : 'border-cream-300')}>
-                      <div>
-                        <div className="font-extrabold">{m}{m === 'SES' ? ` (α = ${fmtNum(alpha, 2)})` : ''} {m === 'SMA-4' && <Badge tone="roast">Dipakai</Badge>} {best && <Badge tone="good">MAPE terkecil</Badge>}</div>
-                        <div className="text-xs text-espresso-600">Ramalan: {fmtNum(r.next ?? 0)} kg · MAD {fmtNum(r.mad ?? 0)} kg</div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-lg font-extrabold tabular-nums">{fmtNum(r.mape ?? 0, 2)}%</div>
-                        <div className="text-[11px] text-espresso-600">{lewisCategory(r.mape).label.split(' (')[0]}</div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="mt-4">
-                <Field label={`Alpha SES: ${fmtNum(alpha, 2)}`}>
-                  <input type="range" min="0.05" max="0.95" step="0.05" value={alpha} className="w-full accent-caramel" aria-label="Alpha SES" onChange={(e) => { const v = Number(e.target.value); mutate((d) => { d.settings.sesAlpha = v; }); }} />
-                </Field>
-                <p className="mt-2 text-xs text-espresso-600">WMA-4: rata-rata 4 minggu dengan bobot 1, 2, 3, 4 (minggu terbaru paling berat). SES: F(t+1) = α·D(t) + (1−α)·F(t), F(1) = D(1). MAPE = rata-rata error dalam %, MAD = rata-rata meleset dalam kg. Semua dihitung pada minggu 5 s.d. {series.length}. Garis WMA-4 dan SES muncul di grafik selama bagian ini terbuka.</p>
-              </div>
-            </div>
-          </details>
         </div>
       </div>
 
@@ -185,8 +144,6 @@ export default function Peramalan() {
               <Legend wrapperStyle={{ fontSize: 12 }} />
               <Line type="monotone" dataKey="Aktual" stroke="#2b1d16" strokeWidth={2.5} dot={{ r: 3 }} isAnimationActive={false} />
               <Line type="monotone" dataKey="SMA-4" stroke="#b8672e" strokeWidth={2} strokeDasharray="6 3" isAnimationActive={false} connectNulls />
-              {showCompare && <Line type="monotone" dataKey="WMA-4" stroke="#4f7a45" strokeWidth={1.5} strokeDasharray="2 3" isAnimationActive={false} connectNulls />}
-              {showCompare && <Line type="monotone" dataKey="SES" stroke="#8a6f5f" strokeWidth={1.5} isAnimationActive={false} connectNulls />}
             </LineChart>
           </ResponsiveContainer>
         </div>
