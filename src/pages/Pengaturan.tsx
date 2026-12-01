@@ -52,7 +52,7 @@ export default function Pengaturan() {
             ))}
           </ul>
           <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); const name = newType.trim(); if (!name) return; set((d) => { const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-'); if (d.settings.coffeeTypes.some((t) => t.id === id)) throw new Error('Jenis sudah ada'); d.settings.coffeeTypes.push({ id, name, code: name.slice(0, 3).toUpperCase() }); d.settings.pricePerKg[id] = { green: 100000, roast: 200000, ground: 210000 }; }); setNewType(''); }}>
-            <input className={inputCls} placeholder="Jenis baru, mis. Excelsa" value={newType} onChange={(e) => setNewType(e.target.value)} />
+            <input className={inputCls} aria-label="Nama jenis kopi baru" placeholder="Jenis baru, mis. Excelsa" value={newType} onChange={(e) => setNewType(e.target.value)} />
             <Btn type="submit" variant="soft">Tambah</Btn>
           </form>
           <p className="mt-2 text-xs text-espresso-600">SKU = jenis × bentuk × kemasan ({s.coffeeTypes.length} × {FORMS.length} × {s.packs.length} = {s.coffeeTypes.length * FORMS.length * s.packs.length} SKU).</p>
@@ -71,12 +71,12 @@ export default function Pengaturan() {
             {s.packs.map((p, i) => (
               <span key={p.id} className="inline-flex items-center gap-1 rounded-full bg-cream px-3 py-1.5 text-sm font-bold">
                 {packLabel(p.grams)}
-                <button aria-label="Hapus kemasan" className="text-berry disabled:opacity-30" disabled={used((l) => l.packId === p.id)} onClick={() => set((d) => { d.settings.packs.splice(i, 1); })}><Trash2 size={13} /></button>
+                <button aria-label="Hapus kemasan" className="grid h-6 w-6 place-items-center text-berry disabled:opacity-30" disabled={used((l) => l.packId === p.id)} onClick={() => set((d) => { d.settings.packs.splice(i, 1); })}><Trash2 size={13} /></button>
               </span>
             ))}
           </div>
           <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); const g = Math.round(Number(newPack)); if (!(g > 0)) return; set((d) => { if (d.settings.packs.some((p) => p.grams === g)) throw new Error('Ukuran sudah ada'); d.settings.packs.push({ id: `p${g}`, grams: g }); }); setNewPack(''); }}>
-            <input className={inputCls} type="number" placeholder="Gram, mis. 250" value={newPack} onChange={(e) => setNewPack(e.target.value)} />
+            <input className={inputCls} type="number" aria-label="Ukuran kemasan baru (gram)" placeholder="Gram, mis. 250" value={newPack} onChange={(e) => setNewPack(e.target.value)} />
             <Btn type="submit" variant="soft">Tambah</Btn>
           </form>
         </Card>
@@ -90,7 +90,7 @@ export default function Pengaturan() {
                   <tr key={t.id}>
                     <td className="py-1 pr-2 font-semibold">{t.name}</td>
                     {FORMS.map((f) => (
-                      <td key={f} className="py-1 pr-2"><input className={`${inputCls} min-w-[100px]`} type="number" defaultValue={s.pricePerKg[t.id]?.[f] ?? 0} onBlur={(e) => { const v = Number(e.target.value); if (v >= 0) set((d) => { d.settings.pricePerKg[t.id] = { ...(d.settings.pricePerKg[t.id] ?? { green: 0, roast: 0, ground: 0 }), [f]: v }; }); }} /></td>
+                      <td key={f} className="py-1 pr-2"><input className={`${inputCls} min-w-[100px]`} type="number" aria-label={`Harga per kg ${formName(db, f)} ${t.name}`} defaultValue={s.pricePerKg[t.id]?.[f] ?? 0} onBlur={(e) => { const v = Number(e.target.value); if (v >= 0) set((d) => { d.settings.pricePerKg[t.id] = { ...(d.settings.pricePerKg[t.id] ?? { green: 0, roast: 0, ground: 0 }), [f]: v }; }); }} /></td>
                     ))}
                   </tr>
                 ))}
@@ -105,13 +105,13 @@ export default function Pengaturan() {
             {db.customers.map((c, i) => (
               <li key={c.id} className="flex items-center justify-between py-2">
                 <span><b>{c.name}</b> <span className="text-xs text-espresso-600">· {c.segment === 'b2b' ? 'Kafe langganan (B2B)' : 'Konsumen akhir'}</span></span>
-                <button aria-label="Hapus pelanggan" className="p-1 text-berry disabled:opacity-30" disabled={c.id === 'c-umum' || db.sales.some((s) => s.customerId === c.id)} onClick={() => set((d) => { d.customers.splice(i, 1); })}><Trash2 size={15} /></button>
+                <button aria-label="Hapus pelanggan" className="grid h-7 w-7 place-items-center text-berry disabled:opacity-30" disabled={c.id === 'c-umum' || db.sales.some((s) => s.customerId === c.id)} onClick={() => set((d) => { d.customers.splice(i, 1); })}><Trash2 size={15} /></button>
               </li>
             ))}
           </ul>
           <form className="mt-3 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); if (!newCust.trim()) return; set((d) => { d.customers.push({ id: `c-${Date.now()}`, name: newCust.trim(), segment: newSeg }); }); setNewCust(''); }}>
-            <input className={`${inputCls} flex-1`} placeholder="Nama pelanggan" value={newCust} onChange={(e) => setNewCust(e.target.value)} />
-            <select className={`${inputCls} w-auto`} value={newSeg} onChange={(e) => setNewSeg(e.target.value as 'b2b' | 'retail')}><option value="b2b">Kafe (B2B)</option><option value="retail">Konsumen akhir</option></select>
+            <input className={`${inputCls} flex-1`} aria-label="Nama pelanggan baru" placeholder="Nama pelanggan" value={newCust} onChange={(e) => setNewCust(e.target.value)} />
+            <select className={`${inputCls} w-auto`} aria-label="Segmen pelanggan baru" value={newSeg} onChange={(e) => setNewSeg(e.target.value as 'b2b' | 'retail')}><option value="b2b">Kafe (B2B)</option><option value="retail">Konsumen akhir</option></select>
             <Btn type="submit" variant="soft">Tambah</Btn>
           </form>
         </Card>

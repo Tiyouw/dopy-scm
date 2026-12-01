@@ -164,7 +164,7 @@ function Sangrai({ db, onDone }: { db: DB; onDone: (p: Production) => void }) {
           <input className={inputCls} type="number" step="0.1" min="0" value={kg} onChange={(e) => setKg(e.target.value)} name="greenKg" required />
         </Field>
         {rec.roastKg > 0 && (
-          <button type="button" className="text-left text-xs font-bold text-caramel underline" onClick={() => setKg(String(recGreen))}>
+          <button type="button" className="min-h-[24px] text-left text-xs font-bold text-caramel underline" onClick={() => setKg(String(recGreen))}>
             Isi dari rekomendasi: sangrai {fmtKg(rec.roastKg, 1)} roast bean = {fmtKg(recGreen, 1)} green bean bersih
           </button>
         )}

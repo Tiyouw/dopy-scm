@@ -13,7 +13,7 @@ function Section({ title, onCsv, children }: { title: string; onCsv: () => void;
     <Card
       title={title}
       className="mb-4 break-inside-avoid print:border-0 print:shadow-none"
-      actions={<button className="flex items-center gap-1 text-xs font-bold text-caramel print:hidden" onClick={onCsv}><Download size={14} /> CSV</button>}
+      actions={<button className="flex min-h-[24px] items-center gap-1 px-1 text-xs font-bold text-caramel print:hidden" onClick={onCsv}><Download size={14} /> CSV</button>}
       pad={false}
     >
       {children}

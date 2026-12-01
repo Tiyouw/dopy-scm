@@ -82,7 +82,7 @@ function Batches({ db, itemKey, canDiscard }: { db: DB; itemKey: string; canDisc
   const wide = useWide();
   const expiredQty = lots.filter((l) => l.qtyLeft > 1e-9 && isExpired(l, ref)).reduce((a, l) => a + l.qtyLeft, 0);
   return (
-    <Card title={<>{label(db, itemKey)} — stok {fmtNum(stockOf(db, itemKey, undefined, ref), dd)} {unit}{expiredQty > 0 && <span className="ml-2 text-sm font-semibold text-berry" data-testid="expired-total">+ {fmtNum(expiredQty, dd)} {unit} kedaluwarsa</span>}</>} actions={<label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={showEmpty} onChange={(e) => setShowEmpty(e.target.checked)} /> Tampilkan batch habis</label>} pad={false}>
+    <Card title={<>{label(db, itemKey)} — stok {fmtNum(stockOf(db, itemKey, undefined, ref), dd)} {unit}{expiredQty > 0 && <span className="ml-2 text-sm font-semibold text-berry" data-testid="expired-total">+ {fmtNum(expiredQty, dd)} {unit} kedaluwarsa</span>}</>} actions={<label className="flex min-h-[24px] cursor-pointer items-center gap-2 text-xs font-semibold"><input type="checkbox" className="h-4 w-4" checked={showEmpty} onChange={(e) => setShowEmpty(e.target.checked)} /> Tampilkan batch habis</label>} pad={false}>
       <p className="border-b border-cream-200 px-4 py-2 text-xs text-espresso-600">Setiap penjualan dan produksi memotong batch tertua yang belum kedaluwarsa dulu. Batch yang sudah lewat tanggal kedaluwarsa dilewati dan tidak dihitung sebagai stok jual. <b>Terpakai</b> = total keluar dari batch itu; ketuk baris untuk melihat riwayatnya. Baris berwarna = dipotong hari ini.</p>
       {lots.length === 0 ? <div className="p-4"><Empty>Belum ada batch.</Empty></div> : (
         <Table>
@@ -146,7 +146,7 @@ function StockCard({ db, itemKey }: { db: DB; itemKey: string }) {
   const unit = itemKey.startsWith('B') ? 'kg' : 'pcs';
   const d = unit === 'kg' ? 2 : 0;
   return (
-    <Card title={`Kartu stok: ${label(db, itemKey)}`} actions={<button className="text-xs font-bold text-caramel" onClick={() => downloadCsv(`kartu-stok-${itemKey.replace(/\|/g, '-')}.csv`, [['Tanggal', 'Jenis', 'No batch', 'Masuk', 'Keluar', 'Saldo', 'Ref', 'Catatan'], ...[...rows].reverse().map((r) => [r.date, MOVE_LABEL[r.type], r.batchNo, r.qty > 0 ? r.qty : '', r.qty < 0 ? -r.qty : '', r.bal, r.ref, r.note ?? ''])])}>Ekspor CSV</button>} pad={false}>
+    <Card title={`Kartu stok: ${label(db, itemKey)}`} actions={<button className="min-h-[24px] px-1 text-xs font-bold text-caramel" onClick={() => downloadCsv(`kartu-stok-${itemKey.replace(/\|/g, '-')}.csv`, [['Tanggal', 'Jenis', 'No batch', 'Masuk', 'Keluar', 'Saldo', 'Ref', 'Catatan'], ...[...rows].reverse().map((r) => [r.date, MOVE_LABEL[r.type], r.batchNo, r.qty > 0 ? r.qty : '', r.qty < 0 ? -r.qty : '', r.bal, r.ref, r.note ?? ''])])}>Ekspor CSV</button>} pad={false}>
       {rows.length === 0 ? <div className="p-4"><Empty>Belum ada mutasi.</Empty></div> : (
         <Table className="max-h-[70vh] overflow-y-auto">
           <thead><tr><th>Tanggal</th><th>Mutasi</th><th>No. batch</th><th className="text-right">Masuk</th><th className="text-right">Keluar</th><th className="text-right">Saldo ({unit})</th></tr></thead>

@@ -53,7 +53,7 @@ export default function Dashboard() {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <Card title={<span className="flex items-center gap-2"><Flame size={16} className="text-caramel" /> Rekomendasi sangrai minggu ini</span>} actions={role !== 'kasir' ? <Link to="/rekomendasi" className="flex items-center gap-1 text-xs font-bold text-caramel">Rincian <ArrowRight size={14} /></Link> : undefined} className="lg:col-span-1">
+        <Card title={<span className="flex items-center gap-2"><Flame size={16} className="text-caramel" /> Rekomendasi sangrai minggu ini</span>} actions={role !== 'kasir' ? <Link to="/rekomendasi" className="flex min-h-[24px] items-center gap-1 px-1 text-xs font-bold text-caramel">Rincian <ArrowRight size={14} /></Link> : undefined} className="lg:col-span-1">
           <div className="space-y-3">
             {data.recs.map(({ type, r, buyBy }) => (
               <div key={type.id} className="rounded-xl bg-cream/70 p-3" data-testid={`rec-${type.id}`}>
