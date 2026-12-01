@@ -3,7 +3,7 @@ import { adaptiveNote, evaluate, forecastSma4, lewisCategory, sma, stdev } from 
 import { allocateFifo, afterSortasi, greenForRoast, groundFromRoast, rawGreenForRoast, roastFromGreen, bulkKey, skuKey } from './inventory';
 import { computeRecommendation, safetyAndRop } from './recommend';
 import { buildSeed, emptyDB, TABLE2 } from './seed';
-import { activeLotsFifo, batchUsage, expiredLots, lastChangedItem, pack, receiveGreen, roast, sell, sortasi, stockOf, grind, opname } from './ops';
+import { activeLotsFifo, batchUsage, expiredLots, opnameWarning, lastChangedItem, pack, receiveGreen, roast, sell, sortasi, stockOf, grind, opname } from './ops';
 import { addDays } from './dates';
 import { lastWeeks } from './dates';
 import { recommendationFor, weeklyKg } from './analytics';
@@ -141,7 +141,7 @@ describe('operations end to end', () => {
     expect(stockOf(db, key)).toBe(5);
     expect(() => sell(db, { customerId: 'c-umum', at: '2025-01-07T11:00', lines: [{ skuKey: key, qty: 6 }] })).toThrow();
     const lot = db.lots.find((l) => l.kind === 'pack' && l.qtyLeft === 5)!;
-    opname(db, { lotId: lot.id, actual: 4, reason: 'Kemasan rusak', date: '2025-01-08' });
+    opname(db, { lotId: lot.id, actual: 4, reason: 'Kemasan rusak', date: '2025-01-08', confirmed: true }); // −20%
     expect(stockOf(db, key)).toBe(4);
   });
 });
@@ -385,5 +385,27 @@ describe('S2/S3 settings validation', async () => {
     expect(checkSetting('z', '3.1')).toMatchObject({ ok: false });
     expect(checkSetting('z', '1,65')).toEqual({ ok: true, value: 1.65 });
     expect(checkSetting('z', 'abc')).toMatchObject({ ok: false });
+  });
+});
+
+describe('S6 opname asks for confirmation on suspicious counts', () => {
+  const lot = { qtyIn: 100, qtyLeft: 80, unit: 'pcs' as const };
+  it('flags more than the batch ever held, or more than 10% off', () => {
+    expect(opnameWarning(lot, 9999)).toMatch(/lebih besar dari jumlah awal/);
+    expect(opnameWarning(lot, 70)).toMatch(/lebih dari 10%/);
+    expect(opnameWarning(lot, 89)).toMatch(/lebih dari 10%/);
+    expect(opnameWarning(lot, 73)).toBeNull(); // −8,75%
+    expect(opnameWarning(lot, 80)).toBeNull();
+    expect(opnameWarning({ qtyIn: 10, qtyLeft: 0, unit: 'pcs' }, 2)).toMatch(/10%/);
+  });
+  it('refuses without confirmation and changes nothing; accepts once confirmed', () => {
+    const db = emptyDB();
+    const r = receiveGreen(db, { supplierId: 'sup-ara', typeId: 'arabika', kg: 100, pricePerKg: 90000, date: '2026-01-01' });
+    expect(() => opname(db, { lotId: r.lotId!, actual: 9999, reason: 'hitung', date: '2026-01-02' })).toThrow(/konfirmasi/);
+    expect(db.lots[0].qtyLeft).toBe(100);
+    expect(db.adjustments).toHaveLength(0);
+    opname(db, { lotId: r.lotId!, actual: 97, reason: 'hitung', date: '2026-01-02' }); // −3%, no question
+    opname(db, { lotId: r.lotId!, actual: 50, reason: 'hitung', date: '2026-01-03', confirmed: true });
+    expect(db.lots[0].qtyLeft).toBe(50);
   });
 });

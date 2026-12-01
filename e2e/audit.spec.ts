@@ -230,3 +230,29 @@ test('S4: on a 390 px phone the Sisa and Terpakai columns are on screen without 
   await expect(page.getByTestId('scroll-hint').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 });
+
+test('S6: an opname far off the system stock asks first; cancel keeps the stock', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await page.getByTestId('login-produksi').click();
+  const key = 'S|robusta|roast|p500';
+  await page.goto(`/stok?item=${encodeURIComponent(key)}`);
+  const before = (await page.getByTestId('batch-table').locator('tr').first().getByTestId('batch-left').textContent())!.trim();
+  await page.getByRole('tab', { name: 'Stock opname' }).click();
+  const form = page.getByTestId('form-opname');
+  await form.locator('input[name=actual]').fill('9999');
+  await expect(page.getByTestId('opname-warning')).toContainText('lebih besar dari jumlah awal');
+  let asked = '';
+  page.once('dialog', (d) => { asked = d.message(); void d.dismiss(); });
+  await form.getByRole('button', { name: 'Simpan penyesuaian' }).click();
+  await expect.poll(() => asked).toContain('Yakin jumlah fisiknya benar?');
+  await page.getByRole('tab', { name: 'Batch FIFO' }).click();
+  await expect(page.getByTestId('batch-table').locator('tr').first().getByTestId('batch-left')).toHaveText(before);
+
+  // a normal count (no change) saves without asking
+  await page.getByRole('tab', { name: 'Stock opname' }).click();
+  await form.locator('input[name=actual]').fill(before.replace(/\./g, ''));
+  await form.getByRole('button', { name: 'Simpan penyesuaian' }).click();
+  await expect(page.getByText('Stock opname tersimpan')).toBeVisible();
+  expect(errors).toEqual([]);
+});

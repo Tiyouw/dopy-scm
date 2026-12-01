@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { daysBetween, today } from '../domain/dates';
 import { allSkus, bulkKey, fifoOrder, lotKey } from '../domain/inventory';
-import { batchUsage, isExpired, lastChangedItem, opname, stockOf } from '../domain/ops';
+import { batchUsage, isExpired, lastChangedItem, opname, opnameWarning, stockOf } from '../domain/ops';
 import { FORMS, type DB } from '../domain/types';
 import { mutate, useDB, useRole } from '../data/store';
 import { attempt, Badge, Btn, Card, cx, Empty, Field, fmtDate, fmtNum, inputCls, PageHeader, Table, Tabs, downloadCsv } from '../ui/kit';
@@ -188,7 +188,11 @@ function Opname({ db, itemKey }: { db: DB; itemKey: string }) {
         {!lot ? <Empty>Tidak ada batch aktif untuk item ini.</Empty> : (
           <form className="space-y-3" data-testid="form-opname" onSubmit={(e) => {
             e.preventDefault();
-            const r = attempt(() => mutate((d) => opname(d, { lotId: lot.id, actual: Number(actual), reason: note ? `${reason}: ${note}` : reason, date: today() })), 'Stock opname tersimpan');
+            const warn = actual === '' ? null : opnameWarning(lot, Number(actual));
+            if (warn && !confirm(`${warn}
+
+Yakin jumlah fisiknya benar? Pilih OK untuk tetap menyimpan.`)) return;
+            const r = attempt(() => mutate((d) => opname(d, { lotId: lot.id, actual: Number(actual), reason: note ? `${reason}: ${note}` : reason, date: today(), confirmed: !!warn })), 'Stock opname tersimpan');
             if (r) { setActual(''); setNote(''); }
           }}>
             <Field label="Batch">
@@ -203,7 +207,7 @@ function Opname({ db, itemKey }: { db: DB; itemKey: string }) {
               <select className={inputCls} value={reason} onChange={(e) => setReason(e.target.value)} name="reason">{REASONS.map((r) => <option key={r}>{r}</option>)}</select>
             </Field>
             <Field label="Catatan (opsional)"><input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
-            {actual !== '' && <div className="rounded-xl bg-cream p-3 text-sm">Selisih: <b>{fmtNum(Number(actual) - lot.qtyLeft, lot.unit === 'kg' ? 2 : 0)} {lot.unit}</b></div>}
+            {actual !== '' && <div className="rounded-xl bg-cream p-3 text-sm">Selisih: <b>{fmtNum(Number(actual) - lot.qtyLeft, lot.unit === 'kg' ? 2 : 0)} {lot.unit}</b>{opnameWarning(lot, Number(actual)) && <span className="mt-1 block text-xs font-semibold text-berry" data-testid="opname-warning">{opnameWarning(lot, Number(actual))} Akan diminta konfirmasi.</span>}</div>}
             <Btn type="submit" className="w-full">Simpan penyesuaian</Btn>
           </form>
         )}
