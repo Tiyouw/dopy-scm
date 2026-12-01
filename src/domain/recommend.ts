@@ -7,6 +7,10 @@ export interface RecInput {
   forecastGroundKg: number;
   /** forecast next week, green-bean SKUs sold as green (kg) */
   forecastGreenKg: number;
+  /** already sold this week (Monday up to now), kg: this part of the forecast has left the stock already */
+  soldRoastKg?: number;
+  soldGroundKg?: number;
+  soldGreenKg?: number;
   /** weekly roast-equivalent demand history (kg) used for σ */
   historyRoastEq: number[];
   /** stock of roast bean, bulk + packed (kg) */
@@ -25,7 +29,9 @@ export interface RecInput {
 }
 
 export interface RecResult {
-  demandRoastEq: number; // F
+  forecastRoastEq: number; // F for the whole week, roast-equivalent
+  soldRoastEq: number; // already sold this week, roast-equivalent
+  demandRoastEq: number; // D = what is still to be sold this week
   sigma: number;
   avgWeekly: number;
   safetyStock: number; // SS
@@ -40,15 +46,21 @@ export interface RecResult {
 
 /**
  * Roast & purchase recommendation (per coffee type):
- *  F   = forecast roast + forecast bubuk ÷ (1 − grind loss)          (roast-equivalent kg)
+ *  F   = forecast roast + forecast bubuk ÷ (1 − grind loss)          (roast-equivalent kg, whole week)
+ *  D   = max(0, F_roast − sold roast) + max(0, F_bubuk − sold bubuk) ÷ (1 − grind loss)
+ *        (stock has already gone down by this week's sales, so only the rest of the week is still needed)
  *  SS  = z × σ(weekly demand) × √LT
  *  ROP = d̄ × LT + SS
- *  Roast kg = max(0, F + SS − stock roast-eq)
+ *  Roast kg = max(0, D + SS − stock roast-eq)
  *  Green needed = Roast kg ÷ yield ÷ (1 − sortasi)
  *  Green to buy = max(0, green needed + green-SKU demand ÷ (1 − sortasi) − green stock (raw-eq))
  */
 export function computeRecommendation(i: RecInput): RecResult {
-  const demandRoastEq = i.forecastRoastKg + i.forecastGroundKg / (1 - i.grindLoss);
+  const sr = i.soldRoastKg ?? 0;
+  const sg = i.soldGroundKg ?? 0;
+  const forecastRoastEq = i.forecastRoastKg + i.forecastGroundKg / (1 - i.grindLoss);
+  const soldRoastEq = sr + sg / (1 - i.grindLoss);
+  const demandRoastEq = Math.max(0, i.forecastRoastKg - sr) + Math.max(0, i.forecastGroundKg - sg) / (1 - i.grindLoss);
   const sigma = stdev(i.historyRoastEq);
   const avgWeekly = mean(i.historyRoastEq);
   const safetyStock = i.z * sigma * Math.sqrt(i.leadTimeWeeks);
@@ -56,10 +68,10 @@ export function computeRecommendation(i: RecInput): RecResult {
   const stockRoastEq = i.roastStockKg + i.groundStockKg / (1 - i.grindLoss);
   const roastKg = Math.max(0, demandRoastEq + safetyStock - stockRoastEq);
   const greenNeededKg = roastKg / i.roastYield / (1 - i.sortasiDefect);
-  const greenDirectKg = i.forecastGreenKg / (1 - i.sortasiDefect);
+  const greenDirectKg = Math.max(0, i.forecastGreenKg - (i.soldGreenKg ?? 0)) / (1 - i.sortasiDefect);
   const greenStockEqKg = i.greenUnsortedKg + i.greenSortedKg / (1 - i.sortasiDefect);
   const greenToBuyKg = Math.max(0, greenNeededKg + greenDirectKg - greenStockEqKg);
-  return { demandRoastEq, sigma, avgWeekly, safetyStock, reorderPoint, stockRoastEq, roastKg, greenNeededKg, greenDirectKg, greenStockEqKg, greenToBuyKg };
+  return { forecastRoastEq, soldRoastEq, demandRoastEq, sigma, avgWeekly, safetyStock, reorderPoint, stockRoastEq, roastKg, greenNeededKg, greenDirectKg, greenStockEqKg, greenToBuyKg };
 }
 
 /** Safety stock and reorder point for a single item. */

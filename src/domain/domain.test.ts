@@ -5,7 +5,7 @@ import { computeRecommendation, safetyAndRop } from './recommend';
 import { buildSeed, emptyDB, TABLE2 } from './seed';
 import { batchUsage, lastChangedItem, pack, receiveGreen, roast, sell, sortasi, stockOf, grind, opname } from './ops';
 import { lastWeeks } from './dates';
-import { weeklyKg } from './analytics';
+import { recommendationFor, weeklyKg } from './analytics';
 
 describe('SMA-4 — Tabel 2 proposal', () => {
   const f = sma(TABLE2, 4);
@@ -206,5 +206,35 @@ describe('K1 stale sample data', () => {
       const kg = weeklyKg(db, lastWeeks(8, ref), (k) => k === skuKey('arabika', 'roast', 'p200'));
       expect(kg).toEqual(TABLE2);
     }
+  });
+});
+
+describe('T1 current week is not counted twice', () => {
+  const base = {
+    forecastRoastKg: 20.5, forecastGroundKg: 9.9, forecastGreenKg: 4.8, historyRoastEq: TABLE2,
+    roastStockKg: 5, groundStockKg: 0, greenSortedKg: 0, greenUnsortedKg: 10,
+    z: 1.65, leadTimeWeeks: 1, roastYield: 0.82, sortasiDefect: 0.04, grindLoss: 0.01,
+  };
+  it('only the rest of the week is still needed: D = max(0, F − sold this week)', () => {
+    const r = computeRecommendation({ ...base, soldRoastKg: 15, soldGroundKg: 4.95, soldGreenKg: 4.8 });
+    expect(r.forecastRoastEq).toBeCloseTo(20.5 + 10, 10);
+    expect(r.soldRoastEq).toBeCloseTo(15 + 5, 10);
+    expect(r.demandRoastEq).toBeCloseTo(5.5 + 4.95 / 0.99, 10);
+    expect(r.greenDirectKg).toBe(0);
+  });
+  it('selling more than the forecast never makes demand negative', () => {
+    const r = computeRecommendation({ ...base, soldRoastKg: 40, soldGroundKg: 20, soldGreenKg: 9 });
+    expect(r.demandRoastEq).toBe(0);
+    expect(r.greenDirectKg).toBe(0);
+  });
+  it('on a Saturday the recommendation subtracts Monday–Friday sales', () => {
+    const ref = '2026-12-05';
+    const db = buildSeed(ref);
+    const { input, result } = recommendationFor(db, 'arabika', ref);
+    expect(input.soldRoastKg).toBeGreaterThan(10);
+    expect(result.demandRoastEq).toBeCloseTo(
+      Math.max(0, input.forecastRoastKg - input.soldRoastKg!) + Math.max(0, input.forecastGroundKg - input.soldGroundKg!) / (1 - db.settings.grindLoss), 10);
+    const doubled = computeRecommendation({ ...input, soldRoastKg: 0, soldGroundKg: 0, soldGreenKg: 0 });
+    expect(doubled.roastKg - result.roastKg).toBeGreaterThan(10);
   });
 });

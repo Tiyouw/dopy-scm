@@ -64,10 +64,17 @@ export function recommendationFor(db: DB, typeId: string, ref = today()) {
   const groundHist = weeklyKg(db, weeks, (k) => { const p = parseKey(k); return p.typeId === typeId && p.form === 'ground'; });
   const greenHist = weeklyKg(db, weeks, (k) => { const p = parseKey(k); return p.typeId === typeId && p.form === 'green'; });
   const roastEqHist = roastHist.map((r, i) => r + groundHist[i] / (1 - s.grindLoss));
+  // sales of the current week so far (Monday up to ref): stock already went down by these
+  const cur = [weekStart(ref)];
+  const isType = (form: Form) => (k: string) => { const p = parseKey(k); return p.typeId === typeId && p.form === form; };
+  const sold = (form: Form) => weeklyKg(db, cur, isType(form))[0];
   const input = {
     forecastRoastKg: nextForecast(roastHist),
     forecastGroundKg: nextForecast(groundHist),
     forecastGreenKg: nextForecast(greenHist),
+    soldRoastKg: sold('roast'),
+    soldGroundKg: sold('ground'),
+    soldGreenKg: sold('green'),
     historyRoastEq: roastEqHist,
     roastStockKg: formStockKg(db, 'roast', typeId).total,
     groundStockKg: formStockKg(db, 'ground', typeId).total,
