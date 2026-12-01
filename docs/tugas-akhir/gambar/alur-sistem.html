@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:Cambria,Georgia,serif;color:#2b1d16}
+</style></head><body>
+<svg id="d" width="1200" height="420" viewBox="0 0 1200 420" xmlns="http://www.w3.org/2000/svg" font-family="Cambria,Georgia,serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2b1d16"/></marker></defs>
+<g font-size="16" text-anchor="middle">
+ <g transform="translate(20,40)"><rect width="150" height="96" rx="10" fill="#fff" stroke="#2b1d16" stroke-width="2"/><text x="75" y="38" font-weight="700">1. Penerimaan</text><text x="75" y="62">green bean</text><text x="75" y="82" font-size="14">no. batch, tanggal</text></g>
+ <g transform="translate(215,40)"><rect width="150" height="96" rx="10" fill="#fff" stroke="#2b1d16" stroke-width="2"/><text x="75" y="38" font-weight="700">2. Sortasi</text><text x="75" y="62">buang biji cacat</text><text x="75" y="82" font-size="14">±4%</text></g>
+ <g transform="translate(410,40)"><rect width="150" height="96" rx="10" fill="#fff" stroke="#2b1d16" stroke-width="2"/><text x="75" y="38" font-weight="700">3. Sangrai</text><text x="75" y="62">yield 82%</text><text x="75" y="82" font-size="14">potong green FIFO</text></g>
+ <g transform="translate(605,40)"><rect width="150" height="96" rx="10" fill="#fff" stroke="#2b1d16" stroke-width="2" stroke-dasharray="7 5"/><text x="75" y="38" font-weight="700">4. Giling</text><text x="75" y="62">(opsional)</text><text x="75" y="82" font-size="14">susut 1%</text></g>
+ <g transform="translate(800,40)"><rect width="150" height="96" rx="10" fill="#fff" stroke="#2b1d16" stroke-width="2"/><text x="75" y="38" font-weight="700">5. Kemas</text><text x="75" y="62">200 g · 500 g · 1 kg</text><text x="75" y="82" font-size="14">batch produk baru</text></g>
+ <g transform="translate(1010,40)"><rect width="170" height="96" rx="10" fill="#2b1d16"/><text x="85" y="38" font-weight="700" fill="#f6f1ea">6. Penjualan</text><text x="85" y="62" fill="#f6f1ea">POS kasir</text><text x="85" y="82" font-size="14" fill="#f6dcc6">potong batch tertua</text></g>
+ <g transform="translate(870,250)"><rect width="310" height="96" rx="10" fill="#f6f1ea" stroke="#2b1d16" stroke-width="2"/><text x="155" y="36" font-weight="700">Data penjualan mingguan</text><text x="155" y="60">kartu stok · riwayat per batch</text><text x="155" y="80" font-size="14">(IndexedDB di peramban)</text></g>
+ <g transform="translate(470,250)"><rect width="330" height="96" rx="10" fill="#f6f1ea" stroke="#2b1d16" stroke-width="2"/><text x="165" y="36" font-weight="700">7. Peramalan SMA-4</text><text x="165" y="60">F(t+1) = rata-rata 4 minggu</text><text x="165" y="80" font-size="14">evaluasi MAPE &amp; MAD (Lewis, 1982)</text></g>
+ <g transform="translate(20,250)"><rect width="380" height="96" rx="10" fill="#b8672e"/><text x="190" y="36" font-weight="700" fill="#fff">8. Rekomendasi minggu ini</text><text x="190" y="60" fill="#fff">SS, ROP → kg roast yang disangrai</text><text x="190" y="80" font-size="14" fill="#fff">→ kg green bean yang dibeli</text></g>
+</g>
+<g stroke="#2b1d16" stroke-width="2.4" fill="none" marker-end="url(#a)">
+ <path d="M170 88H213"/><path d="M365 88H408"/><path d="M560 88H603"/><path d="M755 88H798"/><path d="M950 88H1008"/>
+ <path d="M1095 136V248"/><path d="M870 298H802"/><path d="M470 298H402"/>
+ <path d="M210 250V190H95V138"/>
+</g>
+<text x="225" y="208" font-size="14" fill="#5a4033">umpan balik ke pengadaan &amp; jadwal sangrai</text>
+<text x="20" y="395" font-size="15" fill="#5a4033">Setiap langkah yang memakai bahan memotong batch dengan tanggal paling tua lebih dulu (FIFO) dan mencatat mutasinya di kartu stok.</text>
+</svg></body></html>
