@@ -461,3 +461,14 @@ describe('R1 saves refuse to overwrite a newer copy', () => {
     expect(await repo.save({ ...a, rev: 0 })).toBe('ok'); // reset writes without a check
   });
 });
+
+describe('R4 role validation', () => {
+  it('only the three demo roles count as logged in', async () => {
+    const { parseRole } = await import('../data/role');
+    expect(parseRole('owner')).toBe('owner');
+    expect(parseRole('kasir')).toBe('kasir');
+    expect(parseRole('admin')).toBeNull();
+    expect(parseRole(null)).toBeNull();
+    expect(parseRole('')).toBeNull();
+  });
+});

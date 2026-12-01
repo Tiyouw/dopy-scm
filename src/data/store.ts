@@ -157,17 +157,19 @@ export async function resetDemo(): Promise<void> {
 }
 
 /* ---------- session (demo roles) ---------- */
-export type Role = 'owner' | 'produksi' | 'kasir';
+import { parseRole, type Role } from './role';
+export type { Role } from './role';
 const SKEY = 'dopy-scm-role';
 let role: Role | null = (() => {
   try {
-    return (localStorage.getItem(SKEY) as Role | null) ?? null;
+    return parseRole(localStorage.getItem(SKEY));
   } catch {
     return null;
   }
 })();
 const roleListeners = new Set<() => void>();
 export function setRole(r: Role | null) {
+  r = parseRole(r);
   role = r;
   try {
     if (r) localStorage.setItem(SKEY, r);
