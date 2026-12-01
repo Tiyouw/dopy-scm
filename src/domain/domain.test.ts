@@ -99,7 +99,11 @@ describe('recommendation math', () => {
     expect(r.reorderPoint).toBeCloseTo(20 + 1.65 * sigma, 10);
     expect(r.roastKg).toBeCloseTo(20.5 + 1.65 * sigma - 5, 10);
     expect(r.greenNeededKg).toBeCloseTo(r.roastKg / 0.82 / 0.96, 10);
-    expect(r.greenToBuyKg).toBeCloseTo(r.greenNeededKg - 10, 10);
+    // S5: green bean also keeps its own safety stock (here over the default 1-week lead time)
+    const greenSigma = stdev(TABLE2.map((x) => x / 0.82 / 0.96));
+    expect(r.greenSafetyStock).toBeCloseTo(1.65 * greenSigma, 10);
+    expect(r.greenToBuyKg).toBeCloseTo(r.greenNeededKg - 10 + r.greenSafetyStock, 10);
+    expect(r.buyInDays).toBe(0);
   });
   it('never recommends negative amounts', () => {
     const r = computeRecommendation({
@@ -320,5 +324,66 @@ describe('T3 FIFO skips expired batches', () => {
     for (const l of db.lots) if (l.typeId === 'arabika' && l.form === 'roast' && l.kind === 'pack') l.expiry = '2026-11-01';
     const after = recommendationFor(db, 'arabika', '2026-12-02');
     expect(after.input.roastStockKg).toBeLessThan(before.input.roastStockKg);
+  });
+});
+
+describe('S5 separate lead times, green-bean SS/ROP and the buy-by date', () => {
+  const base = {
+    forecastRoastKg: 20, forecastGroundKg: 0, forecastGreenKg: 0, historyRoastEq: [20, 18, 22, 20],
+    historyGreenRaw: [28, 21, 35, 28], roastStockKg: 30, groundStockKg: 0, greenSortedKg: 0, greenUnsortedKg: 200,
+    z: 1.65, leadTimeWeeks: 1, roastYield: 0.82, sortasiDefect: 0.04, grindLoss: 0.01,
+  };
+  it('roast SS uses the roasting lead time, green SS uses the supplier lead time', () => {
+    const r3d = computeRecommendation({ ...base, supplierLeadTimeDays: 3 });
+    const r7d = computeRecommendation({ ...base, supplierLeadTimeDays: 7 });
+    expect(r3d.safetyStock).toBeCloseTo(r7d.safetyStock, 10); // roasting lead time unchanged
+    expect(r3d.greenSafetyStock).toBeCloseTo(1.65 * stdev(base.historyGreenRaw) * Math.sqrt(3 / 7), 10);
+    expect(r7d.greenReorderPoint).toBeCloseTo(28 + r7d.greenSafetyStock, 10);
+  });
+  it('enough green: no purchase now, buy when the stock left reaches ROP', () => {
+    const r = computeRecommendation({ ...base, supplierLeadTimeDays: 7 });
+    expect(r.greenToBuyKg).toBe(0);
+    const daily = 28 / 7;
+    expect(r.buyInDays).toBe(Math.floor((r.greenAfterUseKg - r.greenReorderPoint) / daily));
+    expect(r.buyInDays).toBeGreaterThan(0);
+    // a longer supplier lead time means ordering earlier
+    expect(computeRecommendation({ ...base, supplierLeadTimeDays: 21 }).buyInDays!).toBeLessThan(r.buyInDays!);
+  });
+  it('not enough green: buy today, enough to keep the green safety stock', () => {
+    const r = computeRecommendation({ ...base, roastStockKg: 0, greenUnsortedKg: 5, supplierLeadTimeDays: 5 });
+    expect(r.buyInDays).toBe(0);
+    expect(r.greenToBuyKg).toBeCloseTo(r.greenNeededKg + r.greenSafetyStock - 5, 10);
+  });
+  it('recommendationFor takes the lead time from the supplier of that coffee type', () => {
+    const ref = '2026-12-02';
+    const db = buildSeed(ref);
+    const ara = recommendationFor(db, 'arabika', ref);
+    expect(ara.input.supplierLeadTimeDays).toBe(5);
+    expect(recommendationFor(db, 'robusta', ref).input.supplierLeadTimeDays).toBe(3);
+    expect(recommendationFor(db, 'liberika', ref).input.supplierLeadTimeDays).toBe(7);
+    expect(ara.buyBy! >= ref).toBe(true);
+    expect(ara.buyBy).toBe(addDays(ref, ara.result.buyInDays!));
+  });
+});
+
+describe('S2/S3 settings validation', async () => {
+  const { checkSetting } = await import('./settings');
+  it('refuses the values that broke the math', () => {
+    expect(checkSetting('sortasiPct', '100')).toMatchObject({ ok: false });
+    expect(checkSetting('sortasiPct', '50')).toMatchObject({ ok: false });
+    expect(checkSetting('sortasiPct', '49,9')).toEqual({ ok: true, value: 49.9 });
+    expect(checkSetting('grindLossPct', '100')).toMatchObject({ ok: false });
+    expect(checkSetting('roastYieldPct', '40')).toMatchObject({ ok: false });
+    expect(checkSetting('roastYieldPct', '82')).toEqual({ ok: true, value: 82 });
+    expect(checkSetting('leadTimeWeeks', '0')).toMatchObject({ ok: false });
+    expect(checkSetting('nearExpiryDays', '3.5')).toMatchObject({ ok: false });
+  });
+  it('z: empty is not 0, and must be 0,5–3', () => {
+    expect(checkSetting('z', '')).toMatchObject({ ok: false });
+    expect(checkSetting('z', '0')).toMatchObject({ ok: false });
+    expect(checkSetting('z', '0.4')).toMatchObject({ ok: false });
+    expect(checkSetting('z', '3.1')).toMatchObject({ ok: false });
+    expect(checkSetting('z', '1,65')).toEqual({ ok: true, value: 1.65 });
+    expect(checkSetting('z', 'abc')).toMatchObject({ ok: false });
   });
 });

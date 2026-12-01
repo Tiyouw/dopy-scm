@@ -141,3 +141,74 @@ test('T5 (Dewi): an SKU with MAPE ≥ 10% shows only the adaptive note; Laporan 
   await expect(page.locator('main')).not.toContainText('Laporan peramalan');
   expect(errors).toEqual([]);
 });
+
+const readDb = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<any>((resolve) => {
+        const r = indexedDB.open('dopy-scm');
+        r.onsuccess = () => {
+          const g = r.result.transaction('kv').objectStore('kv').get('db');
+          g.onsuccess = () => resolve(g.result);
+        };
+      }),
+  );
+
+test('S2+S3: settings refuse values that break the math; clearing z does not save 0', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await page.getByTestId('login-owner').click();
+  await page.goto('/pengaturan');
+  const sortasi = page.getByLabel('Biji cacat sortasi (%)');
+  await sortasi.fill('100');
+  await sortasi.blur();
+  await expect(page.getByTestId('setting-error').first()).toContainText('kurang dari 50%');
+  const giling = page.getByLabel('Susut giling (%)');
+  await giling.fill('100');
+  await giling.blur();
+  expect((await readDb(page)).settings.sortasiDefect).toBeCloseTo(0.04, 10);
+  expect((await readDb(page)).settings.grindLoss).toBeCloseTo(0.01, 10);
+  await page.goto('/rekomendasi');
+  await expect(page.getByTestId('rec-roast')).not.toContainText('NaN');
+
+  const z = page.locator('input[name=z]');
+  await z.fill('');
+  await z.blur();
+  await expect(page.getByTestId('setting-error')).toContainText('Belum diisi');
+  await z.fill('5');
+  await z.press('Enter');
+  await expect(page.getByTestId('setting-error')).toContainText('0,5 sampai 3');
+  expect((await readDb(page)).settings.z).toBe(1.65);
+  await z.fill('2,33'.replace(',', '.'));
+  await z.blur();
+  await expect(page.getByTestId('setting-error')).toHaveCount(0);
+  await expect.poll(async () => (await readDb(page)).settings.z).toBe(2.33);
+  await expect(page.getByTestId('rec-steps')).toContainText('2,33 ×');
+  expect(errors).toEqual([]);
+});
+
+test('S5: supplier lead time drives the green-bean buy-by date; produksi sees z locked', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await page.getByTestId('login-owner').click();
+  await page.goto('/rekomendasi');
+  await expect(page.getByTestId('param-supplier-lt')).toContainText('5 hari');
+  await expect(page.getByTestId('buy-by')).toContainText(/beli paling lambat (hari ini|\d+ \w+ \d{4})/);
+  await page.getByRole('tab', { name: 'Robusta' }).click();
+  await expect(page.getByTestId('param-supplier-lt')).toContainText('3 hari');
+  // changing the supplier's lead time on Pemasok changes the recommendation
+  await page.goto('/pemasok');
+  const lead = page.locator('input[name=lead-sup-rob]');
+  await lead.fill('14');
+  await lead.blur();
+  await page.goto('/rekomendasi');
+  await page.getByRole('tab', { name: 'Robusta' }).click();
+  await expect(page.getByTestId('param-supplier-lt')).toContainText('14 hari');
+  await expect(page.getByTestId('rec-steps')).toContainText('√(14 ÷ 7)');
+  // produksi can read but not change z
+  await page.evaluate(() => localStorage.setItem('dopy-scm-role', 'produksi'));
+  await page.reload();
+  await page.goto('/rekomendasi');
+  await expect(page.locator('input[name=z]')).toBeDisabled();
+  expect(errors).toEqual([]);
+});

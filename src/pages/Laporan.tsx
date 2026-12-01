@@ -41,7 +41,7 @@ export default function Laporan() {
     const seg = { b2b: ss.filter((s) => s.segment === 'b2b').reduce((a, s) => a + s.total, 0), retail: ss.filter((s) => s.segment === 'retail').reduce((a, s) => a + s.total, 0) };
     return { count: ss.length, rows: [...bySku.entries()].sort((a, b) => b[1].rev - a[1].rev), seg };
   }, [db, from, to]);
-  const recs = useMemo(() => db.settings.coffeeTypes.map((t) => ({ t, r: recommendationFor(db, t.id, ref).result })), [db, ref]);
+  const recs = useMemo(() => db.settings.coffeeTypes.map((t) => { const x = recommendationFor(db, t.id, ref); return { t, r: x.result, buyBy: x.buyBy }; }), [db, ref]);
 
   return (
     <div>
@@ -81,10 +81,10 @@ export default function Laporan() {
         </Table>
       </Section>
 
-      <Section title="3. Laporan rekomendasi sangrai & pembelian" onCsv={() => downloadCsv(`laporan-rekomendasi-${ref}.csv`, [['Jenis', 'Kebutuhan roast (kg)', 'Safety stock (kg)', 'ROP (kg)', 'Stok roast setara (kg)', 'Sangrai (kg)', 'Green dibutuhkan (kg)', 'Stok green (kg)', 'Beli green (kg)'], ...recs.map(({ t, r }) => [t.name, ...[r.demandRoastEq, r.safetyStock, r.reorderPoint, r.stockRoastEq, r.roastKg, r.greenNeededKg + r.greenDirectKg, r.greenStockEqKg, r.greenToBuyKg].map((x) => +x.toFixed(2))])])}>
+      <Section title="3. Laporan rekomendasi sangrai & pembelian" onCsv={() => downloadCsv(`laporan-rekomendasi-${ref}.csv`, [['Jenis', 'Sisa kebutuhan roast (kg)', 'Safety stock roast (kg)', 'ROP roast (kg)', 'Stok roast setara (kg)', 'Sangrai (kg)', 'Green dibutuhkan (kg)', 'Stok green (kg)', 'Safety stock green (kg)', 'ROP green (kg)', 'Beli green (kg)', 'Beli paling lambat'], ...recs.map(({ t, r, buyBy }) => [t.name, ...[r.demandRoastEq, r.safetyStock, r.reorderPoint, r.stockRoastEq, r.roastKg, r.greenNeededKg + r.greenDirectKg, r.greenStockEqKg, r.greenSafetyStock, r.greenReorderPoint, r.greenToBuyKg].map((x) => +x.toFixed(2)), buyBy ?? ''])])}>
         <Table>
-          <thead><tr><th>Jenis</th><th className="text-right">Kebutuhan</th><th className="text-right">SS</th><th className="text-right">ROP</th><th className="text-right">Stok</th><th className="text-right">Sangrai</th><th className="text-right">Beli green</th></tr></thead>
-          <tbody>{recs.map(({ t, r }) => <tr key={t.id}><td>{t.name}</td><td className="text-right">{fmtNum(r.demandRoastEq, 1)}</td><td className="text-right">{fmtNum(r.safetyStock, 1)}</td><td className="text-right">{fmtNum(r.reorderPoint, 1)}</td><td className="text-right">{fmtNum(r.stockRoastEq, 1)}</td><td className="text-right font-bold">{fmtNum(r.roastKg, 1)}</td><td className="text-right font-bold">{fmtNum(r.greenToBuyKg, 1)}</td></tr>)}</tbody>
+          <thead><tr><th>Jenis</th><th className="text-right">Kebutuhan</th><th className="text-right">SS</th><th className="text-right">ROP</th><th className="text-right">Stok</th><th className="text-right">Sangrai</th><th className="text-right">Beli green</th><th>Beli paling lambat</th></tr></thead>
+          <tbody>{recs.map(({ t, r, buyBy }) => <tr key={t.id}><td>{t.name}</td><td className="text-right">{fmtNum(r.demandRoastEq, 1)}</td><td className="text-right">{fmtNum(r.safetyStock, 1)}</td><td className="text-right">{fmtNum(r.reorderPoint, 1)}</td><td className="text-right">{fmtNum(r.stockRoastEq, 1)}</td><td className="text-right font-bold">{fmtNum(r.roastKg, 1)}</td><td className="text-right font-bold">{fmtNum(r.greenToBuyKg, 1)}</td><td>{buyBy == null ? '-' : buyBy === ref ? 'hari ini' : fmtDate(buyBy)}</td></tr>)}</tbody>
         </Table>
         <p className="p-3 text-xs text-espresso-600">Semua angka dalam kg. Rumus lengkap ada di menu Rekomendasi.</p>
       </Section>

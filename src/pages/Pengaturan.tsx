@@ -2,18 +2,10 @@ import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { FORMS, type DB } from '../domain/types';
 import { mutate, useDB } from '../data/store';
-import { attempt, Btn, Card, Field, inputCls, PageHeader, toast } from '../ui/kit';
+import { attempt, Btn, Card, Field, inputCls, PageHeader, SettingInput } from '../ui/kit';
 import { ResetButton } from '../ui/Layout';
 import { formName } from '../ui/names';
 import { packLabel } from '../domain/inventory';
-
-function Num({ label, value, onChange, step = '1', suffix, hint }: { label: string; value: number; onChange: (v: number) => void; step?: string; suffix?: string; hint?: string }) {
-  return (
-    <Field label={suffix ? `${label} (${suffix})` : label} hint={hint}>
-      <input className={inputCls} type="number" step={step} min="0" defaultValue={value} onBlur={(e) => { const v = Number(e.target.value); if (Number.isFinite(v) && v >= 0 && v !== value) { onChange(v); toast('Pengaturan disimpan'); } }} />
-    </Field>
-  );
-}
 
 const set = (fn: (d: DB) => void) => attempt(() => mutate(fn));
 const pct = (x: number) => Math.round(x * 10000) / 100;
@@ -32,20 +24,20 @@ export default function Pengaturan() {
       <PageHeader title="Pengaturan" subtitle="Semua parameter domain dapat diubah. Perubahan langsung dipakai oleh produksi, peramalan, dan rekomendasi." actions={<ResetButton className="rounded-xl border border-cream-300 bg-white px-3 py-2 text-espresso" />} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Parameter produksi">
-          <div className="grid grid-cols-2 gap-3" key={JSON.stringify(s).length}>
-            <Num label="Biji cacat sortasi" suffix="%" step="0.1" value={pct(s.sortasiDefect)} onChange={(v) => set((d) => { d.settings.sortasiDefect = v / 100; })} />
-            <Num label="Rendemen sangrai" suffix="%" step="0.1" value={pct(s.roastYield)} onChange={(v) => set((d) => { if (v <= 0 || v > 100) throw new Error('Yield harus 0–100%'); d.settings.roastYield = v / 100; })} />
-            <Num label="Susut giling" suffix="%" step="0.1" value={pct(s.grindLoss)} onChange={(v) => set((d) => { d.settings.grindLoss = v / 100; })} />
-            <Num label="Peringatan kedaluwarsa" suffix="hari" value={s.nearExpiryDays} onChange={(v) => set((d) => { d.settings.nearExpiryDays = v; })} />
-            <Num label="Umur simpan green bean" suffix="bulan" value={s.shelfLife.greenMonths} onChange={(v) => set((d) => { d.settings.shelfLife.greenMonths = v; })} />
-            <Num label="Umur simpan roast bean" suffix="minggu" value={s.shelfLife.roastWeeks} onChange={(v) => set((d) => { d.settings.shelfLife.roastWeeks = v; })} />
-            <Num label="Umur simpan bubuk" suffix="minggu" value={s.shelfLife.groundWeeks} onChange={(v) => set((d) => { d.settings.shelfLife.groundWeeks = v; })} />
+          <div className="grid grid-cols-2 gap-3">
+            <SettingInput label="Biji cacat sortasi" suffix="%" setting="sortasiPct" step="0.1" value={pct(s.sortasiDefect)} onSave={(v) => set((d) => { d.settings.sortasiDefect = v / 100; })} hint="0 sampai kurang dari 50%" />
+            <SettingInput label="Rendemen sangrai" suffix="%" setting="roastYieldPct" step="0.1" value={pct(s.roastYield)} onSave={(v) => set((d) => { d.settings.roastYield = v / 100; })} hint="50–100%" />
+            <SettingInput label="Susut giling" suffix="%" setting="grindLossPct" step="0.1" value={pct(s.grindLoss)} onSave={(v) => set((d) => { d.settings.grindLoss = v / 100; })} hint="0 sampai kurang dari 50%" />
+            <SettingInput label="Peringatan kedaluwarsa" suffix="hari" setting="nearExpiryDays" value={s.nearExpiryDays} onSave={(v) => set((d) => { d.settings.nearExpiryDays = v; })} />
+            <SettingInput label="Umur simpan green bean" suffix="bulan" setting="greenMonths" value={s.shelfLife.greenMonths} onSave={(v) => set((d) => { d.settings.shelfLife.greenMonths = v; })} />
+            <SettingInput label="Umur simpan roast bean" suffix="minggu" setting="roastWeeks" value={s.shelfLife.roastWeeks} onSave={(v) => set((d) => { d.settings.shelfLife.roastWeeks = v; })} />
+            <SettingInput label="Umur simpan bubuk" suffix="minggu" setting="groundWeeks" value={s.shelfLife.groundWeeks} onSave={(v) => set((d) => { d.settings.shelfLife.groundWeeks = v; })} />
           </div>
         </Card>
-        <Card title="Parameter peramalan & persediaan">
-          <div className="grid grid-cols-2 gap-3" key={`${s.z}-${s.leadTimeWeeks}`}>
-            <Num label="z (tingkat layanan)" step="0.01" value={s.z} onChange={(v) => set((d) => { d.settings.z = v; })} hint="1,65 ≈ 95%" />
-            <Num label="Lead time" suffix="minggu" step="0.5" value={s.leadTimeWeeks} onChange={(v) => set((d) => { if (v <= 0) throw new Error('Lead time harus > 0'); d.settings.leadTimeWeeks = v; })} />
+        <Card title="Parameter persediaan">
+          <div className="grid grid-cols-2 gap-3">
+            <SettingInput label="z (tingkat layanan)" setting="z" step="0.01" value={s.z} onSave={(v) => set((d) => { d.settings.z = v; })} hint="0,5–3; 1,65 ≈ 95%" />
+            <SettingInput label="Lead time sangrai" suffix="minggu" setting="leadTimeWeeks" step="0.5" value={s.leadTimeWeeks} onSave={(v) => set((d) => { d.settings.leadTimeWeeks = v; })} hint="Lead time beli green bean diambil dari tiap pemasok." />
           </div>
         </Card>
 

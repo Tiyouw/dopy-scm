@@ -65,6 +65,9 @@ export function recommendationFor(db: DB, typeId: string, ref = today()) {
   const groundHist = weeklyKg(db, weeks, (k) => { const p = parseKey(k); return p.typeId === typeId && p.form === 'ground'; });
   const greenHist = weeklyKg(db, weeks, (k) => { const p = parseKey(k); return p.typeId === typeId && p.form === 'green'; });
   const roastEqHist = roastHist.map((r, i) => r + groundHist[i] / (1 - s.grindLoss));
+  // raw green bean (before sortasi) that each week's sales took: roast-eq ÷ yield, plus green SKUs, ÷ (1 − sortasi)
+  const greenRawHist = roastEqHist.map((r, i) => (r / s.roastYield + greenHist[i]) / (1 - s.sortasiDefect));
+  const supplier = supplierFor(db, typeId);
   // sales of the current week so far (Monday up to ref): stock already went down by these
   const cur = [weekStart(ref)];
   const isType = (form: Form) => (k: string) => { const p = parseKey(k); return p.typeId === typeId && p.form === form; };
@@ -83,11 +86,20 @@ export function recommendationFor(db: DB, typeId: string, ref = today()) {
     greenUnsortedKg: stockOf(db, bulkKey('green', typeId), (l) => !l.sorted, ref),
     z: s.z,
     leadTimeWeeks: s.leadTimeWeeks,
+    supplierLeadTimeDays: supplier?.leadTimeDays ?? s.leadTimeWeeks * 7,
+    historyGreenRaw: greenRawHist,
     roastYield: s.roastYield,
     sortasiDefect: s.sortasiDefect,
     grindLoss: s.grindLoss,
   };
-  return { input, result: computeRecommendation(input), weeks, roastHist, groundHist, greenHist, roastEqHist };
+  const result = computeRecommendation(input);
+  const buyBy = result.buyInDays == null ? null : addDays(ref, result.buyInDays);
+  return { input, result, weeks, roastHist, groundHist, greenHist, roastEqHist, greenRawHist, supplier, buyBy };
+}
+
+/** The green-bean supplier of a coffee type (its lead time drives the purchase timing). */
+export function supplierFor(db: DB, typeId: string) {
+  return db.suppliers.find((x) => x.kind === 'green' && x.typeId === typeId);
 }
 
 export interface SkuStatus {

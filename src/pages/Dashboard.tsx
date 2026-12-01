@@ -28,7 +28,7 @@ export default function Dashboard() {
     const statuses = skuStatuses(db, ref);
     const below = statuses.filter((s) => s.below).sort((a, b) => a.stockKg / (a.rop || 1) - b.stockKg / (b.rop || 1));
     const expiring = nearExpiryLots(db, ref);
-    const recs = db.settings.coffeeTypes.map((t) => ({ type: t, r: recommendationFor(db, t.id, ref).result }));
+    const recs = db.settings.coffeeTypes.map((t) => { const x = recommendationFor(db, t.id, ref); return { type: t, r: x.result, buyBy: x.buyBy }; });
     const wk = thisWeek(ref);
     const weekSales = db.sales.filter((s) => s.at.slice(0, 10) >= wk.start && s.at.slice(0, 10) <= wk.end);
     return { forms, byType, sales, statuses, below, expiring, recs, weekSales };
@@ -51,7 +51,7 @@ export default function Dashboard() {
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <Card title={<span className="flex items-center gap-2"><Flame size={16} className="text-caramel" /> Rekomendasi sangrai minggu ini</span>} actions={role !== 'kasir' ? <Link to="/rekomendasi" className="flex items-center gap-1 text-xs font-bold text-caramel">Rincian <ArrowRight size={14} /></Link> : undefined} className="lg:col-span-1">
           <div className="space-y-3">
-            {data.recs.map(({ type, r }) => (
+            {data.recs.map(({ type, r, buyBy }) => (
               <div key={type.id} className="rounded-xl bg-cream/70 p-3" data-testid={`rec-${type.id}`}>
                 <div className="flex items-center justify-between">
                   <div className="font-extrabold">{type.name}</div>
@@ -67,6 +67,7 @@ export default function Dashboard() {
                     <div className={cx('font-extrabold tabular-nums', r.greenToBuyKg > 0 && 'text-berry')}>{fmtKg(r.greenToBuyKg, 1)}</div>
                   </div>
                 </div>
+                {buyBy && <div className="mt-1 text-xs text-espresso-600">Beli green paling lambat <b>{buyBy === ref ? 'hari ini' : fmtShort(buyBy)}</b></div>}
               </div>
             ))}
           </div>

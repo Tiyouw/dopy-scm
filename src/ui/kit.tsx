@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import { checkSetting, type SettingKey } from '../domain/settings';
 
 export const fmtNum = (x: number, d = 2) => x.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
 export const fmtKg = (x: number, d = 2) => `${fmtNum(x, d)} kg`;
@@ -173,3 +174,53 @@ export function downloadCsv(filename: string, rows: (string | number)[][]) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 export { fmtDate, fmtShort } from '../domain/dates';
+
+/**
+ * Number field for a setting: saved when leaving the field (or Enter), never while typing,
+ * so clearing it does not store 0. Values outside the allowed range show a message and are not saved.
+ */
+export function SettingInput({ label, value, setting, onSave, hint, suffix, step = '1', disabled, name }: {
+  label: string; value: number; setting: SettingKey; onSave: (v: number) => void; hint?: ReactNode; suffix?: string; step?: string; disabled?: boolean; name?: string;
+}) {
+  const [draft, setDraft] = useState(String(value));
+  const [error, setError] = useState<string | null>(null);
+  const id = useId();
+  useEffect(() => { setDraft(String(value)); setError(null); }, [value]);
+  const commit = () => {
+    const r = checkSetting(setting, draft);
+    if (!r.ok) { setError(r.error); return; }
+    setError(null);
+    if (r.value !== value) { onSave(r.value); toast('Pengaturan disimpan'); }
+  };
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1 block text-xs font-bold text-espresso-700">{suffix ? `${label} (${suffix})` : label}</label>
+      <input
+        id={id} name={name} className={cx(inputCls, error && 'border-berry ring-2 ring-berry/20')} type="number" inputMode="decimal" step={step}
+        value={draft} disabled={disabled} aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined}
+        onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }}
+      />
+      {error ? <span id={`${id}-err`} role="alert" className="mt-1 block text-xs font-semibold text-berry" data-testid="setting-error">{error}</span>
+        : hint && <span className="mt-1 block text-xs text-espresso-600">{hint}</span>}
+    </div>
+  );
+}
+
+/** One collapsible list of plain-language explanations, used under a calculation instead of a button on every line. */
+export function Glossary({ items, title = 'Penjelasan istilah' }: { items: { term: string; text: ReactNode }[]; title?: string }) {
+  return (
+    <details className="rounded-2xl border border-cream-300 bg-white" data-testid="glossary">
+      <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-bold [&::-webkit-details-marker]:hidden">
+        <span aria-hidden className="text-caramel-600">▸</span> {title}
+      </summary>
+      <dl className="space-y-2 border-t border-cream-200 px-4 py-3 text-sm">
+        {items.map((it) => (
+          <div key={it.term}>
+            <dt className="font-bold">{it.term}</dt>
+            <dd className="text-espresso-700">{it.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
+}

@@ -80,15 +80,18 @@ test('receive → sortasi → sangrai → kemas → jual FIFO → forecast → r
   // 7. Rekomendasi
   await page.goto('/rekomendasi');
   await expect(page.getByTestId('rec-roast')).toContainText('kg');
-  await expect(page.getByTestId('rec-steps')).toContainText('SS = z × σ(permintaan mingguan) × √LT');
+  await expect(page.getByTestId('rec-steps')).toContainText('SS = z × σ × √(lead time sangrai)');
   await expect(page.getByTestId('rec-steps')).toContainText('roast ÷ yield ÷ (1 − sortasi)');
-  // every step and parameter carries a plain-language explanation (Dewi #2)
-  await expect(page.getByTestId('step-hint')).toHaveCount(11);
-  await expect(page.getByTestId('rec-steps').getByTestId('info')).toHaveCount(11);
-  for (const id of ['info-z', 'info-lt', 'info-yield', 'info-sortasi', 'info-giling', 'info-sigma']) await expect(page.getByTestId(id)).toHaveCount(1);
-  await page.getByTestId('info-z').locator('summary').click();
-  await expect(page.getByTestId('info-z')).toContainText('Rumus:');
-  await expect(page.getByTestId('info-z')).toContainText('Contoh:');
+  // the calculation reads on its own: a short line per step, no "apa ini?" buttons; terms in one collapsible section
+  await expect(page.getByTestId('step-hint')).toHaveCount(14);
+  await expect(page.getByText('apa ini?')).toHaveCount(0);
+  await expect(page.getByTestId('buy-by')).toContainText('beli paling lambat');
+  await expect(page.getByTestId('rec-steps')).toContainText('Sudah terjual minggu ini');
+  await expect(page.getByTestId('rec-steps')).toContainText('SS_green = z × σ_green × √(lead time pemasok ÷ 7)');
+  const glossary = page.getByTestId('glossary');
+  await expect(glossary.getByText('Reorder point (ROP)')).toBeHidden();
+  await glossary.locator('summary').click();
+  for (const t of ['Safety stock (SS)', 'z (tingkat layanan)', 'σ (sigma)', 'Lead time', 'Reorder point (ROP)', 'Yield sangrai']) await expect(glossary.getByText(t, { exact: true })).toBeVisible();
 
   expect(errors).toEqual([]);
 });

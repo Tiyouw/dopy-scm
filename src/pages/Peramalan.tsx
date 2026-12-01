@@ -6,7 +6,7 @@ import { adaptiveNote, forecastSma4, lewisCategory, sma } from '../domain/foreca
 import { allSkus } from '../domain/inventory';
 import { FORMS, type Form } from '../domain/types';
 import { useDB } from '../data/store';
-import { Badge, Card, downloadCsv, Field, fmtNum, inputCls, PageHeader, Table, Tabs } from '../ui/kit';
+import { Badge, Card, downloadCsv, Field, fmtNum, Glossary, inputCls, PageHeader, Table, Tabs } from '../ui/kit';
 import { formName, label } from '../ui/names';
 
 export function useForecast(target: Target, weeksN: number) {
@@ -130,6 +130,13 @@ export default function Peramalan() {
               <p className="mt-2 text-xs text-espresso-600">SMA-4 dipilih di proposal karena sederhana, mudah dihitung pemilik tanpa software khusus, dan cocok untuk permintaan kopi yang relatif stabil dari minggu ke minggu.</p>
             </div>
           </Card>
+          <Glossary
+            items={[
+              { term: 'SMA-4', text: 'Simple Moving Average 4 minggu: ramalan minggu depan = rata-rata penjualan 4 minggu terakhir.' },
+              { term: 'MAPE', text: 'Rata-rata error dalam persen: |aktual − ramalan| ÷ aktual × 100, dirata-rata. Makin kecil makin akurat. Minggu dengan aktual 0 kg tidak dihitung.' },
+              { term: 'Kategori Lewis (1982)', text: 'MAPE < 10% sangat akurat, 10–20% baik, 20–50% cukup, > 50% tidak akurat.' },
+            ]}
+          />
         </div>
       </div>
 
