@@ -8,7 +8,7 @@ import { allSkus, bulkKey, r3 } from './inventory';
 import { pack, grind, receiveGreen, receivePackaging, roast, sell, sortasi, stockOf } from './ops';
 import type { Customer, DB, Form, Settings, Sku, Supplier } from './types';
 
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 /** Tabel 2 of the proposal: roast bean Arabika 200 g, kg per week */
 export const TABLE2 = [20, 18, 21, 19, 22, 20, 19, 21];
@@ -157,9 +157,12 @@ export function buildSeed(ref = today()): DB {
   };
 
   const sweekly = (w: number, key: string) => plan.get(key)![w];
+  // share of the current week already sold (seeded sales run up to yesterday); at least 60% is stocked
+  const curDays = Math.min(7, Math.max(0, Math.round((parseISO(ref).getTime() - parseISO(curWeek).getTime()) / 86400000)));
+  const curShare = Math.max(0.6, curDays / 7);
   const cover = (w: number, key: string) => {
     // demand of this week (+ next for slow movers) with a buffer
-    const d = sweekly(w, key) * (w === 16 ? 0.6 : 1);
+    const d = sweekly(w, key) * (w === 16 ? curShare : 1);
     const extra = OVERPRODUCE[key]?.week === w ? OVERPRODUCE[key].extra : 0;
     return d * 1.2 + 1 + extra;
   };
@@ -249,6 +252,7 @@ export function buildSeed(ref = today()): DB {
     }
   }
   db.seededAt = new Date().toISOString();
+  db.seedRef = ref;
   return db;
 }
 

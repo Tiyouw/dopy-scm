@@ -154,6 +154,8 @@ export interface Adjustment {
 export interface DB {
   version: number;
   seededAt: string;
+  /** local date (yyyy-mm-dd) the sample data was generated for */
+  seedRef?: string;
   settings: Settings;
   suppliers: Supplier[];
   customers: Customer[];

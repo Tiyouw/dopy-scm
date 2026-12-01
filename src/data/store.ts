@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { seedDateOf, staleReason } from '../domain/freshness';
 import { buildSeed, DB_VERSION } from '../domain/seed';
 import type { DB } from '../domain/types';
 import { createRepository, MemoryRepository, type DataRepository } from './repository';
@@ -47,8 +48,36 @@ channel?.addEventListener('message', (e) => {
 });
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') void reloadFromStorage();
+    if (document.visibilityState !== 'visible') return;
+    // a tab left open into a new week: rebuild the sample data like a fresh load would
+    if (state && staleReason(state) === 'old-week') void reseed(state);
+    else void reloadFromStorage();
   });
+}
+
+async function reseed(old: DB) {
+  notice = { from: seedDateOf(old) };
+  noticeListeners.forEach((l) => l());
+  state = buildSeed();
+  emit();
+  await persist(state);
+}
+
+/* banner shown once after the sample data was rebuilt automatically */
+let notice: { from: string } | null = null;
+const noticeListeners = new Set<() => void>();
+export function useSeedNotice() {
+  return useSyncExternalStore(
+    (cb) => {
+      noticeListeners.add(cb);
+      return () => noticeListeners.delete(cb);
+    },
+    () => notice,
+  );
+}
+export function dismissSeedNotice() {
+  notice = null;
+  noticeListeners.forEach((l) => l());
 }
 
 export async function initStore(): Promise<void> {
@@ -58,7 +87,9 @@ export async function initStore(): Promise<void> {
   } catch {
     repo = new MemoryRepository();
   }
-  if (!loaded || loaded.version !== DB_VERSION) {
+  const why = staleReason(loaded);
+  if (why) {
+    if (loaded && why !== 'empty') notice = { from: seedDateOf(loaded) };
     loaded = buildSeed();
     await repo.save(loaded).catch(() => undefined);
   }
@@ -92,6 +123,7 @@ export function mutate<T>(fn: (db: DB) => T): T {
 }
 
 export async function resetDemo(): Promise<void> {
+  dismissSeedNotice();
   await repo.clear().catch(() => undefined);
   state = buildSeed();
   emit();

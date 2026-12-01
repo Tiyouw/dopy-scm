@@ -1,7 +1,8 @@
 import { BarChart3, Boxes, Coffee, Factory, FileText, Home, LogOut, Menu, Settings, ShoppingCart, Sparkles, Truck, X, PackagePlus, RotateCcw } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { resetDemo, setRole, useRole, type Role } from '../data/store';
+import { dismissSeedNotice, resetDemo, setRole, useRole, useSeedNotice, type Role } from '../data/store';
+import { fmtDate } from '../domain/dates';
 import { cx, toast } from './kit';
 
 export interface NavItem {
@@ -89,6 +90,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
       <main className="min-w-0 flex-1 px-4 pb-28 pt-5 md:px-8 md:pb-10 md:pt-8 print:p-0">
         <div className="mx-auto max-w-6xl" key={loc.pathname}>
+          <SeedNotice />
           {children}
         </div>
       </main>
@@ -131,6 +133,20 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Tells the user the sample data was rebuilt because it was made in an earlier week. */
+function SeedNotice() {
+  const n = useSeedNotice();
+  if (!n) return null;
+  return (
+    <div role="status" data-testid="seed-notice" className="mb-4 flex items-start justify-between gap-3 rounded-2xl border border-caramel/40 bg-caramel-100/60 p-3 text-sm text-espresso">
+      <span>
+        <b>Data contoh diperbarui ke minggu ini.</b> Data lama di perangkat ini dibuat {fmtDate(n.from)}, jadi minggu-minggu terakhirnya sudah kosong dan ramalan jadi kacau. Sistem membuat ulang data contoh otomatis supaya Tabel 2 dan rekomendasi tetap benar.
+      </span>
+      <button onClick={dismissSeedNotice} className="shrink-0 rounded-lg px-2 py-1 font-bold text-caramel-600 hover:bg-white/60" aria-label="Tutup pemberitahuan">Tutup</button>
     </div>
   );
 }

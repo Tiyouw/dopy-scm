@@ -182,3 +182,29 @@ describe('seed data', () => {
     expect(db.sales.filter((s) => s.segment === 'b2b').length).toBeGreaterThan(60);
   });
 });
+
+describe('K1 stale sample data', () => {
+  it('data generated this week is fresh, earlier weeks or another version are stale', async () => {
+    const { staleReason, seedDateOf } = await import('./freshness');
+    const db = buildSeed('2026-11-25'); // Wednesday
+    expect(seedDateOf(db)).toBe('2026-11-25');
+    expect(staleReason(db, '2026-11-25')).toBeNull();
+    expect(staleReason(db, '2026-11-29')).toBeNull(); // Sunday, same week
+    expect(staleReason(db, '2026-11-30')).toBe('old-week'); // next Monday
+    expect(staleReason(db, '2026-12-16')).toBe('old-week');
+    expect(staleReason({ ...db, version: 1 }, '2026-11-25')).toBe('version');
+    expect(staleReason(null)).toBe('empty');
+  });
+  it('old data without seedRef falls back to the local date of seededAt', async () => {
+    const { seedDateOf } = await import('./freshness');
+    const d = new Date(2026, 10, 23, 12, 0);
+    expect(seedDateOf({ seededAt: d.toISOString() })).toBe('2026-11-23');
+  });
+  it('a rebuilt seed for any day keeps Tabel 2 in the last 8 complete weeks', () => {
+    for (const ref of ['2026-11-30', '2026-12-01', '2026-12-04', '2026-12-06', '2027-01-13']) {
+      const db = buildSeed(ref);
+      const kg = weeklyKg(db, lastWeeks(8, ref), (k) => k === skuKey('arabika', 'roast', 'p200'));
+      expect(kg).toEqual(TABLE2);
+    }
+  });
+});
