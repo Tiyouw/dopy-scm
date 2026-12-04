@@ -558,21 +558,20 @@ Ke-11 langkah dan 6 parameter (z, lead time, yield, sortasi, susut giling, σ) p
 
 ---
 
-## 10. Perubahan setelah perbaikan audit 1 Des {{direncanakan}}
+## 10. Perubahan setelah perbaikan audit 1 Des {{sudah live}}
 
-> **Status: DIRENCANAKAN, belum live.** Bagian 1–9 di atas = perilaku aplikasi **saat ini**. Perbaikan di bawah sedang dikerjakan di branch `fix/audit-1des`. Setelah perbaikannya live, bagian 3–8 yang terkait perlu diperbarui dan tanda {{direncanakan}} dihapus. Detail akhir (nama tombol, angka) bisa berbeda dari rencana {{cek}}.
+> **Status: SUDAH LIVE sejak 4 Des 2026** di https://scm.tiyoouw.app (dan https://dopy-scm.vercel.app), merge `fix/audit-1des` ke `master`. Bagian 1–9 di atas masih menggambarkan perilaku **sebelum** perbaikan; tabel ini yang berlaku bila berbeda. Rinciannya ada di PRD v1.1 (Riwayat perubahan) dan catatan "Audit SCM Dopy — 1 Des".
 
-| # | Perilaku saat ini | Rencana perubahan | Bagian yang perlu diperbarui |
-|---|---|---|---|
-| 1 | **Data contoh basi:** dibuat sekali, tidak diperbarui. Minggu-minggu kemudian minggu terakhir 0 kg, Tabel 2 bergeser, MAPE bisa ratusan persen. | Data contoh otomatis diperbarui/digeser ke minggu berjalan (atau muncul pemberitahuan), jadi Tabel 2 selalu tampil. | 0, 7.1, 8 |
-| 2 | **Minggu berjalan terhitung dua kali:** ramalan seminggu penuh dikurangi stok yang sudah turun karena penjualan sejak Senin. | Kebutuhan dikurangi penjualan minggu ini yang sudah terjadi (kebutuhan sisa minggu), dan tampil sebagai langkah tersendiri di Rekomendasi. | 3.7, 4 (langkah 9), 5.3, 7.2 |
-| 3 | **Kedaluwarsa kemasan** roast/bubuk = tanggal kemas + umur simpan. | Mengikuti batch bahan: tidak boleh lebih lama dari kedaluwarsa bahan asalnya (juga untuk giling). | 3.4, 4 (langkah 5), 7.2 |
-| 4 | **FIFO tidak melewati batch kedaluwarsa**, dan stoknya masih dihitung. | Batch kedaluwarsa dilewati saat jual/produksi, ditandai "perlu dibuang", dan tidak dihitung di stok jual/rekomendasi. | 1.2 (FIFO), 3.2, 3.5, 7.2 |
-| 5 | **Perbandingan metode di Peramalan:** kotak lipat "Perbandingan akurasi" berisi WMA-4 dan SES (plus slider Alpha SES dan garisnya di grafik). Badge "MAPE terkecil" bisa ada di WMA/SES sementara SMA-4 "Dipakai". | **Perbandingan WMA-4/SES dihapus. Peramalan hanya SMA-4.** Alpha SES dan kolom "Terbaik" di Laporan ikut hilang {{cek}}. | 1.2 (WMA, SES, α), 3.6, 3.9, 3.10, 5.1 (bagian pembanding), 6 (langkah 4), 8.1 no. 3, 9 |
-| 6 | **Satu lead time global** (1 minggu) untuk sangrai dan beli. Green bean tidak punya safety stock/ROP. Lead time pemasok hanya ditampilkan. | Lead time sangrai dan lead time pemasok dipisah. Green bean dapat safety stock + ROP sendiri dari lead time pemasok. | 1.2 (lead time), 3.7, 3.8, 5.3, 7.2, 8.2 |
-| 7 | **Stok pouch kemasan** tidak dilacak, tidak ada form terima kemasan. | Stok kemasan (pcs) dilacak dan dipotong saat Kemas, dengan form penerimaan kemasan. | 3.3, 3.4, 7.3, 8.2 |
-| 8 | Lain-lain: error% untuk aktual 0 tertulis 0,00; input cacat/susut 100% → NaN; z kosong → 0; opname tanpa batas; tabel Stok sempit di HP; dan sejenisnya. | Validasi input dan perbaikan tampilan sesuai daftar audit ("Audit SCM Dopy — 1 Des"). | 3.5, 3.6, 3.7, 3.10, 7.2 |
-| 9 | **MAD** (rata-rata meleset dalam kg) tampil di samping MAPE. | **MAD dihapus, akurasi hanya pakai MAPE.** | 1.2 (MAD), 3.6, 5.1, 6 (langkah 3), 8.2 |
-| 10 | Rekomendasi punya tombol **(i) "apa ini?"** di tiap langkah dan parameter. | **Popover "apa ini?" dihapus.** Penjelasan singkat per langkah (hint) {{cek}} apakah tetap ada. | 3.7, 6 (langkah 5), 8.1 no. 2 |
-
-**Cara memperbarui dokumen ini setelah perbaikan live:** untuk tiap baris, cek layar live, ubah bagian yang disebut di kolom kanan, hitung ulang contoh angka di bagian 4–5 (terutama Rekomendasi 5.3, karena rumusnya berubah), lalu pindahkan baris itu ke catatan "sudah live".
+| # | Sebelumnya | Sekarang (live) |
+|---|---|---|
+| 1 | Data contoh basi: minggu terakhir 0 kg, MAPE bisa ratusan persen. | Data contoh yang dibuat di minggu sebelumnya dibuat ulang otomatis saat aplikasi dibuka, dengan pemberitahuan "Data contoh diperbarui ke minggu ini". Tabel 2 selalu tampil (MAPE 6,0025%). |
+| 2 | Penjualan minggu berjalan terhitung dua kali. | Rekomendasi langkah 3–4: "Sudah terjual minggu ini" lalu "Sisa kebutuhan minggu ini (D)" = ramalan − terjual, per bentuk, tidak pernah minus. |
+| 3 | Kedaluwarsa kemasan = tanggal kemas + umur simpan. | Kedaluwarsa batch giling/kemas = yang lebih awal antara kedaluwarsa bahan asal dan tanggal produksi + umur simpan. |
+| 4 | FIFO tidak melewati batch kedaluwarsa. | Batch kedaluwarsa dilewati saat jual/produksi, tidak dihitung di stok jual/Dashboard/Rekomendasi, dan di Stok & Batch ditandai "kedaluwarsa, perlu dibuang" dengan tombol **Buang** (stock opname ke 0). |
+| 5 | Perbandingan WMA-4/SES, badge "MAPE terkecil", slider Alpha SES. | Dihapus. Peramalan hanya SMA-4. Bila MAPE ≥ 10% muncul catatan "akurasi kurang, pertimbangkan metode adaptif (proposal §6.3)". Laporan tinggal 3 bagian (stok, penjualan, rekomendasi); laporan peramalan dihapus. |
+| 6 | Satu lead time global; green bean tanpa SS/ROP. | Lead time sangrai (Pengaturan, 1 minggu) dan lead time pemasok (menu Pemasok: Arabika 5, Robusta 3, Liberika 7 hari) dipisah. Green bean punya SS dan ROP sendiri; Rekomendasi menampilkan tanggal "pesan berikutnya paling lambat". Rekomendasi kini 14 langkah. |
+| 7 | Stok pouch tidak dilacak. | Penerimaan punya tab **Kemasan (pouch)**: terima per ukuran, lihat stok pouch kosong. Tiap kemas memakai satu pouch; kemas ditolak bila habis. |
+| 8 | Error% aktual 0 tertulis 0,00; input 100% → NaN; z kosong → 0; opname tanpa batas; tabel Stok sempit di HP. | Minggu aktual 0 ditandai "-*" dan tidak ikut MAPE. Isian Pengaturan/z disimpan saat keluar kolom dan ditolak bila di luar batas (sortasi/susut < 50%, yield 50–100%, z 0,5–3). Opname janggal minta konfirmasi. Di HP kolom Sisa dan Terpakai tampil langsung, tabel lebar diberi tanda "geser". |
+| 9 | MAD tampil di samping MAPE. | MAD dihapus; akurasi hanya MAPE. |
+| 10 | Tombol "apa ini?" di tiap langkah dan parameter Rekomendasi. | Tombol per baris dihapus; tiap langkah tetap punya satu kalimat penjelasan, dan istilah (setara roast, SS, z, σ, lead time, ROP, yield, sortasi/susut) dikumpulkan di satu bagian lipat **Penjelasan istilah** (juga di Peramalan untuk SMA-4, MAPE, Lewis). |
+| 11 | (lain-lain teknis) | Versi data antar-tab (simpanan tab lama tidak menimpa yang lebih baru), header keamanan (CSP dll.), label aksesibilitas, font di-host sendiri dan grafik Dashboard dimuat belakangan, CI GitHub Actions. |

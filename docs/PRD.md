@@ -8,8 +8,8 @@ subtitle: "Dopy SCM: Sistem Informasi Persediaan dan Peramalan Permintaan, Dopy 
 | **Produk** | Dopy SCM, Sistem Informasi Persediaan dan Peramalan Permintaan |
 | **Studi kasus** | Dopy Coffee Roastery, Kel. Kebonsari, Kec. Sumbersari, Kab. Jember (Jl. Kahuripan 1A DC 5B); pemilik Pradopo Kresnayana, SP. |
 | **Mata kuliah** | Supply Chain Management, lanjutan Proposal Analisis SCM (UTS) |
-| **Versi dokumen** | 1.0, 23 November 2026 |
-| **Aplikasi demo** | https://dopy-scm.vercel.app |
+| **Versi dokumen** | 1.1, 4 Desember 2026 (lihat Riwayat perubahan) |
+| **Aplikasi demo** | https://scm.tiyoouw.app |
 
 **Disusun oleh Kelompok 3:**
 
@@ -77,12 +77,12 @@ Pelanggan dibagi menjadi dua segmen: **Kafe langganan (B2B)**, yang membeli ruti
 ### 5.1 Termasuk (in scope)
 
 - Master data: jenis kopi, bentuk produk, ukuran kemasan, harga, pelanggan, pemasok, dan parameter produksi/peramalan (semua dapat diubah).
-- Penerimaan green bean per nomor batch.
+- Penerimaan green bean per nomor batch, dan penerimaan kemasan (pouch) per ukuran.
 - Produksi: sortasi, sangrai, giling, kemas (termasuk green bean yang dikemas langsung).
 - Penjualan POS dengan potong stok FIFO otomatis.
 - Stok per batch, kartu stok, dan stock opname.
-- Peramalan SMA-4 (utama), WMA-4, dan SES sebagai pembanding; evaluasi MAPE dan kategori Lewis.
-- Rekomendasi sangrai dan pembelian dengan safety stock dan reorder point.
+- Peramalan SMA-4 dengan evaluasi MAPE dan kategori Lewis (1982); catatan "pertimbangkan metode adaptif" bila MAPE ≥ 10%.
+- Rekomendasi sangrai dan pembelian dengan safety stock dan reorder point, terpisah untuk roast (lead time sangrai) dan green bean (lead time pemasok), plus tanggal "beli paling lambat".
 - Kinerja pemasok sederhana.
 - Laporan dengan ekspor CSV dan tampilan cetak/PDF.
 - PWA mobile-first yang bisa dipasang di ponsel.
@@ -93,7 +93,7 @@ Pelanggan dibagi menjadi dua segmen: **Kafe langganan (B2B)**, yang membeli ruti
 - Akuntansi lengkap (buku besar, pajak), hutang-piutang, dan pembayaran digital.
 - Pengantaran/logistik keluar (produk diambil sendiri).
 - Login dengan kata sandi, multi-pengguna real-time, dan sinkronisasi cloud (masuk roadmap).
-- Stok bahan kemasan per pcs.
+- Peramalan adaptif (WMA, Exponential Smoothing) dan pembanding metode lain: hanya disebut sebagai pengembangan (proposal §6.3).
 
 ## 6. Alur Bisnis
 
@@ -145,11 +145,11 @@ Arus informasi : ·····  pesanan, stok, ramalan, rekomendasi; di sistem ini 
 | US-06 | Giling & Kemas | Sebagai Staf Produksi, saya ingin menggiling dan mengemas ke SKU dengan nomor batch. | (1) Giling: hasil = roast × (1 − susut). (2) Kemas: kebutuhan kg = pcs × gram; bahan dipotong FIFO. (3) Batch SKU punya nomor batch, tanggal produksi, dan kedaluwarsa. (4) Green bean dapat dikemas langsung. |
 | US-07 | Penjualan FIFO | Sebagai Kasir, saya ingin mencatat penjualan dan stok berkurang otomatis dari batch tertua. | (1) Pilih segmen, pelanggan, dan SKU. (2) Jumlah tidak dapat melebihi stok. (3) Transaksi gagal tidak mengubah stok. (4) Struk menampilkan batch yang dipotong per item. (5) Riwayat transaksi dapat dibuka untuk melihat batch. (6) Harga B2B diskon 5% untuk kemasan ≥ 500 g. |
 | US-08 | Stok & Batch | Sebagai Owner/Staf, saya ingin melihat batch per SKU dan riwayat mutasinya. | (1) Daftar batch berurutan FIFO dengan tanggal, sisa, dan kedaluwarsa. (2) Kartu stok: tanggal, jenis mutasi, batch, masuk, keluar, saldo; dapat diekspor CSV. (3) Stock opname per batch wajib disertai alasan dan tercatat di kartu stok. |
-| US-09 | Peramalan | Sebagai Owner, saya ingin meramal permintaan mingguan per SKU atau per bentuk. | (1) Tabel SMA-4 dengan kolom Minggu, Aktual, Ramalan, Selisih absolut, Error % sesuai proposal. (2) MAPE dan kategori Lewis. (3) Perbandingan WMA-4 dan SES (α dapat diubah) dengan penanda MAPE terbaik. (4) Grafik aktual vs ramalan. (5) Data Tabel 2 menghasilkan F5..F9 = 19,50; 20,00; 20,50; 20,00; 20,50 dan MAPE = 6,0025%. |
-| US-10 | Rekomendasi | Sebagai Owner, saya ingin tahu berapa kg harus disangrai dan dibeli minggu ini beserta alasannya. | (1) Rumus dan angka ditampilkan langkah demi langkah. (2) z dan lead time dapat diubah. (3) Hasil tidak pernah negatif. (4) Tampil status stok terhadap ROP. |
+| US-09 | Peramalan | Sebagai Owner, saya ingin meramal permintaan mingguan per SKU atau per bentuk. | (1) Tabel SMA-4 dengan kolom Minggu, Aktual, Ramalan, Selisih absolut, Error % sesuai proposal; minggu dengan aktual 0 kg ditandai "-*" dan tidak ikut MAPE. (2) Akurasi hanya MAPE dan kategori Lewis. (3) Bila MAPE ≥ 10% muncul catatan "akurasi kurang, pertimbangkan metode adaptif (proposal §6.3)". (4) Grafik aktual vs ramalan. (5) Data Tabel 2 menghasilkan F5..F9 = 19,50; 20,00; 20,50; 20,00; 20,50 dan MAPE = 6,0025%. (6) Bagian lipat "Penjelasan istilah". |
+| US-10 | Rekomendasi | Sebagai Owner, saya ingin tahu berapa kg harus disangrai dan dibeli minggu ini beserta alasannya. | (1) 14 langkah perhitungan; tiap langkah berisi judul, satu kalimat penjelasan, rumus, dan angka. (2) Penjualan minggu ini yang sudah terjadi dikurangkan dari ramalan. (3) z (0,5–3) dan lead time sangrai dapat diubah Owner; lead time pemasok diambil dari menu Pemasok. (4) Safety stock dan ROP terpisah untuk roast dan green bean, dengan tanggal "beli paling lambat". (5) Hasil tidak pernah negatif. (6) Satu bagian lipat "Penjelasan istilah" (setara roast, SS, z, σ, lead time, ROP, yield, sortasi/susut). |
 | US-11 | Pemasok | Sebagai Owner, saya ingin menilai pemasok. | (1) Daftar pemasok. (2) % biji cacat, % tepat waktu (tanggal terima ≤ tanggal dijanjikan), dan tren harga dengan grafik. (3) Owner dapat menambah pemasok. |
-| US-12 | Laporan | Sebagai Owner, saya ingin laporan stok, penjualan, peramalan, dan rekomendasi. | (1) Empat bagian laporan. (2) Ekspor CSV per bagian. (3) Tampilan cetak A4 / simpan PDF. (4) Filter periode untuk penjualan. |
-| US-13 | Pengaturan & reset | Sebagai Owner, saya ingin mengubah parameter domain dan mengembalikan data demo. | (1) Jenis kopi, label bentuk, kemasan, % cacat, yield, susut giling, umur simpan, z, lead time, α, harga, pelanggan dapat diubah. (2) Jenis/kemasan yang sudah punya batch tidak dapat dihapus. (3) Tombol *Reset data demo* dengan konfirmasi. |
+| US-12 | Laporan | Sebagai Owner, saya ingin laporan stok, penjualan, dan rekomendasi. | (1) Tiga bagian laporan (akurasi ramalan hanya di menu Peramalan). (2) Ekspor CSV per bagian. (3) Tampilan cetak A4 / simpan PDF. (4) Filter periode untuk penjualan. |
+| US-13 | Pengaturan & reset | Sebagai Owner, saya ingin mengubah parameter domain dan mengembalikan data demo. | (1) Jenis kopi, label bentuk, kemasan, % cacat, yield, susut giling, umur simpan, z, lead time sangrai, harga, pelanggan dapat diubah; nilai di luar batas ditolak dengan pesan (mis. sortasi/susut < 50%, yield 50–100%, z 0,5–3). (2) Jenis/kemasan yang sudah punya batch tidak dapat dihapus. (3) Tombol *Reset data demo* dengan konfirmasi. |
 
 ## 8. Model Data
 
@@ -157,11 +157,11 @@ Semua entitas disimpan dalam satu objek basis data di IndexedDB melalui antarmuk
 
 | Entitas | Field utama | Keterangan |
 |---|---|---|
-| **Settings** | coffeeTypes[{id, name, code}], formLabels{green, roast, ground}, packs[{id, grams}], sortasiDefect, roastYield, grindLoss, shelfLife{greenMonths, roastWeeks, groundWeeks}, nearExpiryDays, z, leadTimeWeeks, sesAlpha, pricePerKg[type][form] | Parameter domain yang dapat diubah |
+| **Settings** | coffeeTypes[{id, name, code}], formLabels{green, roast, ground}, packs[{id, grams}], sortasiDefect, roastYield, grindLoss, shelfLife{greenMonths, roastWeeks, groundWeeks}, nearExpiryDays, z, leadTimeWeeks (lead time sangrai), pricePerKg[type][form] | Parameter domain yang dapat diubah |
 | **Supplier** | id, name, kind (green/packaging), typeId, city, phone, leadTimeDays | 3 pemasok green bean + 1 pemasok kemasan |
 | **Customer** | id, name, segment (b2b/retail), phone | Kafe langganan dan konsumen akhir |
 | **Lot (batch)** | id, batchNo, kind (bulk/pack), form, typeId, packId, unit (kg/pcs), qtyIn, qtyLeft, date, expiry, sorted, supplierId, seq | Satu baris per batch; kunci FIFO = (date, seq) |
-| **Receipt** | id, kind, supplierId, typeId/item, qty, unit, unitPrice, date, expectedDate, batchNo, lotId, defectKg | Penerimaan green bean / kemasan |
+| **Receipt** | id, kind, supplierId, typeId/item, packId (kemasan), qty, unit, unitPrice, date, expectedDate, batchNo, lotId, defectKg | Penerimaan green bean / kemasan |
 | **Production** | id, step (sortasi/roast/grind/pack), date, typeId, form, packId, inputKg, outputQty, outputUnit, defectKg, outLotId, outBatchNo, cuts[] | Setiap langkah produksi beserta batch bahan yang dipotong |
 | **Sale** | id, no, at, customerId, segment, lines[{skuKey, qty, price, cuts[]}], total | Transaksi penjualan; *cuts* = batch yang dipotong |
 | **Cut** | lotId, batchNo, qty | Hasil alokasi FIFO |
@@ -199,33 +199,36 @@ MAPE = (1/4) × (11,36 + 0,00 + 7,89 + 4,76) = **6,0025%**, sehingga ramalan ter
 
 Error (%) tiap minggu dibulatkan dua desimal sebelum dirata-rata, sama dengan proposal. Data contoh di aplikasi memakai deret ini untuk SKU Roast bean Arabika 200 g pada 8 minggu terakhir, dan unit test memastikan hasilnya persis.
 
-### 9.3 Metode pembanding (peramalan adaptif)
+### 9.3 Batas akurasi dan peramalan adaptif
 
-- **WMA-4:** F(t+1) = (1·D(t−3) + 2·D(t−2) + 3·D(t−1) + 4·D(t)) / 10.
-- **Single Exponential Smoothing:** F(1) = D(1); F(t+1) = α·D(t) + (1 − α)·F(t), α dapat diubah (bawaan 0,3).
-- Ketiga metode dievaluasi pada minggu yang sama (minggu 5 s.d. n), dan metode dengan MAPE terendah ditandai **Terbaik**.
+Sistem hanya memakai SMA-4 dan mengukurnya dengan MAPE. Bila MAPE suatu SKU ≥ 10% (di luar kategori "sangat akurat"), halaman Peramalan menampilkan catatan **"akurasi kurang, pertimbangkan metode adaptif (proposal §6.3)"**. Metode adaptif (WMA atau Exponential Smoothing) adalah pengembangan, bukan bagian versi ini.
 
 ### 9.4 Rekomendasi sangrai dan pembelian
 
 | Langkah | Rumus |
 |---|---|
-| Kebutuhan roast (setara) | D = F(roast) + F(bubuk) ÷ (1 − susut giling) |
-| Safety stock | SS = z × σ(permintaan mingguan) × √LT |
-| Reorder point | ROP = d̄ × LT + SS |
-| Roast bean disangrai | R = max(0, D + SS − stok roast setara) |
-| Green bean dibutuhkan | G = R ÷ yield ÷ (1 − sortasi) |
-| Green bean dibeli | B = max(0, G + F(green) ÷ (1 − sortasi) − stok green setara mentah) |
+| Ramalan minggu ini (setara roast) | F = F(roast) + F(bubuk) ÷ (1 − susut giling) |
+| Sisa kebutuhan minggu ini | D = maks(0, F(roast) − terjual roast) + maks(0, F(bubuk) − terjual bubuk) ÷ (1 − susut) |
+| Safety stock roast | SS = z × σ(permintaan mingguan) × √LT sangrai |
+| Reorder point roast | ROP = d̄ × LT sangrai + SS |
+| Roast bean disangrai | R = maks(0, D + SS − stok roast setara) |
+| Green bean untuk sangrai | G = R ÷ yield ÷ (1 − sortasi) |
+| Safety stock green | SS_g = z × σ(permintaan green mentah mingguan) × √(LT pemasok ÷ 7) |
+| Reorder point green | ROP_g = rata-rata green mingguan × LT pemasok ÷ 7 + SS_g |
+| Green bean dibeli | B = maks(0, G + sisa F(green) ÷ (1 − sortasi) + SS_g − stok green setara mentah) |
+| Beli paling lambat | hari ini + maks(0, (sisa green setelah dipakai − ROP_g) ÷ pemakaian per hari) |
 
-Bawaan: z = 1,65 (tingkat layanan ±95%), LT = 1 minggu, yield = 82%, sortasi = 4%, susut giling = 1%. σ memakai simpangan baku sampel permintaan mingguan.
+Bawaan: z = 1,65 (tingkat layanan ±95%), lead time sangrai = 1 minggu, lead time pemasok dari data pemasok (Arabika 5, Robusta 3, Liberika 7 hari), yield = 82%, sortasi = 4%, susut giling = 1%. σ memakai simpangan baku sampel permintaan mingguan. Stok yang dihitung hanya batch yang belum kedaluwarsa.
 
-**Contoh dengan Tabel 2** (hanya SKU Roast bean Arabika 200 g; stok contoh: roast 5 kg, green 10 kg):
+**Contoh dengan Tabel 2** (hanya SKU Roast bean Arabika 200 g; awal minggu sehingga belum ada penjualan; stok contoh: roast 5 kg, green 10 kg; lead time pemasok 7 hari):
 
-1. F(9) = 20,50 kg.
+1. F(9) = 20,50 kg; D = 20,50 kg.
 2. σ dari 20, 18, 21, 19, 22, 20, 19, 21 = 1,309 kg; SS = 1,65 × 1,309 × √1 = **2,16 kg**.
 3. ROP = 20,00 × 1 + 2,16 = **22,16 kg**.
 4. Roast disangrai = 20,50 + 2,16 − 5 = **17,66 kg**.
-5. Green dibutuhkan = 17,66 ÷ 0,82 ÷ 0,96 = **22,43 kg**.
-6. Green dibeli = 22,43 − 10 = **12,43 kg**.
+5. Green untuk sangrai = 17,66 ÷ 0,82 ÷ 0,96 = **22,43 kg**.
+6. σ green mentah = 1,309 ÷ 0,82 ÷ 0,96 = 1,663 kg; SS_g = 1,65 × 1,663 × √1 = **2,74 kg**.
+7. Green dibeli = 22,43 + 2,74 − 10 = **15,18 kg**, dibeli hari ini.
 
 Di aplikasi, rekomendasi dihitung per jenis kopi dari seluruh SKU roast dan bubuk jenis tersebut, dengan stok aktual saat itu.
 
@@ -237,9 +240,9 @@ Di aplikasi, rekomendasi dihitung per jenis kopi dari seluruh SKU roast dan bubu
 | Responsif | Mobile-first; diuji pada lebar 390 px dan 1440 px tanpa scroll horizontal halaman; tabel lebar dapat digeser di dalam kartu |
 | Kinerja | Data contoh (±900 transaksi, 16 minggu) dibuat < 0,5 detik di perangkat; aksi tersimpan seketika |
 | Bahasa | Antarmuka berbahasa Indonesia; format angka Indonesia (koma desimal) dan rupiah |
-| Kualitas | Unit test untuk SMA, WMA, SES, MAPE, FIFO, konversi rendemen, dan rumus rekomendasi; e2e Playwright untuk alur utama; tanpa error console |
+| Kualitas | 43 unit test (Vitest) untuk SMA-4/MAPE, FIFO dan kedaluwarsa, konversi rendemen, rekomendasi, validasi, dan data contoh; 17 skenario e2e Playwright di 390 dan 1440 px; CI GitHub Actions; tanpa error console |
 | Integritas data | Setiap aksi divalidasi dulu; aksi gagal tidak mengubah data; stok setiap batch = jumlah mutasinya |
-| Privasi | Data hanya di peramban pengguna; situs diberi `noindex` agar tidak diindeks mesin pencari |
+| Privasi & keamanan | Data hanya di peramban pengguna; situs diberi `noindex`; header CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy; font di-host sendiri |
 | Keterpeliharaan | Logika domain terpisah dari UI; penyimpanan di balik antarmuka repository yang dapat diganti |
 
 ## 11. Asumsi dan Batasan
@@ -249,20 +252,21 @@ Di aplikasi, rekomendasi dihitung per jenis kopi dari seluruh SKU roast dan bubu
 - **Login demo.** Tidak ada autentikasi; peran dipilih dengan satu ketuk.
 - **Satuan peramalan.** Permintaan diramal dalam kg produk jadi per minggu (Senin–Minggu); minggu berjalan tidak dipakai sebagai aktual.
 - **Rekomendasi per jenis.** Kebutuhan bubuk dikonversi menjadi setara roast bean; rekomendasi pengemasan per SKU tidak dibuat.
-- **Kemasan.** Stok bahan kemasan tidak dilacak; pemasok kemasan dicatat untuk evaluasi ketepatan waktu dan harga.
-- **Kedaluwarsa** roast/bubuk dihitung dari tanggal produksi; kedaluwarsa green bean kemasan mengikuti batch green asalnya.
+- **Kemasan.** Stok pouch kosong dilacak per ukuran (pcs): bertambah saat penerimaan kemasan, berkurang satu per kemasan saat Kemas; kemas ditolak bila pouch habis.
+- **Kedaluwarsa** batch hasil giling/kemas = yang lebih awal antara kedaluwarsa bahan asalnya dan tanggal produksi + umur simpan. Batch yang sudah lewat kedaluwarsa dilewati FIFO, tidak dihitung sebagai stok, dan ditandai "kedaluwarsa, perlu dibuang".
+- **Data contoh** dibuat untuk minggu berjalan; bila dibuka di minggu berikutnya, data contoh dibuat ulang otomatis dengan pemberitahuan.
 
 ## 12. Roadmap (dari Proposal §6.3)
 
 | Tahap | Fitur | Status di demo |
 |---|---|---|
 | 1 | **Safety stock dan reorder point otomatis** dengan peringatan dini | Sudah tersedia (Rekomendasi, peringatan Dashboard) |
-| 2 | **Peramalan adaptif** (WMA atau Exponential Smoothing) bila MAPE bulanan > 10% | Pembanding WMA-4 dan SES sudah tersedia; berikutnya pemilihan metode otomatis per SKU |
+| 2 | **Peramalan adaptif** (WMA atau Exponential Smoothing) bila MAPE bulanan > 10% | SKU dengan MAPE SMA-4 ≥ 10% sudah diberi catatan; metode adaptif belum diterapkan |
 | 3 | **Portal self-order B2B** agar kafe langganan dapat cek stok dan pre-order | Belum; membutuhkan akun pelanggan dan backend |
 | 4 | **Modul evaluasi kinerja pemasok** (biji cacat, harga, ketepatan waktu) | Versi sederhana tersedia; berikutnya skor dan peringkat pemasok |
 | 5 | **Database cloud** (Lightweight Cloud-based SCM System) untuk multi-perangkat dan multi-pengguna | Antarmuka `DataRepository` sudah disiapkan untuk diganti implementasi cloud |
 
-## 13. Tangkapan Layar Aplikasi (https://dopy-scm.vercel.app)
+## 13. Tangkapan Layar Aplikasi (https://scm.tiyoouw.app)
 
 ![Login dengan peran demo](screenshots/login-d.png)
 
@@ -276,13 +280,20 @@ Di aplikasi, rekomendasi dihitung per jenis kopi dari seluruh SKU roast dan bubu
 
 ![Stok & Batch FIFO](screenshots/stok-d.png)
 
-![Peramalan SMA-4 (Tabel 2), WMA-4, SES](screenshots/peramalan-d.png)
+![Peramalan SMA-4 (Tabel 2) dengan MAPE](screenshots/peramalan-d.png)
 
 ![Rekomendasi sangrai dan pembelian](screenshots/rekomendasi-d.png)
 
 ![Kinerja pemasok](screenshots/pemasok-d.png)
 
 ![Laporan](screenshots/laporan-d.png)
+
+## Riwayat perubahan
+
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| 1.0 | 23 Nov 2026 | Versi awal. |
+| 1.1 | 4 Des 2026 | Perbaikan audit 1 Des dan masukan Dewi (disetujui pemilik): data contoh dibuat ulang otomatis bila sudah lewat minggu; penjualan minggu berjalan dikurangkan dari ramalan; kedaluwarsa batch giling/kemas mengikuti bahan asal; FIFO melewati batch kedaluwarsa ("perlu dibuang"); Peramalan hanya SMA-4 + MAPE (WMA-4, SES, MAD, α dihapus) dengan catatan adaptif bila MAPE ≥ 10%; Laporan tinggal 3 bagian (laporan peramalan dihapus); Rekomendasi 14 langkah dengan lead time sangrai dan pemasok terpisah, SS/ROP green bean, dan tanggal "beli paling lambat"; tombol "apa ini?" diganti satu bagian "Penjelasan istilah"; validasi Pengaturan dan z; konfirmasi stock opname yang janggal; stok dan penerimaan pouch kemasan; tabel Stok ringkas di HP; versi data antar-tab; header keamanan; label aksesibilitas; font di-host sendiri; CI GitHub Actions. URL demo: https://scm.tiyoouw.app. |
 
 ## 14. Referensi
 
