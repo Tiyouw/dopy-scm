@@ -197,7 +197,7 @@ test('S5: supplier lead time drives the green-bean buy-by date; produksi sees z 
   await page.getByTestId('login-owner').click();
   await page.goto('/rekomendasi');
   await expect(page.getByTestId('param-supplier-lt')).toContainText('5 hari');
-  await expect(page.getByTestId('buy-by')).toContainText(/beli paling lambat (hari ini|\d+ \w+ \d{4})/);
+  await expect(page.getByTestId('buy-by')).toContainText(/paling lambat (hari ini|\d+ \w+ \d{4})/);
   await page.getByRole('tab', { name: 'Robusta' }).click();
   await expect(page.getByTestId('param-supplier-lt')).toContainText('3 hari');
   // changing the supplier's lead time on Pemasok changes the recommendation

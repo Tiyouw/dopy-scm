@@ -85,7 +85,7 @@ test('receive → sortasi → sangrai → kemas → jual FIFO → forecast → r
   // the calculation reads on its own: a short line per step, no "apa ini?" buttons; terms in one collapsible section
   await expect(page.getByTestId('step-hint')).toHaveCount(14);
   await expect(page.getByText('apa ini?')).toHaveCount(0);
-  await expect(page.getByTestId('buy-by')).toContainText('beli paling lambat');
+  await expect(page.getByTestId('buy-by')).toContainText('paling lambat');
   await expect(page.getByTestId('rec-steps')).toContainText('Sudah terjual minggu ini');
   await expect(page.getByTestId('rec-steps')).toContainText('SS_green = z × σ_green × √(lead time pemasok ÷ 7)');
   const glossary = page.getByTestId('glossary');

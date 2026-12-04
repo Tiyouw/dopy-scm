@@ -56,7 +56,7 @@ export default function Rekomendasi() {
             <div className={cx('rounded-2xl p-4', r.greenToBuyKg > 0 ? 'bg-berry text-white' : 'bg-leaf text-white')} data-testid="rec-buy">
               <div className="text-xs font-semibold uppercase tracking-wide text-white/80">Beli green bean</div>
               <div className="mt-1 text-3xl font-extrabold tabular-nums">{fmtKg(r.greenToBuyKg, 1)}</div>
-              <div className="text-xs text-white/90" data-testid="buy-by">{r.greenToBuyKg > 0 ? 'stok green kurang, ' : 'stok green cukup, '}beli paling lambat <b>{buyText}</b></div>
+              <div className="text-xs text-white/90" data-testid="buy-by">{r.greenToBuyKg > 0 ? 'stok green kurang, ' : 'cukup untuk minggu ini, '}pesan berikutnya paling lambat <b>{buyText}</b></div>
             </div>
           </div>
 
