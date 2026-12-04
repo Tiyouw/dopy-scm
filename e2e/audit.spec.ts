@@ -90,6 +90,7 @@ test('T2+T3: a batch packed from old roast keeps its expiry, is skipped by FIFO 
   await km.locator('input[type=date]').fill(iso(daysAgo(185)));
   await km.getByRole('button', { name: 'Simpan kemas' }).click();
   const oldBatch = (await page.getByTestId('prod-result').locator('b.font-mono').first().textContent())!.trim();
+  await expect.poll(async () => (await readDb(page)).lots.some((l: { batchNo: string }) => l.batchNo === oldBatch)).toBe(true);
 
   const key = 'S|arabika|roast|p200';
   await page.goto(`/stok?item=${encodeURIComponent(key)}`);
@@ -105,6 +106,7 @@ test('T2+T3: a batch packed from old roast keeps its expiry, is skipped by FIFO 
   await page.getByTestId('pay').click();
   await expect(page.getByTestId('sale-detail')).toBeVisible();
   await expect(page.getByTestId('sale-detail')).not.toContainText(oldBatch);
+  await expect.poll(async () => (await readDb(page)).rev).toBeGreaterThan(0);
 
   // throwing it away books it out as an opname
   await page.goto(`/stok?item=${encodeURIComponent(key)}`);
@@ -203,6 +205,7 @@ test('S5: supplier lead time drives the green-bean buy-by date; produksi sees z 
   const lead = page.locator('input[name=lead-sup-rob]');
   await lead.fill('14');
   await lead.blur();
+  await expect.poll(async () => (await readDb(page)).suppliers.find((x: { id: string }) => x.id === 'sup-rob').leadTimeDays).toBe(14);
   await page.goto('/rekomendasi');
   await page.getByRole('tab', { name: 'Robusta' }).click();
   await expect(page.getByTestId('param-supplier-lt')).toContainText('14 hari');
@@ -275,6 +278,7 @@ test('S7: pouches are received per size and packing uses them', async ({ page })
   await f.getByRole('button', { name: 'Simpan penerimaan kemasan' }).click();
   await expect.poll(stock200).toBe(before + 250);
   await expect(page.getByTestId('kemasan-history').locator('tr').first()).toContainText('250');
+  await expect.poll(async () => (await readDb(page)).receipts.some((r: { qty: number; packId?: string }) => r.qty === 250 && r.packId === 'p200')).toBe(true);
 
   // packing 10 × 200 g takes 10 pouches
   await page.goto('/produksi');
@@ -289,6 +293,7 @@ test('S7: pouches are received per size and packing uses them', async ({ page })
   await km.locator('input[name=qty]').fill('10');
   await km.getByRole('button', { name: 'Simpan kemas' }).click();
   await expect(page.getByTestId('prod-result')).toContainText(/PR-ARA200-/);
+  await expect.poll(async () => (await readDb(page)).productions.filter((p: { step: string; outputQty: number }) => p.step === 'pack' && p.outputQty === 10).length).toBeGreaterThan(0);
   await page.goto('/penerimaan');
   await page.getByRole('tab', { name: 'Kemasan (pouch)' }).click();
   await expect.poll(stock200).toBe(before + 240);
