@@ -1,0 +1,343 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#888} .s{position:relative;width:1280px;height:720px;overflow:hidden;margin:0 0 20px;background:#fff;font-family:Calibri,sans-serif}
+.e{position:absolute;box-sizing:border-box} .t{white-space:pre-wrap;line-height:1.12;overflow:hidden}
+table{border-collapse:collapse;position:absolute} td{padding:0 12px;box-sizing:border-box}
+</style></head><body>
+<div class="s" id="s1">
+<div class="e" style="left:0px;top:0px;width:1280px;height:720px;background:#2b1d16;"></div>
+<div class="e" style="left:0px;top:0px;width:18px;height:720px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:90px;top:120px;width:1000px;height:30px;font-size:15px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">TUGAS AKHIR SUPPLY CHAIN MANAGEMENT</div>
+<div class="e t" data-chk="1" style="left:90px;top:160px;width:1080px;height:170px;font-size:40px;color:#f6f1ea;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Sistem Informasi Persediaan dan Peramalan Permintaan pada Dopy Coffee Roastery, Jember</div>
+<div class="e t" data-chk="1" style="left:90px;top:350px;width:1000px;height:60px;font-size:18px;color:#dfd2c1;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">FIFO per batch · peramalan SMA-4 dengan MAPE · rekomendasi sangrai &amp; pembelian green bean</div>
+<div class="e" style="left:90px;top:440px;width:80px;height:4px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:90px;top:462px;width:1000px;height:130px;font-size:16px;color:#f6f1ea;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Kelompok 3
+Rhenata Evrilia Putri · Dewi Andini Putri · Nathania Eka Yanuamalia · Ahimsa Jenar Bramsaifstyo Kusuma</div>
+<div class="e t" data-chk="1" style="left:90px;top:640px;width:900px;height:30px;font-size:14px;color:#dfd2c1;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Demo: https://scm.tiyoouw.app</div>
+</div>
+<div class="s" id="s2">
+<div class="e" style="left:0px;top:0px;width:1280px;height:720px;background:#f6f1ea;"></div>
+<div class="e t" data-chk="1" style="left:64px;top:40px;width:900px;height:26px;font-size:13px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">LATAR BELAKANG</div>
+<div class="e t" data-chk="1" style="left:64px;top:66px;width:1150px;height:60px;font-size:32px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Pencatatan manual membuat stok dan keputusan sangrai tidak terukur</div>
+<div class="e" style="left:64px;top:132px;width:72px;height:5px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:1120px;top:676px;width:100px;height:24px;font-size:12px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:right;font-family:Calibri,sans-serif;">2</div>
+<div class="e t" data-chk="1" style="left:64px;top:676px;width:800px;height:24px;font-size:11px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div>
+<div class="e t" data-chk="1" style="left:64px;top:160px;width:520px;height:300px;font-size:17px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Dopy Coffee Roastery adalah usaha penyangraian kopi skala mikro di Jember. Produknya green bean, roast bean, dan bubuk untuk kafe langganan dan konsumen akhir.
+
+3 jenis kopi × 3 bentuk × 3 kemasan = 27 SKU.
+
+Nilai tambah terbesar rantai pasok kopi ada di pengolahan (Wibowo &amp; Palupi, 2022), jadi penyangraian paling menuntut ketelitian.</div>
+<div class="e" style="left:640px;top:160px;width:576px;height:108px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e" style="left:640px;top:160px;width:6px;height:108px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:662px;top:176px;width:536px;height:30px;font-size:18px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">1. Kelebihan stok green bean</div>
+<div class="e t" data-chk="1" style="left:662px;top:210px;width:536px;height:48px;font-size:15px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">dibeli borongan tanpa hitungan permintaan</div>
+<div class="e" style="left:640px;top:282px;width:576px;height:108px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e" style="left:640px;top:282px;width:6px;height:108px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:662px;top:298px;width:536px;height:30px;font-size:18px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">2. Kekurangan stok saat ramai</div>
+<div class="e t" data-chk="1" style="left:662px;top:332px;width:536px;height:48px;font-size:15px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">kapasitas sangrai terbatas, jadwal untung-untungan</div>
+<div class="e" style="left:640px;top:404px;width:576px;height:108px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e" style="left:640px;top:404px;width:6px;height:108px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:662px;top:420px;width:536px;height:30px;font-size:18px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">3. Selisih stok &amp; FIFO tidak konsisten</div>
+<div class="e t" data-chk="1" style="left:662px;top:454px;width:536px;height:48px;font-size:15px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">pencatatan manual tanpa prosedur baku</div>
+<div class="e" style="left:640px;top:526px;width:576px;height:108px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e" style="left:640px;top:526px;width:6px;height:108px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:662px;top:542px;width:536px;height:30px;font-size:18px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">4. Informasi tersebar</div>
+<div class="e t" data-chk="1" style="left:662px;top:576px;width:536px;height:48px;font-size:15px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">WhatsApp, buku, spreadsheet: tidak ada angka berapa kg disangrai/dibeli</div>
+</div>
+<div class="s" id="s3">
+<div class="e" style="left:0px;top:0px;width:1280px;height:720px;background:#f6f1ea;"></div>
+<div class="e t" data-chk="1" style="left:64px;top:40px;width:900px;height:26px;font-size:13px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">TUJUAN</div>
+<div class="e t" data-chk="1" style="left:64px;top:66px;width:1150px;height:60px;font-size:32px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Apa yang ingin dicapai</div>
+<div class="e" style="left:64px;top:132px;width:72px;height:5px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:1120px;top:676px;width:100px;height:24px;font-size:12px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:right;font-family:Calibri,sans-serif;">3</div>
+<div class="e t" data-chk="1" style="left:64px;top:676px;width:800px;height:24px;font-size:11px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div>
+<div class="e" style="left:64px;top:170px;width:560px;height:176px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:92px;top:192px;width:60px;height:60px;font-size:40px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">1</div>
+<div class="e t" data-chk="1" style="left:164px;top:200px;width:430px;height:34px;font-size:22px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Memetakan</div>
+<div class="e t" data-chk="1" style="left:164px;top:242px;width:430px;height:90px;font-size:17px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">alur rantai pasok pada tiga arus: produk, keuangan, informasi</div>
+<div class="e" style="left:648px;top:170px;width:560px;height:176px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:676px;top:192px;width:60px;height:60px;font-size:40px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">2</div>
+<div class="e t" data-chk="1" style="left:748px;top:200px;width:430px;height:34px;font-size:22px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Mengidentifikasi</div>
+<div class="e t" data-chk="1" style="left:748px;top:242px;width:430px;height:90px;font-size:17px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">akar masalah persediaan dan informasi</div>
+<div class="e" style="left:64px;top:370px;width:560px;height:176px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:92px;top:392px;width:60px;height:60px;font-size:40px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">3</div>
+<div class="e t" data-chk="1" style="left:164px;top:400px;width:430px;height:34px;font-size:22px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Merancang &amp; membangun</div>
+<div class="e t" data-chk="1" style="left:164px;top:442px;width:430px;height:90px;font-size:17px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">sistem informasi persediaan berbasis web + peramalan SMA-4 yang sesuai skala usaha mikro</div>
+<div class="e" style="left:648px;top:370px;width:560px;height:176px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:676px;top:392px;width:60px;height:60px;font-size:40px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">4</div>
+<div class="e t" data-chk="1" style="left:748px;top:400px;width:430px;height:34px;font-size:22px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Menilai dampak</div>
+<div class="e t" data-chk="1" style="left:748px;top:442px;width:430px;height:90px;font-size:17px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">pada efisiensi, biaya, dan kepuasan pelanggan</div>
+</div>
+<div class="s" id="s4">
+<div class="e" style="left:0px;top:0px;width:1280px;height:720px;background:#f6f1ea;"></div>
+<div class="e t" data-chk="1" style="left:64px;top:40px;width:900px;height:26px;font-size:13px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">KONSEP DASAR SCM (1)</div>
+<div class="e t" data-chk="1" style="left:64px;top:66px;width:1150px;height:60px;font-size:32px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Rantai pasok dan tiga arusnya</div>
+<div class="e" style="left:64px;top:132px;width:72px;height:5px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:1120px;top:676px;width:100px;height:24px;font-size:12px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:right;font-family:Calibri,sans-serif;">4</div>
+<div class="e t" data-chk="1" style="left:64px;top:676px;width:800px;height:24px;font-size:11px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div>
+<div class="e t" data-chk="1" style="left:64px;top:160px;width:360px;height:470px;font-size:16px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Supply chain management: koordinasi fungsi bisnis di dalam dan antarperusahaan dalam satu rantai pasok untuk meningkatkan kinerja jangka panjang seluruh rantai (Mentzer et al., 2001).
+
+Tiga arus (Noviana et al., 2022):
+• Produk: pemasok → roastery → pelanggan
+• Keuangan: arah sebaliknya (pelanggan → kas → pemasok)
+• Informasi: pesanan &amp; stok. Inilah yang putus di Dopy.</div>
+<img class="e" src="../gambar/alur-rantai-pasok.png" style="left:440px;top:170px;width:776px;height:362px;object-fit:contain">
+<div class="e t" data-chk="1" style="left:440px;top:540px;width:776px;height:40px;font-size:13px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:center;font-family:Calibri,sans-serif;">Hulu: pemasok green bean &amp; kemasan · Tengah: sortasi–sangrai–giling–kemas · Hilir: kafe &amp; konsumen</div>
+</div>
+<div class="s" id="s5">
+<div class="e" style="left:0px;top:0px;width:1280px;height:720px;background:#f6f1ea;"></div>
+<div class="e t" data-chk="1" style="left:64px;top:40px;width:900px;height:26px;font-size:13px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">KONSEP DASAR SCM (2)</div>
+<div class="e t" data-chk="1" style="left:64px;top:66px;width:1150px;height:60px;font-size:32px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Persediaan, FIFO, peramalan, safety stock &amp; ROP</div>
+<div class="e" style="left:64px;top:132px;width:72px;height:5px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:1120px;top:676px;width:100px;height:24px;font-size:12px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:right;font-family:Calibri,sans-serif;">5</div>
+<div class="e t" data-chk="1" style="left:64px;top:676px;width:800px;height:24px;font-size:11px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div>
+<div class="e" style="left:64px;top:160px;width:560px;height:230px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e" style="left:64px;top:160px;width:6px;height:230px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:86px;top:176px;width:520px;height:30px;font-size:20px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Persediaan (inventory)</div>
+<div class="e t" data-chk="1" style="left:86px;top:210px;width:520px;height:170px;font-size:17px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Barang yang disimpan untuk dipakai/dijual: green bean (bahan baku), roast bean &amp; bubuk (barang jadi).
+Terlalu banyak = modal tertahan &amp; kopi menua.
+Terlalu sedikit = pesanan tidak terpenuhi.
+Di sistem: stok per batch untuk 27 SKU.</div>
+<div class="e" style="left:648px;top:160px;width:560px;height:230px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e" style="left:648px;top:160px;width:6px;height:230px;background:#4f7a45;"></div>
+<div class="e t" data-chk="1" style="left:670px;top:176px;width:520px;height:30px;font-size:20px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">FIFO (first in, first out)</div>
+<div class="e t" data-chk="1" style="left:670px;top:210px;width:520px;height:170px;font-size:17px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Batch yang masuk/dibuat lebih dulu dipakai/dijual lebih dulu.
+Penting karena kopi sangrai cepat turun kesegarannya.
+Contoh: jual 12 bungkus → batch tertua habis dulu, sisanya dari batch berikutnya.</div>
+<div class="e" style="left:64px;top:410px;width:560px;height:230px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e" style="left:64px;top:410px;width:6px;height:230px;background:#5a4033;"></div>
+<div class="e t" data-chk="1" style="left:86px;top:426px;width:520px;height:30px;font-size:20px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Peramalan (forecasting)</div>
+<div class="e t" data-chk="1" style="left:86px;top:460px;width:520px;height:170px;font-size:17px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Memperkirakan permintaan minggu depan dari data penjualan sebelumnya.
+SMA-4: F(t+1) = rata-rata 4 minggu terakhir.
+Akurasi diukur dengan MAPE (&lt; 10% = sangat akurat).</div>
+<div class="e" style="left:648px;top:410px;width:560px;height:230px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e" style="left:648px;top:410px;width:6px;height:230px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:670px;top:426px;width:520px;height:30px;font-size:20px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Safety stock &amp; ROP</div>
+<div class="e t" data-chk="1" style="left:670px;top:460px;width:520px;height:170px;font-size:17px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Safety stock = stok cadangan bila penjualan lebih ramai dari ramalan: SS = z × σ × √LT.
+Reorder point = titik pesan ulang: ROP = rata-rata × LT + SS.
+Stok di bawah ROP → segera sangrai/beli.</div>
+</div>
+<div class="s" id="s6">
+<div class="e" style="left:0px;top:0px;width:1280px;height:720px;background:#f6f1ea;"></div>
+<div class="e t" data-chk="1" style="left:64px;top:40px;width:900px;height:26px;font-size:13px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">METODE</div>
+<div class="e t" data-chk="1" style="left:64px;top:66px;width:1150px;height:60px;font-size:32px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Tahapan pengembangan dan metode perhitungan</div>
+<div class="e" style="left:64px;top:132px;width:72px;height:5px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:1120px;top:676px;width:100px;height:24px;font-size:12px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:right;font-family:Calibri,sans-serif;">6</div>
+<div class="e t" data-chk="1" style="left:64px;top:676px;width:800px;height:24px;font-size:11px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div>
+<div class="e" style="left:64px;top:160px;width:212px;height:100px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:64px;top:172px;width:212px;height:80px;font-size:15px;color:#2b1d16;font-weight:700;font-style:normal;text-align:center;font-family:Calibri,sans-serif;display:flex;flex-direction:column;justify-content:center;">Analisis kebutuhan
+(kajian SCM → PRD)</div>
+<div class="e" style="left:296px;top:160px;width:212px;height:100px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:296px;top:172px;width:212px;height:80px;font-size:15px;color:#2b1d16;font-weight:700;font-style:normal;text-align:center;font-family:Calibri,sans-serif;display:flex;flex-direction:column;justify-content:center;">Perancangan
+model data &amp; rumus</div>
+<div class="e" style="left:528px;top:160px;width:212px;height:100px;background:#2b1d16;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:528px;top:172px;width:212px;height:80px;font-size:15px;color:#f6f1ea;font-weight:700;font-style:normal;text-align:center;font-family:Calibri,sans-serif;display:flex;flex-direction:column;justify-content:center;">Implementasi
+web / PWA</div>
+<div class="e" style="left:760px;top:160px;width:212px;height:100px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:760px;top:172px;width:212px;height:80px;font-size:15px;color:#2b1d16;font-weight:700;font-style:normal;text-align:center;font-family:Calibri,sans-serif;display:flex;flex-direction:column;justify-content:center;">Pengujian
+17 unit + 4 e2e</div>
+<div class="e" style="left:992px;top:160px;width:212px;height:100px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:992px;top:172px;width:212px;height:80px;font-size:15px;color:#2b1d16;font-weight:700;font-style:normal;text-align:center;font-family:Calibri,sans-serif;display:flex;flex-direction:column;justify-content:center;">Penerapan
+Vercel</div>
+<div class="e" style="left:64px;top:290px;width:560px;height:340px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:88px;top:306px;width:520px;height:30px;font-size:20px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Peramalan SMA-4 (mingguan)</div>
+<div class="e t" data-chk="1" style="left:88px;top:346px;width:520px;height:40px;font-size:18px;color:#b8672e;font-weight:400;font-style:normal;text-align:left;font-family:Consolas,monospace;">F(t+1) = [D(t) + D(t−1) + D(t−2) + D(t−3)] / 4</div>
+<div class="e t" data-chk="1" style="left:88px;top:396px;width:520px;height:220px;font-size:16px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Ramalan minggu depan = rata-rata penjualan 4 minggu terakhir.
+Dipilih karena permintaan kopi relatif stabil dan bisa dihitung pemilik tanpa software khusus.</div>
+<div class="e" style="left:656px;top:290px;width:560px;height:340px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:680px;top:306px;width:520px;height:30px;font-size:20px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Evaluasi akurasi: MAPE</div>
+<div class="e t" data-chk="1" style="left:680px;top:346px;width:520px;height:40px;font-size:18px;color:#b8672e;font-weight:400;font-style:normal;text-align:left;font-family:Consolas,monospace;">MAPE = (1/n) Σ |A − F| / A × 100%</div>
+<div class="e t" data-chk="1" style="left:680px;top:396px;width:520px;height:220px;font-size:16px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Rata-rata meleset dalam persen.
+Kriteria Lewis (1982):
+&lt; 10% sangat akurat · 10–20% baik
+20–50% cukup · &gt; 50% tidak akurat</div>
+</div>
+<div class="s" id="s7">
+<div class="e" style="left:0px;top:0px;width:1280px;height:720px;background:#f6f1ea;"></div>
+<div class="e t" data-chk="1" style="left:64px;top:40px;width:900px;height:26px;font-size:13px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">ALUR SISTEM</div>
+<div class="e t" data-chk="1" style="left:64px;top:66px;width:1150px;height:60px;font-size:32px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Dari penerimaan green bean sampai rekomendasi</div>
+<div class="e" style="left:64px;top:132px;width:72px;height:5px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:1120px;top:676px;width:100px;height:24px;font-size:12px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:right;font-family:Calibri,sans-serif;">7</div>
+<div class="e t" data-chk="1" style="left:64px;top:676px;width:800px;height:24px;font-size:11px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div>
+<img class="e" src="../gambar/alur-sistem.png" style="left:64px;top:170px;width:1152px;height:403px;object-fit:contain">
+<div class="e t" data-chk="1" style="left:64px;top:590px;width:1152px;height:60px;font-size:16px;color:#5a4033;font-weight:400;font-style:normal;text-align:center;font-family:Calibri,sans-serif;">Semua langkah yang memakai bahan memotong batch tertua (FIFO) dan tercatat di kartu stok. Penjualan mingguan menjadi data peramalan, dan hasil ramalan menjadi rekomendasi.</div>
+</div>
+<div class="s" id="s8">
+<div class="e" style="left:0px;top:0px;width:1280px;height:720px;background:#f6f1ea;"></div>
+<div class="e t" data-chk="1" style="left:64px;top:40px;width:900px;height:26px;font-size:13px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">SISTEM</div>
+<div class="e t" data-chk="1" style="left:64px;top:66px;width:1150px;height:60px;font-size:32px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Tiga peran, menu sesuai tugas</div>
+<div class="e" style="left:64px;top:132px;width:72px;height:5px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:1120px;top:676px;width:100px;height:24px;font-size:12px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:right;font-family:Calibri,sans-serif;">8</div>
+<div class="e t" data-chk="1" style="left:64px;top:676px;width:800px;height:24px;font-size:11px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div>
+<table style="left:64px;top:170px;width:1152px;font-size:17px">
+<tr style="height:78px;background:#2b1d16;color:#f6f1ea;font-weight:700"><td style="width:260px">Peran</td><td style="width:420px">Menu</td><td style="width:472px">Yang dikerjakan</td></tr>
+<tr style="height:78px;background:#ffffff;color:#2b1d16;font-weight:400"><td style="width:260px">Owner</td><td style="width:420px">Semua menu</td><td style="width:472px">Dashboard, peramalan, rekomendasi, pemasok, laporan, pengaturan</td></tr>
+<tr style="height:78px;background:#f6f1ea;color:#2b1d16;font-weight:400"><td style="width:260px">Staf Produksi/Gudang</td><td style="width:420px">Penerimaan · Produksi · Stok &amp; Batch · Rekomendasi · Pemasok</td><td style="width:472px">Terima green bean, sortasi, sangrai, giling, kemas, stock opname</td></tr>
+<tr style="height:78px;background:#ffffff;color:#2b1d16;font-weight:400"><td style="width:260px">Kasir</td><td style="width:420px">Penjualan · Stok &amp; Batch</td><td style="width:472px">POS dengan potong stok FIFO otomatis, cek stok</td></tr>
+</table>
+<div class="e t" data-chk="1" style="left:64px;top:520px;width:1152px;height:110px;font-size:16px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Teknologi: React + TypeScript + Vite + Tailwind, bisa dipasang di HP sebagai PWA (Biørn-Hansen et al., 2017), data demo di IndexedDB peramban, di-deploy di Vercel tanpa server fisik.</div>
+</div>
+<div class="s" id="s9">
+<div class="e" style="left:0px;top:0px;width:1280px;height:720px;background:#f6f1ea;"></div>
+<div class="e t" data-chk="1" style="left:64px;top:40px;width:900px;height:26px;font-size:13px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">DEMO (1)</div>
+<div class="e t" data-chk="1" style="left:64px;top:66px;width:1150px;height:60px;font-size:32px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Dashboard, produksi, dan penjualan FIFO</div>
+<div class="e" style="left:64px;top:132px;width:72px;height:5px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:1120px;top:676px;width:100px;height:24px;font-size:12px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:right;font-family:Calibri,sans-serif;">9</div>
+<div class="e t" data-chk="1" style="left:64px;top:676px;width:800px;height:24px;font-size:11px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div>
+<div class="e" style="left:64px;top:160px;width:370px;height:440px;background:#ece3d7;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:64px;top:340.0px;width:370px;height:80px;font-size:13px;color:#7a6a5f;font-weight:400;font-style:italic;text-align:center;font-family:Calibri,sans-serif;">[Tangkapan layar: Dashboard Owner]
+screenshots/02-owner-dashboard.png
+(diambil ulang dari versi yang sudah diperbaiki)</div>
+<div class="e" style="left:455px;top:160px;width:370px;height:440px;background:#ece3d7;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:455px;top:340.0px;width:370px;height:80px;font-size:13px;color:#7a6a5f;font-weight:400;font-style:italic;text-align:center;font-family:Calibri,sans-serif;">[Tangkapan layar: Produksi: Sangrai]
+screenshots/12-produksi-sangrai.png
+(diambil ulang dari versi yang sudah diperbaiki)</div>
+<div class="e" style="left:846px;top:160px;width:370px;height:440px;background:#ece3d7;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:846px;top:340.0px;width:370px;height:80px;font-size:13px;color:#7a6a5f;font-weight:400;font-style:italic;text-align:center;font-family:Calibri,sans-serif;">[Tangkapan layar: Penjualan + batch FIFO]
+screenshots/19-kasir-penjualan-fifo.png
+(diambil ulang dari versi yang sudah diperbaiki)</div>
+<div class="e t" data-chk="1" style="left:64px;top:612px;width:1152px;height:50px;font-size:15px;color:#5a4033;font-weight:400;font-style:normal;text-align:center;font-family:Calibri,sans-serif;">Stok terpotong otomatis dari batch tertua; struk menampilkan batch yang dipotong.</div>
+</div>
+<div class="s" id="s10">
+<div class="e" style="left:0px;top:0px;width:1280px;height:720px;background:#f6f1ea;"></div>
+<div class="e t" data-chk="1" style="left:64px;top:40px;width:900px;height:26px;font-size:13px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">DEMO (2)</div>
+<div class="e t" data-chk="1" style="left:64px;top:66px;width:1150px;height:60px;font-size:32px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Stok &amp; batch, peramalan, rekomendasi</div>
+<div class="e" style="left:64px;top:132px;width:72px;height:5px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:1120px;top:676px;width:100px;height:24px;font-size:12px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:right;font-family:Calibri,sans-serif;">10</div>
+<div class="e t" data-chk="1" style="left:64px;top:676px;width:800px;height:24px;font-size:11px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div>
+<div class="e" style="left:64px;top:160px;width:370px;height:440px;background:#ece3d7;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:64px;top:340.0px;width:370px;height:80px;font-size:13px;color:#7a6a5f;font-weight:400;font-style:italic;text-align:center;font-family:Calibri,sans-serif;">[Tangkapan layar: Stok &amp; Batch: Terpakai/Sisa]
+screenshots/20-kasir-stok-batch.png
+(diambil ulang dari versi yang sudah diperbaiki)</div>
+<div class="e" style="left:455px;top:160px;width:370px;height:440px;background:#ece3d7;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:455px;top:340.0px;width:370px;height:80px;font-size:13px;color:#7a6a5f;font-weight:400;font-style:italic;text-align:center;font-family:Calibri,sans-serif;">[Tangkapan layar: Peramalan SMA-4 + MAPE]
+screenshots/03-owner-peramalan-sma4.png
+(diambil ulang dari versi yang sudah diperbaiki)</div>
+<div class="e" style="left:846px;top:160px;width:370px;height:440px;background:#ece3d7;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:846px;top:340.0px;width:370px;height:80px;font-size:13px;color:#7a6a5f;font-weight:400;font-style:italic;text-align:center;font-family:Calibri,sans-serif;">[Tangkapan layar: Rekomendasi sangrai &amp; beli]
+screenshots/05-owner-rekomendasi.png
+(diambil ulang dari versi yang sudah diperbaiki)</div>
+<div class="e t" data-chk="1" style="left:64px;top:612px;width:1152px;height:50px;font-size:15px;color:#5a4033;font-weight:400;font-style:normal;text-align:center;font-family:Calibri,sans-serif;">Kartu stok dan stock opname mencatat setiap mutasi; tampilan juga responsif di HP (390 px).</div>
+</div>
+<div class="s" id="s11">
+<div class="e" style="left:0px;top:0px;width:1280px;height:720px;background:#f6f1ea;"></div>
+<div class="e t" data-chk="1" style="left:64px;top:40px;width:900px;height:26px;font-size:13px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">HASIL PERAMALAN</div>
+<div class="e t" data-chk="1" style="left:64px;top:66px;width:1150px;height:60px;font-size:32px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Tabel 2: SMA-4 pada Roast Bean Arabika 200 g</div>
+<div class="e" style="left:64px;top:132px;width:72px;height:5px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:1120px;top:676px;width:100px;height:24px;font-size:12px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:right;font-family:Calibri,sans-serif;">11</div>
+<div class="e t" data-chk="1" style="left:64px;top:676px;width:800px;height:24px;font-size:11px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div>
+<table style="left:64px;top:165px;width:700px;font-size:17px">
+<tr style="height:56px;background:#2b1d16;color:#f6f1ea;font-weight:700"><td style="width:110px">Minggu</td><td style="width:190px">Aktual (kg)</td><td style="width:140px">Ramalan</td><td style="width:130px">Selisih</td><td style="width:130px">Error %</td></tr>
+<tr style="height:56px;background:#ffffff;color:#2b1d16;font-weight:400"><td style="width:110px">1–4</td><td style="width:190px">20; 18; 21; 19</td><td style="width:140px">–</td><td style="width:130px">–</td><td style="width:130px">–</td></tr>
+<tr style="height:56px;background:#f6f1ea;color:#2b1d16;font-weight:400"><td style="width:110px">5</td><td style="width:190px">22</td><td style="width:140px">19,50</td><td style="width:130px">2,50</td><td style="width:130px">11,36</td></tr>
+<tr style="height:56px;background:#ffffff;color:#2b1d16;font-weight:400"><td style="width:110px">6</td><td style="width:190px">20</td><td style="width:140px">20,00</td><td style="width:130px">0,00</td><td style="width:130px">0,00</td></tr>
+<tr style="height:56px;background:#f6f1ea;color:#2b1d16;font-weight:400"><td style="width:110px">7</td><td style="width:190px">19</td><td style="width:140px">20,50</td><td style="width:130px">1,50</td><td style="width:130px">7,89</td></tr>
+<tr style="height:56px;background:#ffffff;color:#2b1d16;font-weight:400"><td style="width:110px">8</td><td style="width:190px">21</td><td style="width:140px">20,00</td><td style="width:130px">1,00</td><td style="width:130px">4,76</td></tr>
+<tr style="height:56px;background:#f6e6d8;color:#2b1d16;font-weight:700"><td style="width:110px">9</td><td style="width:190px">?</td><td style="width:140px">20,50</td><td style="width:130px">–</td><td style="width:130px">–</td></tr>
+</table>
+<div class="e" style="left:800px;top:165px;width:416px;height:190px;background:#2b1d16;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:824px;top:180px;width:370px;height:26px;font-size:15px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">MAPE</div>
+<div class="e t" data-chk="1" style="left:824px;top:206px;width:370px;height:70px;font-size:50px;color:#f6f1ea;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">6,0025%</div>
+<div class="e t" data-chk="1" style="left:824px;top:286px;width:370px;height:60px;font-size:16px;color:#dfd2c1;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Sangat akurat (&lt; 10%, Lewis 1982)</div>
+<div class="e" style="left:800px;top:375px;width:416px;height:182px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:824px;top:390px;width:370px;height:160px;font-size:16px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Consolas,monospace;">F(5) = (20+18+21+19)/4 = 19,50
+F(9) = (22+20+19+21)/4 = 20,50
+MAPE = (11,36+0+7,89+4,76)/4
+= 6,0025%</div>
+<div class="e t" data-chk="1" style="left:64px;top:575px;width:1152px;height:60px;font-size:15px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Ramalan minggu ke-9 (20,50 kg) menjadi dasar rekomendasi sangrai. Unit test memastikan aplikasi menghasilkan angka yang persis sama.</div>
+</div>
+<div class="s" id="s12">
+<div class="e" style="left:0px;top:0px;width:1280px;height:720px;background:#f6f1ea;"></div>
+<div class="e t" data-chk="1" style="left:64px;top:40px;width:900px;height:26px;font-size:13px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">HASIL REKOMENDASI</div>
+<div class="e t" data-chk="1" style="left:64px;top:66px;width:1150px;height:60px;font-size:32px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Contoh: dari ramalan ke kg sangrai dan kg green bean</div>
+<div class="e" style="left:64px;top:132px;width:72px;height:5px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:1120px;top:676px;width:100px;height:24px;font-size:12px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:right;font-family:Calibri,sans-serif;">12</div>
+<div class="e t" data-chk="1" style="left:64px;top:676px;width:800px;height:24px;font-size:11px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div>
+<table style="left:64px;top:165px;width:760px;font-size:16px">
+<tr style="height:54px;background:#2b1d16;color:#f6f1ea;font-weight:700"><td style="width:230px">Langkah</td><td style="width:340px">Perhitungan</td><td style="width:190px">Hasil</td></tr>
+<tr style="height:54px;background:#ffffff;color:#2b1d16;font-weight:400"><td style="width:230px">Ramalan minggu 9</td><td style="width:340px">F(9)</td><td style="width:190px">20,50 kg</td></tr>
+<tr style="height:54px;background:#f6f1ea;color:#2b1d16;font-weight:400"><td style="width:230px">Safety stock</td><td style="width:340px">1,65 × 1,309 × √1</td><td style="width:190px">2,16 kg</td></tr>
+<tr style="height:54px;background:#ffffff;color:#2b1d16;font-weight:400"><td style="width:230px">Reorder point</td><td style="width:340px">20,00 × 1 + 2,16</td><td style="width:190px">22,16 kg</td></tr>
+<tr style="height:54px;background:#f6e6d8;color:#2b1d16;font-weight:700"><td style="width:230px">Roast disangrai</td><td style="width:340px">20,50 + 2,16 − 5 (stok)</td><td style="width:190px">17,66 kg</td></tr>
+<tr style="height:54px;background:#ffffff;color:#2b1d16;font-weight:400"><td style="width:230px">Green dibutuhkan</td><td style="width:340px">17,66 ÷ 0,82 ÷ 0,96</td><td style="width:190px">22,43 kg</td></tr>
+<tr style="height:54px;background:#f6e6d8;color:#2b1d16;font-weight:700"><td style="width:230px">Green dibeli</td><td style="width:340px">22,43 − 10 (stok)</td><td style="width:190px">12,43 kg</td></tr>
+</table>
+<div class="e" style="left:856px;top:165px;width:360px;height:380px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e t" data-chk="1" style="left:878px;top:180px;width:320px;height:30px;font-size:19px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Asumsi</div>
+<div class="e t" data-chk="1" style="left:878px;top:216px;width:320px;height:320px;font-size:16px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">z = 1,65 (layanan ±95%)
+σ = 1,309 kg (8 minggu)
+Lead time = 1 minggu
+Yield sangrai = 82%
+Sortasi = 4%
+Stok contoh: roast 5 kg, green 10 kg</div>
+<div class="e t" data-chk="1" style="left:64px;top:565px;width:1152px;height:70px;font-size:15px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Di aplikasi, hitungan yang sama dijalankan per jenis kopi (semua SKU roast + bubuk) dengan stok aktual, dan langkahnya ditampilkan berurutan.</div>
+</div>
+<div class="s" id="s13">
+<div class="e" style="left:0px;top:0px;width:1280px;height:720px;background:#f6f1ea;"></div>
+<div class="e t" data-chk="1" style="left:64px;top:40px;width:900px;height:26px;font-size:13px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">KESIMPULAN</div>
+<div class="e t" data-chk="1" style="left:64px;top:66px;width:1150px;height:60px;font-size:32px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Satu tempat untuk stok, FIFO, ramalan, dan keputusan</div>
+<div class="e" style="left:64px;top:132px;width:72px;height:5px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:1120px;top:676px;width:100px;height:24px;font-size:12px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:right;font-family:Calibri,sans-serif;">13</div>
+<div class="e t" data-chk="1" style="left:64px;top:676px;width:800px;height:24px;font-size:11px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div>
+<div class="e t" data-chk="1" style="left:64px;top:170px;width:60px;height:60px;font-size:30px;color:#4f7a45;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">✓</div>
+<div class="e t" data-chk="1" style="left:124px;top:176px;width:1090px;height:96px;font-size:19px;color:#2b1d16;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Stok tercatat per batch dan terpotong otomatis saat transaksi → selisih stok berkurang, arus informasi hilir–hulu tersambung.</div>
+<div class="e t" data-chk="1" style="left:64px;top:282px;width:60px;height:60px;font-size:30px;color:#4f7a45;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">✓</div>
+<div class="e t" data-chk="1" style="left:124px;top:288px;width:1090px;height:96px;font-size:19px;color:#2b1d16;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">FIFO konsisten di setiap tahap (sangrai, giling, kemas, jual) dan bisa dibuktikan lewat struk &amp; riwayat batch.</div>
+<div class="e t" data-chk="1" style="left:64px;top:394px;width:60px;height:60px;font-size:30px;color:#4f7a45;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">✓</div>
+<div class="e t" data-chk="1" style="left:124px;top:400px;width:1090px;height:96px;font-size:19px;color:#2b1d16;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">SMA-4 pada Tabel 2: ramalan 20,50 kg, MAPE 6,0025% → sangat akurat.</div>
+<div class="e t" data-chk="1" style="left:64px;top:506px;width:60px;height:60px;font-size:30px;color:#4f7a45;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">✓</div>
+<div class="e t" data-chk="1" style="left:124px;top:512px;width:1090px;height:96px;font-size:19px;color:#2b1d16;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Ramalan langsung jadi angka keputusan: kg roast yang disangrai dan kg green bean yang dibeli.</div>
+</div>
+<div class="s" id="s14">
+<div class="e" style="left:0px;top:0px;width:1280px;height:720px;background:#f6f1ea;"></div>
+<div class="e t" data-chk="1" style="left:64px;top:40px;width:900px;height:26px;font-size:13px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">PENGEMBANGAN BERIKUTNYA</div>
+<div class="e t" data-chk="1" style="left:64px;top:66px;width:1150px;height:60px;font-size:32px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Roadmap (proposal §6.3)</div>
+<div class="e" style="left:64px;top:132px;width:72px;height:5px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:1120px;top:676px;width:100px;height:24px;font-size:12px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:right;font-family:Calibri,sans-serif;">14</div>
+<div class="e t" data-chk="1" style="left:64px;top:676px;width:800px;height:24px;font-size:11px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div>
+<div class="e" style="left:64px;top:200px;width:212px;height:330px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e" style="left:64px;top:200px;width:212px;height:8px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:82px;top:226px;width:176px;height:30px;font-size:26px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">01</div>
+<div class="e t" data-chk="1" style="left:82px;top:270px;width:176px;height:70px;font-size:19px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Peringatan dini</div>
+<div class="e t" data-chk="1" style="left:82px;top:346px;width:176px;height:170px;font-size:15px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Safety stock &amp; ROP otomatis dengan notifikasi saat stok menipis</div>
+<div class="e" style="left:296px;top:200px;width:212px;height:330px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e" style="left:296px;top:200px;width:212px;height:8px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:314px;top:226px;width:176px;height:30px;font-size:26px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">02</div>
+<div class="e t" data-chk="1" style="left:314px;top:270px;width:176px;height:70px;font-size:19px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Peramalan adaptif</div>
+<div class="e t" data-chk="1" style="left:314px;top:346px;width:176px;height:170px;font-size:15px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">WMA atau exponential smoothing bila MAPE bulanan &gt; 10%</div>
+<div class="e" style="left:528px;top:200px;width:212px;height:330px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e" style="left:528px;top:200px;width:212px;height:8px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:546px;top:226px;width:176px;height:30px;font-size:26px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">03</div>
+<div class="e t" data-chk="1" style="left:546px;top:270px;width:176px;height:70px;font-size:19px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Portal B2B</div>
+<div class="e t" data-chk="1" style="left:546px;top:346px;width:176px;height:170px;font-size:15px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Kafe langganan cek stok dan pre-order sendiri</div>
+<div class="e" style="left:760px;top:200px;width:212px;height:330px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e" style="left:760px;top:200px;width:212px;height:8px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:778px;top:226px;width:176px;height:30px;font-size:26px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">04</div>
+<div class="e t" data-chk="1" style="left:778px;top:270px;width:176px;height:70px;font-size:19px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Kinerja pemasok</div>
+<div class="e t" data-chk="1" style="left:778px;top:346px;width:176px;height:170px;font-size:15px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Catat biji cacat, harga, dan ketepatan waktu kirim</div>
+<div class="e" style="left:992px;top:200px;width:212px;height:330px;background:#ffffff;border:1px solid #dfd2c1;border-radius:10px;"></div>
+<div class="e" style="left:992px;top:200px;width:212px;height:8px;background:#5a4033;"></div>
+<div class="e t" data-chk="1" style="left:1010px;top:226px;width:176px;height:30px;font-size:26px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">05</div>
+<div class="e t" data-chk="1" style="left:1010px;top:270px;width:176px;height:70px;font-size:19px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Cloud &amp; login</div>
+<div class="e t" data-chk="1" style="left:1010px;top:346px;width:176px;height:170px;font-size:15px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Database awan, login sungguhan, uji di data operasional nyata</div>
+</div>
+<div class="s" id="s15">
+<div class="e" style="left:0px;top:0px;width:1280px;height:720px;background:#f6f1ea;"></div>
+<div class="e t" data-chk="1" style="left:64px;top:40px;width:900px;height:26px;font-size:13px;color:#b8672e;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">REFERENSI</div>
+<div class="e t" data-chk="1" style="left:64px;top:66px;width:1150px;height:60px;font-size:32px;color:#2b1d16;font-weight:700;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Rujukan utama (daftar lengkap 30 sumber di artikel)</div>
+<div class="e" style="left:64px;top:132px;width:72px;height:5px;background:#b8672e;"></div>
+<div class="e t" data-chk="1" style="left:1120px;top:676px;width:100px;height:24px;font-size:12px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:right;font-family:Calibri,sans-serif;">15</div>
+<div class="e t" data-chk="1" style="left:64px;top:676px;width:800px;height:24px;font-size:11px;color:#7a6a5f;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div>
+<div class="e t" data-chk="1" style="left:64px;top:165px;width:560px;height:480px;font-size:14px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Azis, A. M., &amp; Irjayanti, M. (2024). Cogent Business &amp; Management, 11(1), 2380811.
+Baihaqi, A., et al. (2022). Coffee Science, 16, 1–9.
+Bashiri, M., et al. (2021). Sustainability, 13(2), 589.
+Biørn-Hansen, A., et al. (2017). Proc. WEBIST 2017, 344–351.
+Hyndman, R. J., &amp; Koehler, A. B. (2006). Int. J. of Forecasting, 22(4), 679–688.
+Lewis, C. D. (1982). Industrial and Business Forecasting Methods. Butterworth.</div>
+<div class="e t" data-chk="1" style="left:656px;top:165px;width:560px;height:480px;font-size:14px;color:#5a4033;font-weight:400;font-style:normal;text-align:left;font-family:Calibri,sans-serif;">Mentzer, J. T., et al. (2001). Journal of Business Logistics, 22(2), 1–25.
+Noviana, A. S., et al. (2022). Mimbar Agribisnis, 8(2), 1014–1025.
+Afrizal, N., et al. (2025). Scientific Journal of Informatics, 12(2), 339–348.
+Muttaqin, W. M. I., et al. (2022). Edumatic, 6(2), 242–251.
+Tseng, M.-L., et al. (2025). Int. J. Logistics Research &amp; Applications, 28(2), 210–240.
+Wibowo, Y., &amp; Palupi, C. B. (2022). Jurnal Agroteknologi, 16(1), 37–48.</div>
+</div>
+</body></html>

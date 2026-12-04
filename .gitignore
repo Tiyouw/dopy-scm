@@ -13,3 +13,6 @@ tsconfig.tsbuildinfo
 *.tsbuildinfo
 .DS_Store
 Thumbs.db
+
+# local convenience copy of docs/SISTEM-LENGKAP.md
+/SISTEM-LENGKAP.md
