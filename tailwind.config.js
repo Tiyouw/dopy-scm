@@ -3,7 +3,7 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
-      fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+      fontFamily: { sans: ['"Plus Jakarta Sans Variable"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
       colors: {
         espresso: { DEFAULT: '#2b1d16', 700: '#3d2a20', 600: '#5a4033' },
         cream: { DEFAULT: '#f6f1ea', 200: '#ece3d7', 300: '#dfd2c1' },

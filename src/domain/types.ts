@@ -26,7 +26,6 @@ export interface Settings {
   nearExpiryDays: number;
   z: number;
   leadTimeWeeks: number;
-  sesAlpha: number;
   /** selling price per kg, by coffee type id then form */
   pricePerKg: Record<string, Record<Form, number>>;
 }
@@ -79,6 +78,8 @@ export interface Receipt {
   supplierId: string;
   typeId?: string;
   item?: string;
+  /** packaging receipts: the pouch size received */
+  packId?: string;
   qty: number;
   unit: 'kg' | 'pcs';
   unitPrice: number;
@@ -154,6 +155,10 @@ export interface Adjustment {
 export interface DB {
   version: number;
   seededAt: string;
+  /** local date (yyyy-mm-dd) the sample data was generated for */
+  seedRef?: string;
+  /** revision, +1 on every saved change; a save is refused when the stored copy moved on (another tab) */
+  rev?: number;
   settings: Settings;
   suppliers: Supplier[];
   customers: Customer[];

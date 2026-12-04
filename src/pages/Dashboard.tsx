@@ -1,7 +1,6 @@
 import { AlertTriangle, ArrowRight, Clock, Flame } from 'lucide-react';
-import { useMemo } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { formStockKg, nearExpiryLots, recommendationFor, skuStatuses, thisWeek, weeklyRevenue } from '../domain/analytics';
 import { fmtShort, lastWeeks, today } from '../domain/dates';
 import { skuKey } from '../domain/inventory';
@@ -12,15 +11,20 @@ import { Badge, Card, cx, fmtInt, fmtKg, fmtNum, fmtRp, PageHeader, Stat } from 
 import { FORM_COLORS, formName, label, packName, typeName } from '../ui/names';
 import { ROLE_LABEL } from '../ui/Layout';
 
+// the chart library is big; load it after the numbers are on screen
+const StockChart = lazy(() => import('./DashboardCharts').then((m) => ({ default: m.StockChart })));
+const SalesChart = lazy(() => import('./DashboardCharts').then((m) => ({ default: m.SalesChart })));
+const ChartSlot = () => <div className="h-64 animate-pulse rounded-xl bg-cream/60" />;
+
 export default function Dashboard() {
   const db = useDB();
   const role = useRole()!;
   const ref = today();
   const data = useMemo(() => {
-    const forms = FORMS.map((f) => ({ form: f, ...formStockKg(db, f) }));
+    const forms = FORMS.map((f) => ({ form: f, ...formStockKg(db, f, undefined, ref) }));
     const byType = db.settings.coffeeTypes.map((t) => {
       const row: Record<string, string | number> = { name: t.name };
-      for (const f of FORMS) row[f] = Math.round(formStockKg(db, f, t.id).total * 10) / 10;
+      for (const f of FORMS) row[f] = Math.round(formStockKg(db, f, t.id, ref).total * 10) / 10;
       return row;
     });
     const weeks = [...lastWeeks(16, ref), thisWeek(ref).start];
@@ -28,7 +32,7 @@ export default function Dashboard() {
     const statuses = skuStatuses(db, ref);
     const below = statuses.filter((s) => s.below).sort((a, b) => a.stockKg / (a.rop || 1) - b.stockKg / (b.rop || 1));
     const expiring = nearExpiryLots(db, ref);
-    const recs = db.settings.coffeeTypes.map((t) => ({ type: t, r: recommendationFor(db, t.id, ref).result }));
+    const recs = db.settings.coffeeTypes.map((t) => { const x = recommendationFor(db, t.id, ref); return { type: t, r: x.result, buyBy: x.buyBy }; });
     const wk = thisWeek(ref);
     const weekSales = db.sales.filter((s) => s.at.slice(0, 10) >= wk.start && s.at.slice(0, 10) <= wk.end);
     return { forms, byType, sales, statuses, below, expiring, recs, weekSales };
@@ -49,9 +53,9 @@ export default function Dashboard() {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <Card title={<span className="flex items-center gap-2"><Flame size={16} className="text-caramel" /> Rekomendasi sangrai minggu ini</span>} actions={role !== 'kasir' ? <Link to="/rekomendasi" className="flex items-center gap-1 text-xs font-bold text-caramel">Rincian <ArrowRight size={14} /></Link> : undefined} className="lg:col-span-1">
+        <Card title={<span className="flex items-center gap-2"><Flame size={16} className="text-caramel" /> Rekomendasi sangrai minggu ini</span>} actions={role !== 'kasir' ? <Link to="/rekomendasi" className="flex min-h-[24px] items-center gap-1 px-1 text-xs font-bold text-caramel">Rincian <ArrowRight size={14} /></Link> : undefined} className="lg:col-span-1">
           <div className="space-y-3">
-            {data.recs.map(({ type, r }) => (
+            {data.recs.map(({ type, r, buyBy }) => (
               <div key={type.id} className="rounded-xl bg-cream/70 p-3" data-testid={`rec-${type.id}`}>
                 <div className="flex items-center justify-between">
                   <div className="font-extrabold">{type.name}</div>
@@ -67,26 +71,14 @@ export default function Dashboard() {
                     <div className={cx('font-extrabold tabular-nums', r.greenToBuyKg > 0 && 'text-berry')}>{fmtKg(r.greenToBuyKg, 1)}</div>
                   </div>
                 </div>
+                {buyBy && <div className="mt-1 text-xs text-espresso-600">Beli green paling lambat <b>{buyBy === ref ? 'hari ini' : fmtShort(buyBy)}</b></div>}
               </div>
             ))}
           </div>
         </Card>
 
         <Card title="Stok per bentuk & jenis (kg)" className="lg:col-span-2">
-          <div className="h-64">
-            <ResponsiveContainer>
-              <BarChart data={data.byType} margin={{ left: -16, right: 8, top: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#ece3d7" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip formatter={(v: number) => fmtKg(v, 1)} />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                {FORMS.map((f) => (
-                  <Bar key={f} dataKey={f} name={formName(db, f)} fill={FORM_COLORS[f]} radius={[6, 6, 0, 0]} isAnimationActive={false} />
-                ))}
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          <Suspense fallback={<ChartSlot />}><StockChart data={data.byType} forms={FORMS.map((f) => ({ key: f, name: formName(db, f) }))} /></Suspense>
         </Card>
       </div>
 
@@ -120,7 +112,7 @@ export default function Dashboard() {
                     <span className="font-mono text-xs text-espresso-600">{l.batchNo}</span>
                   </span>
                   <span className="whitespace-nowrap text-right">
-                    <Badge tone={l.days <= 7 ? 'bad' : 'warn'}>{l.days < 0 ? 'Kedaluwarsa' : `${l.days} hari lagi`}</Badge>
+                    <Badge tone={l.days <= 7 ? 'bad' : 'warn'}>{l.days < 0 ? 'kedaluwarsa, perlu dibuang' : `${l.days} hari lagi`}</Badge>
                     <span className="block text-xs text-espresso-600">sisa {fmtNum(l.qtyLeft, l.unit === 'kg' ? 1 : 0)} {l.unit === 'kg' ? 'kg' : 'pcs'}</span>
                   </span>
                 </li>
@@ -131,19 +123,7 @@ export default function Dashboard() {
       </div>
 
       <Card title="Penjualan mingguan (juta Rp)" className="mt-4">
-        <div className="h-64">
-          <ResponsiveContainer>
-            <BarChart data={data.sales} margin={{ left: -16, right: 8, top: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#ece3d7" vertical={false} />
-              <XAxis dataKey="label" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
-              <YAxis tick={{ fontSize: 12 }} />
-              <Tooltip formatter={(v: number) => `Rp${fmtNum(v, 2)} jt`} />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="b2bJt" stackId="a" name="Kafe langganan (B2B)" fill="#2b1d16" isAnimationActive={false} />
-              <Bar dataKey="retailJt" stackId="a" name="Konsumen akhir" fill="#b8672e" radius={[6, 6, 0, 0]} isAnimationActive={false} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+        <Suspense fallback={<ChartSlot />}><SalesChart data={data.sales} /></Suspense>
       </Card>
 
       <Card title="Stok per SKU (pcs kemasan)" className="mt-4" pad={false}>
@@ -170,7 +150,7 @@ export default function Dashboard() {
                       const st = data.statuses.find((s) => s.key === k);
                       return (
                         <td key={p.id} className={cx('px-3 py-2 text-right font-bold tabular-nums', st?.below && 'text-berry')}>
-                          {fmtInt(stockOf(db, k))}
+                          {fmtInt(stockOf(db, k, undefined, ref))}
                         </td>
                       );
                     })}

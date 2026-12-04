@@ -71,25 +71,27 @@ test('receive → sortasi → sangrai → kemas → jual FIFO → forecast → r
   const table = page.getByTestId('sma-table');
   for (const v of ['19,50', '20,00', '20,50', '11,36', '7,89', '4,76']) await expect(table).toContainText(v);
   await expect(page.getByText('Sangat akurat (highly accurate)').first()).toBeVisible();
-  // comparison methods are secondary: collapsed until opened, SMA-4 marked as the one used
-  await expect(page.getByTestId('method-compare')).toBeHidden();
-  await expect(page.getByTestId('mad')).toHaveText('1,25 kg');
-  await page.getByTestId('method-compare-box').locator('summary').click();
-  await expect(page.getByTestId('method-compare')).toContainText('Dipakai');
-  await expect(page.getByTestId('compare-why')).toContainText('membuktikan pilihan SMA-4');
+  // Dewi: SMA-4 only, MAPE only — no comparison methods, no MAD, no adaptive note while MAPE < 10%
+  await expect(page.getByTestId('method-compare-box')).toHaveCount(0);
+  await expect(page.getByTestId('mad')).toHaveCount(0);
+  await expect(page.getByTestId('adaptive-note')).toHaveCount(0);
+  for (const t of ['WMA', 'SES', 'MAD', 'MAPE terkecil']) await expect(page.locator('main')).not.toContainText(t);
 
   // 7. Rekomendasi
   await page.goto('/rekomendasi');
   await expect(page.getByTestId('rec-roast')).toContainText('kg');
-  await expect(page.getByTestId('rec-steps')).toContainText('SS = z × σ(permintaan mingguan) × √LT');
+  await expect(page.getByTestId('rec-steps')).toContainText('SS = z × σ × √(lead time sangrai)');
   await expect(page.getByTestId('rec-steps')).toContainText('roast ÷ yield ÷ (1 − sortasi)');
-  // every step and parameter carries a plain-language explanation (Dewi #2)
-  await expect(page.getByTestId('step-hint')).toHaveCount(11);
-  await expect(page.getByTestId('rec-steps').getByTestId('info')).toHaveCount(11);
-  for (const id of ['info-z', 'info-lt', 'info-yield', 'info-sortasi', 'info-giling', 'info-sigma']) await expect(page.getByTestId(id)).toHaveCount(1);
-  await page.getByTestId('info-z').locator('summary').click();
-  await expect(page.getByTestId('info-z')).toContainText('Rumus:');
-  await expect(page.getByTestId('info-z')).toContainText('Contoh:');
+  // the calculation reads on its own: a short line per step, no "apa ini?" buttons; terms in one collapsible section
+  await expect(page.getByTestId('step-hint')).toHaveCount(14);
+  await expect(page.getByText('apa ini?')).toHaveCount(0);
+  await expect(page.getByTestId('buy-by')).toContainText('beli paling lambat');
+  await expect(page.getByTestId('rec-steps')).toContainText('Sudah terjual minggu ini');
+  await expect(page.getByTestId('rec-steps')).toContainText('SS_green = z × σ_green × √(lead time pemasok ÷ 7)');
+  const glossary = page.getByTestId('glossary');
+  await expect(glossary.getByText('Reorder point (ROP)')).toBeHidden();
+  await glossary.locator('summary').click();
+  for (const t of ['Safety stock (SS)', 'z (tingkat layanan)', 'σ (sigma)', 'Lead time', 'Reorder point (ROP)', 'Yield sangrai']) await expect(glossary.getByText(t, { exact: true })).toBeVisible();
 
   expect(errors).toEqual([]);
 });
@@ -131,7 +133,7 @@ test('kasir sale cuts the oldest batch and Stok & Batch shows it, also in anothe
   await other.goto(`/stok?item=${encodeURIComponent(key)}`);
   const firstRow = other.getByTestId('batch-table').locator('tr').first();
   const before = Number((await firstRow.getByTestId('batch-left').textContent())!.replace(/\./g, ''));
-  const oldestBatch = (await firstRow.locator('td').nth(1).textContent())!.trim().split(/\s/)[0];
+  const oldestBatch = (await firstRow.getByTestId('batch-no').textContent())!.trim();
 
   await page.goto('/penjualan');
   await page.getByTestId(`sku-${key}`).click();

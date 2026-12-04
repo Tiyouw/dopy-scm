@@ -30,12 +30,28 @@ export function lotsOf(db: DB, key: string, filter?: (l: Lot) => boolean) {
   return db.lots.filter((l) => l.qtyLeft > 1e-9 && lotKey(l) === key && (!filter || filter(l)));
 }
 
-export function stockOf(db: DB, key: string, filter?: (l: Lot) => boolean) {
-  return r3(lotsOf(db, key, filter).reduce((a, l) => a + l.qtyLeft, 0));
+/** A batch is expired on `asOf` once its expiry date has passed (the expiry day itself is still fine). */
+export const isExpired = (l: Pick<Lot, 'expiry'>, asOf: string) => l.expiry < asOf;
+
+/** Can be used (sold, processed) on `asOf`: already made or received, and not expired. */
+export const usableOn = (l: Pick<Lot, 'date' | 'expiry'>, asOf: string) => l.date <= asOf && !isExpired(l, asOf);
+
+/**
+ * Stock of an item. With `asOf`, only batches usable on that date count: expired batches
+ * must be thrown away, so they are not stock for selling, production or the recommendation.
+ */
+export function stockOf(db: DB, key: string, filter?: (l: Lot) => boolean, asOf?: string) {
+  return r3(lotsOf(db, key, (l) => (!asOf || usableOn(l, asOf)) && (!filter || filter(l))).reduce((a, l) => a + l.qtyLeft, 0));
+}
+
+/** Batches with stock left whose expiry has passed on `asOf`: "kedaluwarsa, perlu dibuang". */
+export function expiredLots(db: DB, asOf: string, key?: string) {
+  return db.lots.filter((l) => l.qtyLeft > 1e-9 && isExpired(l, asOf) && (!key || lotKey(l) === key));
 }
 
 function consume(db: DB, key: string, qty: number, date: string, type: MovementType, ref: string, filter?: (l: Lot) => boolean): Cut[] {
-  const lots = lotsOf(db, key, (l) => l.date <= date && (!filter || filter(l)));
+  // FIFO over usable batches only: expired batches are skipped, never sold or processed
+  const lots = lotsOf(db, key, (l) => usableOn(l, date) && (!filter || filter(l)));
   const { cuts, shortfall } = allocateFifo(lots, qty);
   if (shortfall > 0) throw new OpError(`Stok tidak cukup: kurang ${shortfall.toLocaleString('id-ID')}`);
   for (const c of cuts) {
@@ -86,16 +102,50 @@ export function receiveGreen(db: DB, inp: ReceiveInput): Receipt {
   return r;
 }
 
-export function receivePackaging(db: DB, inp: { supplierId: string; item: string; pcs: number; unitPrice: number; date: string; expectedDate: string }) {
+export interface PackagingInput {
+  supplierId: string;
+  packId: string;
+  pcs: number;
+  unitPrice: number;
+  date: string;
+  expectedDate?: string;
+}
+
+/** Pouches received from the packaging supplier, per pouch size. They go straight to the packing step. */
+export function receivePackaging(db: DB, inp: PackagingInput): Receipt {
+  const sup = db.suppliers.find((s) => s.id === inp.supplierId);
+  if (!sup || sup.kind !== 'packaging') throw new OpError('Pilih pemasok kemasan');
+  const pk = db.settings.packs.find((p) => p.id === inp.packId);
+  if (!pk) throw new OpError('Ukuran kemasan tidak ditemukan');
+  if (!(inp.pcs > 0) || !Number.isInteger(inp.pcs)) throw new OpError('Jumlah kemasan harus bilangan bulat > 0');
+  if (!(inp.unitPrice >= 0)) throw new OpError('Harga per pcs tidak valid');
   const r: Receipt = {
-    id: nid(db, 'R'), kind: 'packaging', supplierId: inp.supplierId, item: inp.item, qty: inp.pcs, unit: 'pcs', unitPrice: inp.unitPrice,
-    date: inp.date, expectedDate: inp.expectedDate, batchNo: `KM-${yymmdd(inp.date)}-${nextSeq(db, 'b-KM')}`,
+    id: nid(db, 'R'), kind: 'packaging', supplierId: inp.supplierId, item: `Standing pouch ${pk.grams >= 1000 ? pk.grams / 1000 + ' kg' : pk.grams + ' g'}`, packId: inp.packId,
+    qty: inp.pcs, unit: 'pcs', unitPrice: inp.unitPrice, date: inp.date, expectedDate: inp.expectedDate || inp.date,
+    batchNo: `KM-${pk.grams >= 1000 ? pk.grams / 1000 + 'K' : pk.grams}-${yymmdd(inp.date)}-${String(nextSeq(db, 'b-KM')).padStart(3, '0')}`,
   };
   db.receipts.push(r);
   return r;
 }
 
+/** Empty pouches in stock for a size: received − used by packing. */
+export function pouchStock(db: DB, packId: string): number {
+  const inn = db.receipts.filter((r) => r.kind === 'packaging' && r.packId === packId).reduce((a, r) => a + r.qty, 0);
+  const used = db.productions.filter((p) => p.step === 'pack' && p.packId === packId).reduce((a, p) => a + p.outputQty, 0);
+  return inn - used;
+}
+
 /* ---------------- Produksi ---------------- */
+
+/**
+ * Expiry of a batch made from other batches: never later than its oldest ingredient,
+ * and never later than its own shelf life (grinding or packing does not make coffee fresher).
+ */
+export function derivedExpiry(db: DB, cuts: Cut[], ownExpiry?: string): string {
+  const dates = cuts.map((c) => db.lots.find((l) => l.id === c.lotId)!.expiry);
+  if (ownExpiry) dates.push(ownExpiry);
+  return dates.sort()[0];
+}
 
 export function sortasi(db: DB, inp: { lotId: string; defectKg: number; date: string }): Production {
   const lot = db.lots.find((l) => l.id === inp.lotId);
@@ -138,7 +188,7 @@ export function grind(db: DB, inp: { typeId: string; roastKg: number; date: stri
   const out = r3(groundFromRoast(inp.roastKg, db.settings.grindLoss));
   const lot = newLot(db, {
     batchNo: batchNo(db, 'BK', inp.typeId, inp.date), kind: 'bulk', form: 'ground', typeId: inp.typeId, unit: 'kg', qtyIn: out, qtyLeft: out,
-    date: inp.date, expiry: addDays(inp.date, shelfDays(db.settings, 'ground')),
+    date: inp.date, expiry: derivedExpiry(db, cuts, addDays(inp.date, shelfDays(db.settings, 'ground'))),
   });
   move(db, inp.date, lot, out, 'grind_out', ref);
   const p: Production = { id: ref, step: 'grind', date: inp.date, typeId: inp.typeId, form: 'ground', inputKg: inp.roastKg, outputQty: out, outputUnit: 'kg', outLotId: lot.id, outBatchNo: lot.batchNo, cuts };
@@ -150,11 +200,12 @@ export function pack(db: DB, inp: { typeId: string; form: Form; packId: string; 
   const pk = db.settings.packs.find((p) => p.id === inp.packId);
   if (!pk) throw new OpError('Ukuran kemasan tidak ditemukan');
   if (!(inp.qty > 0) || !Number.isInteger(inp.qty)) throw new OpError('Jumlah kemasan harus bilangan bulat > 0');
+  const pouches = pouchStock(db, inp.packId);
+  if (pouches < inp.qty) throw new OpError(`Stok kemasan ${pk.grams >= 1000 ? pk.grams / 1000 + ' kg' : pk.grams + ' g'} tidak cukup: tersedia ${pouches} pcs. Catat penerimaan kemasan dulu.`);
   const kg = r3((inp.qty * pk.grams) / 1000);
   const ref = nid(db, 'P');
   const cuts = consume(db, bulkKey(inp.form, inp.typeId), kg, inp.date, 'pack_in', ref, inp.form === 'green' ? (l) => !!l.sorted : undefined);
-  const srcLots = cuts.map((c) => db.lots.find((l) => l.id === c.lotId)!);
-  const expiry = inp.form === 'green' ? srcLots.map((l) => l.expiry).sort()[0] : addDays(inp.date, shelfDays(db.settings, inp.form));
+  const expiry = derivedExpiry(db, cuts, inp.form === 'green' ? undefined : addDays(inp.date, shelfDays(db.settings, inp.form)));
   const prefix = inp.form === 'green' ? 'PG' : inp.form === 'roast' ? 'PR' : 'PB';
   const lot = newLot(db, {
     batchNo: batchNo(db, prefix, inp.typeId, inp.date, `${pk.grams >= 1000 ? pk.grams / 1000 + 'K' : pk.grams}`), kind: 'pack', form: inp.form,
@@ -182,7 +233,7 @@ export function sell(db: DB, inp: SaleInput): Sale {
   const date = inp.at.slice(0, 10);
   // validate everything first so a failed sale changes nothing
   for (const l of lines) {
-    const avail = stockOf(db, l.skuKey, (x) => x.date <= date);
+    const avail = stockOf(db, l.skuKey, undefined, date);
     if (avail < l.qty) throw new OpError(`Stok tidak cukup untuk salah satu item (tersedia ${avail})`);
   }
   const id = nid(db, 'S');
@@ -201,11 +252,27 @@ export function sell(db: DB, inp: SaleInput): Sale {
 
 /* ---------------- Stock opname ---------------- */
 
-export function opname(db: DB, inp: { lotId: string; actual: number; reason: string; date: string }) {
+/**
+ * A count that looks like a typo needs a second look: more than the batch ever held,
+ * or more than 10% away from the system stock. Returns the reason, or null when it looks normal.
+ */
+export function opnameWarning(lot: Pick<Lot, 'qtyIn' | 'qtyLeft' | 'unit'>, actual: number): string | null {
+  const u = lot.unit;
+  if (actual > lot.qtyIn + 1e-9) return `Jumlah fisik ${actual.toLocaleString('id-ID')} ${u} lebih besar dari jumlah awal batch (${lot.qtyIn.toLocaleString('id-ID')} ${u}).`;
+  const diff = actual - lot.qtyLeft;
+  if (Math.abs(diff) < 1e-9) return null;
+  const pct = lot.qtyLeft > 0 ? (Math.abs(diff) / lot.qtyLeft) * 100 : 100;
+  if (pct > 10) return `Selisih ${diff > 0 ? '+' : '−'}${Math.abs(r3(diff)).toLocaleString('id-ID')} ${u} (${Math.round(pct)}%) lebih dari 10% stok sistem.`;
+  return null;
+}
+
+export function opname(db: DB, inp: { lotId: string; actual: number; reason: string; date: string; confirmed?: boolean }) {
   const lot = db.lots.find((l) => l.id === inp.lotId);
   if (!lot) throw new OpError('Batch tidak ditemukan');
   if (!(inp.actual >= 0)) throw new OpError('Jumlah fisik tidak valid');
   if (!inp.reason.trim()) throw new OpError('Alasan penyesuaian wajib diisi');
+  const warn = opnameWarning(lot, inp.actual);
+  if (warn && !inp.confirmed) throw new OpError(`${warn} Periksa lagi lalu konfirmasi.`);
   const diff = r3(inp.actual - lot.qtyLeft);
   const adj = { id: nid(db, 'A'), date: inp.date, lotId: lot.id, batchNo: lot.batchNo, itemKey: lotKey(lot), before: lot.qtyLeft, after: inp.actual, reason: inp.reason.trim() };
   db.adjustments.push(adj);
@@ -220,8 +287,8 @@ export function skuKeyOf(typeId: string, form: Form, packId: string) {
   return skuKey(typeId, form, packId);
 }
 
-export function activeLotsFifo(db: DB, key: string) {
-  return fifoOrder(lotsOf(db, key));
+export function activeLotsFifo(db: DB, key: string, asOf?: string) {
+  return fifoOrder(lotsOf(db, key, asOf ? (l) => usableOn(l, asOf) : undefined));
 }
 
 /** Per-batch usage: what went in, what was taken out (sales, production, opname) and its movement log, newest first. */

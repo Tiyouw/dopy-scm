@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Line, LineChart, ResponsiveContainer, Tooltip, YAxis } from 'recharts';
 import type { DB, Supplier } from '../domain/types';
 import { mutate, useDB, useRole } from '../data/store';
-import { attempt, Badge, Btn, Card, Field, fmtDate, fmtKg, fmtNum, fmtRp, inputCls, PageHeader } from '../ui/kit';
+import { attempt, Badge, Btn, Card, Field, fmtDate, fmtKg, fmtNum, fmtRp, inputCls, PageHeader, SettingInput } from '../ui/kit';
 import { typeName } from '../ui/names';
 
 export function supplierPerf(db: DB, s: Supplier) {
@@ -29,6 +29,11 @@ export default function Pemasok() {
           return (
             <Card key={s.id} title={s.name} actions={<Badge tone={s.kind === 'green' ? 'green' : 'default'}>{s.kind === 'green' ? `Green bean ${s.typeId ? typeName(db, s.typeId) : ''}` : 'Kemasan'}</Badge>}>
               <div className="text-xs text-espresso-600">{s.city} · {s.phone} · lead time {s.leadTimeDays} hari</div>
+              {role === 'owner' && s.kind === 'green' && (
+                <div className="mt-2 max-w-[220px]">
+                  <SettingInput label="Lead time kirim" suffix="hari" setting="supplierLeadDays" value={s.leadTimeDays} name={`lead-${s.id}`} onSave={(v) => mutate((d) => { d.suppliers.find((x) => x.id === s.id)!.leadTimeDays = v; })} hint="Dipakai Rekomendasi untuk batas tanggal beli." />
+                </div>
+              )}
               <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-xl bg-cream p-2">
                   <div className="text-[11px] font-semibold text-espresso-600">Biji cacat</div>

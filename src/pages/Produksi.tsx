@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { recommendationFor } from '../domain/analytics';
 import { today } from '../domain/dates';
 import { allocateFifo, bulkKey, groundFromRoast, roastFromGreen } from '../domain/inventory';
-import { activeLotsFifo, grind, pack, roast, sortasi, stockOf } from '../domain/ops';
+import { activeLotsFifo, grind, pack, pouchStock, roast, sortasi, stockOf } from '../domain/ops';
 import type { DB, Form, Production } from '../domain/types';
 import { mutate, useDB } from '../data/store';
 import { attempt, Badge, Btn, Card, Empty, Field, fmtDate, fmtKg, fmtNum, inputCls, PageHeader, Table, Tabs } from '../ui/kit';
@@ -83,7 +83,7 @@ function ResultCard({ db, p }: { db: DB; p: Production }) {
 }
 
 function FifoPreview({ db, keyName, qty, filter }: { db: DB; keyName: string; qty: number; filter?: (l: DB['lots'][number]) => boolean }) {
-  const lots = activeLotsFifo(db, keyName).filter((l) => !filter || filter(l));
+  const lots = activeLotsFifo(db, keyName, today()).filter((l) => !filter || filter(l));
   const { cuts, shortfall } = allocateFifo(lots, qty || 0);
   if (!qty) return null;
   return (
@@ -147,8 +147,8 @@ function Sangrai({ db, onDone }: { db: DB; onDone: (p: Production) => void }) {
   const [kg, setKg] = useState('');
   const [date, setDate] = useState(today());
   const key = bulkKey('green', typeId);
-  const avail = stockOf(db, key, (l) => !!l.sorted);
-  const unsorted = stockOf(db, key, (l) => !l.sorted);
+  const avail = stockOf(db, key, (l) => !!l.sorted, today());
+  const unsorted = stockOf(db, key, (l) => !l.sorted, today());
   const rec = useMemo(() => recommendationFor(db, typeId).result, [db, typeId]);
   const recGreen = Math.ceil((rec.roastKg / db.settings.roastYield) * 10) / 10;
   const g = Number(kg) || 0;
@@ -164,7 +164,7 @@ function Sangrai({ db, onDone }: { db: DB; onDone: (p: Production) => void }) {
           <input className={inputCls} type="number" step="0.1" min="0" value={kg} onChange={(e) => setKg(e.target.value)} name="greenKg" required />
         </Field>
         {rec.roastKg > 0 && (
-          <button type="button" className="text-left text-xs font-bold text-caramel underline" onClick={() => setKg(String(recGreen))}>
+          <button type="button" className="min-h-[24px] text-left text-xs font-bold text-caramel underline" onClick={() => setKg(String(recGreen))}>
             Isi dari rekomendasi: sangrai {fmtKg(rec.roastKg, 1)} roast bean = {fmtKg(recGreen, 1)} green bean bersih
           </button>
         )}
@@ -193,7 +193,7 @@ function Giling({ db, onDone }: { db: DB; onDone: (p: Production) => void }) {
         if (p) { onDone(p); setKg(''); }
       }}>
         <TypeSelect db={db} value={typeId} onChange={setTypeId} />
-        <Field label="Roast bean digiling (kg)" hint={`Roast bean curah tersedia: ${fmtKg(stockOf(db, key), 1)}`}>
+        <Field label="Roast bean digiling (kg)" hint={`Roast bean curah tersedia: ${fmtKg(stockOf(db, key, undefined, today()), 1)}`}>
           <input className={inputCls} type="number" step="0.1" min="0" value={kg} onChange={(e) => setKg(e.target.value)} name="roastKg" required />
         </Field>
         <Field label="Tanggal">
@@ -234,14 +234,14 @@ function Kemas({ db, onDone }: { db: DB; onDone: (p: Production) => void }) {
         {form === 'green' && <p className="text-xs text-espresso-600">Green bean dikemas langsung tanpa disangrai (harus sudah disortasi).</p>}
         <div className="grid grid-cols-2 gap-3">
           <TypeSelect db={db} value={typeId} onChange={setTypeId} />
-          <Field label="Kemasan">
+          <Field label="Kemasan" hint={<span data-testid="pouch-left">Stok pouch {packName(db, packId)}: {pouchStock(db, packId)} pcs</span>}>
             <select className={inputCls} value={packId} onChange={(e) => setPackId(e.target.value)} name="pack">
               {db.settings.packs.map((p) => <option key={p.id} value={p.id}>{packName(db, p.id)}</option>)}
             </select>
           </Field>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Jumlah kemasan (pcs)" hint={`${formName(db, form)} curah: ${fmtKg(stockOf(db, key, filter), 1)}`}>
+          <Field label="Jumlah kemasan (pcs)" hint={`${formName(db, form)} curah: ${fmtKg(stockOf(db, key, filter, today()), 1)}`}>
             <input className={inputCls} type="number" min="1" step="1" value={qty} onChange={(e) => setQty(e.target.value)} name="qty" required />
           </Field>
           <Field label="Tanggal produksi">

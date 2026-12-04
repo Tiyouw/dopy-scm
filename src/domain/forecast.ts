@@ -1,4 +1,4 @@
-/** Forecasting: SMA, WMA, SES and MAPE (Lewis 1982 categories). */
+/** Forecasting: SMA-4 (the method of the proposal) and its accuracy, MAPE with the Lewis (1982) categories. */
 
 export const round2 = (x: number) => Math.round((x + Number.EPSILON) * 100) / 100;
 
@@ -17,36 +17,6 @@ export function sma(series: number[], n = 4): (number | null)[] {
       for (let i = t - n; i < t; i++) s += series[i];
       out.push(s / n);
     }
-  }
-  return out;
-}
-
-/** Weighted Moving Average, weights oldest → newest (default 1,2,3,4). */
-export function wma(series: number[], weights = [1, 2, 3, 4]): (number | null)[] {
-  const n = weights.length;
-  const wsum = weights.reduce((a, b) => a + b, 0);
-  const out: (number | null)[] = [];
-  for (let t = 0; t <= series.length; t++) {
-    if (t < n) out.push(null);
-    else {
-      let s = 0;
-      for (let i = 0; i < n; i++) s += series[t - n + i] * weights[i];
-      out.push(s / wsum);
-    }
-  }
-  return out;
-}
-
-/**
- * Single Exponential Smoothing. F(1) = D(1) (initialisation),
- * F(t+1) = alpha·D(t) + (1 − alpha)·F(t).
- */
-export function ses(series: number[], alpha: number): (number | null)[] {
-  if (series.length === 0) return [null];
-  const out: (number | null)[] = [series[0]];
-  for (let t = 1; t <= series.length; t++) {
-    const prev = out[t - 1] as number;
-    out.push(alpha * series[t - 1] + (1 - alpha) * prev);
   }
   return out;
 }
@@ -74,11 +44,8 @@ export function evaluate(series: number[], forecasts: (number | null)[], fromPer
   });
   const errs = rows.map((r) => r.errorPct).filter((e): e is number => e != null);
   const mape = errs.length ? errs.reduce((a, b) => a + b, 0) / errs.length : null;
-  // MAD (mean absolute deviation): average error in kg, easier to read than a percentage
-  const abs = rows.map((r) => r.absError).filter((e): e is number => e != null);
-  const mad = abs.length ? abs.reduce((a, b) => a + b, 0) / abs.length : null;
   const next = forecasts[series.length] ?? null;
-  return { rows, mape, mad, n: errs.length, next };
+  return { rows, mape, n: errs.length, next };
 }
 
 export function lewisCategory(mape: number | null): { label: string; tone: 'good' | 'ok' | 'warn' | 'bad' } {
@@ -89,23 +56,18 @@ export function lewisCategory(mape: number | null): { label: string; tone: 'good
   return { label: 'Tidak akurat (inaccurate)', tone: 'bad' };
 }
 
-export type Method = 'SMA-4' | 'WMA-4' | 'SES';
+/** SMA-4 forecast evaluated on weeks 5..n, as in Tabel 2 of the proposal. */
+export function forecastSma4(series: number[]) {
+  return evaluate(series, sma(series, 4), 5);
+}
 
-/** Compares the three methods on the same evaluation window (periods 5..n). */
-export function compareMethods(series: number[], alpha: number) {
-  const from = 5;
-  const res = {
-    'SMA-4': evaluate(series, sma(series, 4), from),
-    'WMA-4': evaluate(series, wma(series), from),
-    SES: evaluate(series, ses(series, alpha), from),
-  } as Record<Method, ReturnType<typeof evaluate>>;
-  let best: Method = 'SMA-4';
-  (Object.keys(res) as Method[]).forEach((m) => {
-    const a = res[m].mape;
-    const b = res[best].mape;
-    if (a != null && (b == null || a < b - 1e-9)) best = m;
-  });
-  return { res, best };
+/** MAPE at or above this is no longer "sangat akurat" (Lewis 1982). */
+export const ADAPTIVE_MAPE = 10;
+export const ADAPTIVE_NOTE = 'akurasi kurang, pertimbangkan metode adaptif (proposal §6.3)';
+
+/** The note shown only where SMA-4 is not accurate enough; null otherwise. */
+export function adaptiveNote(mape: number | null): string | null {
+  return mape != null && mape >= ADAPTIVE_MAPE ? ADAPTIVE_NOTE : null;
 }
 
 export function mean(xs: number[]): number {

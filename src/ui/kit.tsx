@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { checkSetting, type SettingKey } from '../domain/settings';
 
 export const fmtNum = (x: number, d = 2) => x.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
 export const fmtKg = (x: number, d = 2) => `${fmtNum(x, d)} kg`;
@@ -107,12 +108,32 @@ export function Tabs<T extends string>({ value, onChange, items }: { value: T; o
   );
 }
 
+/** Wide table that scrolls sideways inside its card; a fade and a "geser" hint show when more columns are hidden. */
 export function Table({ children, className }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  const check = useCallback(() => {
+    const el = ref.current;
+    if (el) setMore(el.scrollWidth - el.clientWidth - el.scrollLeft > 4);
+  }, []);
+  useEffect(() => {
+    check();
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => ro.disconnect();
+  }, [check]);
   return (
-    <div className={cx('overflow-x-auto', className)}>
+    <div className="relative">
+      {more && <div className="pointer-events-none absolute right-2 top-1 z-10 rounded-full bg-espresso/80 px-2 py-0.5 text-[10px] font-bold text-cream print:hidden" data-testid="scroll-hint">geser →</div>}
+      {more && <div className="pointer-events-none absolute inset-y-0 right-0 z-[5] w-8 bg-gradient-to-l from-white to-transparent print:hidden" />}
+      <div ref={ref} onScroll={check} className={cx('overflow-x-auto', className)}>
       <table className="w-full min-w-max text-left text-sm [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2 [&_th]:text-xs [&_th]:font-bold [&_th]:uppercase [&_th]:tracking-wide [&_th]:text-espresso-600 [&_thead]:bg-cream/60 [&_tr]:border-b [&_tr]:border-cream-200">
         {children}
       </table>
+      </div>
     </div>
   );
 }
@@ -173,3 +194,53 @@ export function downloadCsv(filename: string, rows: (string | number)[][]) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 export { fmtDate, fmtShort } from '../domain/dates';
+
+/**
+ * Number field for a setting: saved when leaving the field (or Enter), never while typing,
+ * so clearing it does not store 0. Values outside the allowed range show a message and are not saved.
+ */
+export function SettingInput({ label, value, setting, onSave, hint, suffix, step = '1', disabled, name }: {
+  label: string; value: number; setting: SettingKey; onSave: (v: number) => void; hint?: ReactNode; suffix?: string; step?: string; disabled?: boolean; name?: string;
+}) {
+  const [draft, setDraft] = useState(String(value));
+  const [error, setError] = useState<string | null>(null);
+  const id = useId();
+  useEffect(() => { setDraft(String(value)); setError(null); }, [value]);
+  const commit = () => {
+    const r = checkSetting(setting, draft);
+    if (!r.ok) { setError(r.error); return; }
+    setError(null);
+    if (r.value !== value) { onSave(r.value); toast('Pengaturan disimpan'); }
+  };
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1 block text-xs font-bold text-espresso-700">{suffix ? `${label} (${suffix})` : label}</label>
+      <input
+        id={id} name={name} className={cx(inputCls, error && 'border-berry ring-2 ring-berry/20')} type="number" inputMode="decimal" step={step}
+        value={draft} disabled={disabled} aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined}
+        onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }}
+      />
+      {error ? <span id={`${id}-err`} role="alert" className="mt-1 block text-xs font-semibold text-berry" data-testid="setting-error">{error}</span>
+        : hint && <span className="mt-1 block text-xs text-espresso-600">{hint}</span>}
+    </div>
+  );
+}
+
+/** One collapsible list of plain-language explanations, used under a calculation instead of a button on every line. */
+export function Glossary({ items, title = 'Penjelasan istilah' }: { items: { term: string; text: ReactNode }[]; title?: string }) {
+  return (
+    <details className="rounded-2xl border border-cream-300 bg-white" data-testid="glossary">
+      <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-bold [&::-webkit-details-marker]:hidden">
+        <span aria-hidden className="text-caramel-600">▸</span> {title}
+      </summary>
+      <dl className="space-y-2 border-t border-cream-200 px-4 py-3 text-sm">
+        {items.map((it) => (
+          <div key={it.term}>
+            <dt className="font-bold">{it.term}</dt>
+            <dd className="text-espresso-700">{it.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
+}
