@@ -22,7 +22,7 @@ for grp in re.findall(r'\(([^()]*?\d{4}[a-z]?)\)', main):
             cites.add((m.group(1), m.group(2)))
 for m in re.finditer(r'([A-ZÀ-Ž][\wÀ-ž\-]+)(?: et al\.| & [A-ZÀ-Ž][\wÀ-ž\-]+)? \((\d{4})\)', main):
     cites.add((m.group(1), m.group(2)))
-cites = {c for c in cites if c[0] not in ('Tabel', 'Gambar', 'MAPE')}
+cites = {c for c in cites if c[0] not in ('Tabel', 'Gambar', 'MAPE', 'Desember', 'Des')}
 print('rujukan', len(refkeys), '| dikutip', len(cites))
 print('dikutip tapi tidak di daftar:', sorted(c for c in cites if c not in refkeys))
 print('di daftar tapi tidak dikutip:', sorted(k for k in refkeys if k not in cites))

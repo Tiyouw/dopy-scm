@@ -1,10 +1,16 @@
 <!--
 DRAF ARTIKEL — template JIIP (Jurnal Ilmiah Ilmu Pendidikan, STKIP Yapis Dompu) dari dosen.
 File ini sumber untuk jurnal-draft.docx (dibuat oleh build_jurnal.py). Tanda {{cek}} = wajib dicek kelompok.
-Gambar dari folder screenshots/ ditampilkan sebagai PLACEHOLDER sampai tangkapan layar diambil ulang dari versi aplikasi yang sudah diperbaiki (build_jurnal.py --shots untuk memasang gambar).
+Tangkapan layar diambil dari https://scm.tiyoouw.app (master 5bab23a, 4 Des 2026); bangun dengan: python build_jurnal.py TEMPLATE.docx --shots
 Konvensi: "# " judul bab, "## " subbab, "!fig file | keterangan", "!tab keterangan" + tabel pipa, "!eq rumus | (n)".
 Semua sitasi hanya dari docs/tugas-akhir/referensi.md (terverifikasi).
 -->
+
+## Yang masih harus dicek kelompok ({{cek}})
+
+1. Afiliasi: program studi, fakultas, universitas (baris AFF).
+2. E-mail penulis korespondensi, dan siapa yang diberi tanda * (sementara penulis pertama).
+3. Deret Tabel 2: data asli catatan pemilik atau ilustrasi (paragraf data di Metode).
 
 TITLE: Sistem Informasi Persediaan Berbasis Web dengan Metode FIFO dan Peramalan Simple Moving Average untuk Usaha Penyangraian Kopi Skala Mikro
 
@@ -42,7 +48,7 @@ Penelitian ini merupakan studi kasus dengan pendekatan rancang bangun sistem. Ta
 
 ## Tahapan Pengembangan Sistem
 
-Pertama, analisis kebutuhan dilakukan dari kajian rantai pasok (pemetaan tiga arus dan identifikasi akar masalah) dan dituangkan dalam dokumen kebutuhan produk berisi peran pengguna, user story, dan kriteria penerimaan. Kedua, perancangan model data (batch, penerimaan, produksi, penjualan, mutasi stok, dan penyesuaian) serta rumus peramalan dan rekomendasi. Ketiga, implementasi sebagai aplikasi web satu halaman dengan React, TypeScript, Vite, dan Tailwind CSS, yang dapat dipasang sebagai progressive web app (PWA). PWA dipilih karena dapat dipasang di ponsel tanpa toko aplikasi dan tetap terbuka saat luring (Biørn-Hansen et al., 2017; Muawwal, 2024), dan arsitektur luring-dulu terbukti menjaga pencatatan transaksi pada koneksi yang tidak stabil (Nugraha et al., 2026). Data versi demo disimpan di IndexedDB peramban melalui lapisan penyimpanan terpisah agar dapat diganti dengan basis data awan. Keempat, pengujian dengan 17 unit test {{cek: jumlah tes setelah perbaikan aplikasi}} (Vitest) untuk rumus peramalan, FIFO, konversi rendemen, dan rekomendasi, serta 4 skenario end-to-end (Playwright) pada lebar layar 1440 px dan 390 px. Kelima, penerapan di layanan hosting statis.
+Pertama, analisis kebutuhan dilakukan dari kajian rantai pasok (pemetaan tiga arus dan identifikasi akar masalah) dan dituangkan dalam dokumen kebutuhan produk berisi peran pengguna, user story, dan kriteria penerimaan. Kedua, perancangan model data (batch, penerimaan, produksi, penjualan, mutasi stok, dan penyesuaian) serta rumus peramalan dan rekomendasi. Ketiga, implementasi sebagai aplikasi web satu halaman dengan React, TypeScript, Vite, dan Tailwind CSS, yang dapat dipasang sebagai progressive web app (PWA). PWA dipilih karena dapat dipasang di ponsel tanpa toko aplikasi dan tetap terbuka saat luring (Biørn-Hansen et al., 2017; Muawwal, 2024), dan arsitektur luring-dulu terbukti menjaga pencatatan transaksi pada koneksi yang tidak stabil (Nugraha et al., 2026). Data versi demo disimpan di IndexedDB peramban melalui lapisan penyimpanan terpisah agar dapat diganti dengan basis data awan. Keempat, pengujian dengan 43 unit test (Vitest) untuk SMA-4 dan MAPE, FIFO dan kedaluwarsa, konversi rendemen, rekomendasi, dan validasi, serta 17 skenario end-to-end (Playwright) yang masing-masing dijalankan pada lebar layar 1440 px dan 390 px (34 tes), otomatis melalui GitHub Actions. Kelima, penerapan di layanan hosting statis dengan alamat https://scm.tiyoouw.app.
 
 !fig gambar/alur-sistem.png | Alur proses dalam sistem, dari penerimaan green bean sampai rekomendasi sangrai dan pembelian
 
@@ -50,7 +56,7 @@ Data yang digunakan adalah data contoh penjualan mingguan selama 16 minggu untuk
 
 ## FIFO dan Pencatatan per Batch
 
-Setiap penerimaan dan hasil produksi dicatat sebagai batch dengan nomor dan tanggal. Setiap kali bahan atau produk dipakai (sangrai, giling, kemas, jual), sistem mengurutkan batch dari tanggal tertua dan memotong batch tertua lebih dulu sampai jumlah yang diminta terpenuhi. Prinsip ini sama dengan sistem persediaan FIFO berbasis web pada penelitian sebelumnya (Fernandes & Arifin, 2020; Susilawati & Farlina, 2021), sedangkan pendekatan FEFO yang mengeluarkan batch paling dekat kedaluwarsa (Samsul et al., 2023) setara dengan FIFO pada produk yang umur simpannya dihitung dari tanggal produksi. Setiap potongan tercatat di kartu stok, dan selisih fisik dicatat melalui stock opname per batch dengan alasan wajib.
+Setiap penerimaan dan hasil produksi dicatat sebagai batch dengan nomor, tanggal, dan tanggal kedaluwarsa (green bean 12 bulan, roast bean 8 minggu, bubuk 4 minggu; batch hasil giling atau kemas tidak boleh melewati kedaluwarsa bahan asalnya). Setiap kali bahan atau produk dipakai (sangrai, giling, kemas, jual), sistem mengurutkan batch dari tanggal tertua dan memotong batch tertua yang belum kedaluwarsa lebih dulu sampai jumlah yang diminta terpenuhi; batch yang sudah lewat kedaluwarsa dilewati, tidak dihitung sebagai stok, dan ditandai perlu dibuang. Stok kemasan (pouch) juga dilacak per ukuran: bertambah saat penerimaan kemasan dan berkurang satu per bungkus saat pengemasan. Prinsip ini sama dengan sistem persediaan FIFO berbasis web pada penelitian sebelumnya (Fernandes & Arifin, 2020; Susilawati & Farlina, 2021), sedangkan pendekatan FEFO yang mengeluarkan batch paling dekat kedaluwarsa (Samsul et al., 2023) setara dengan FIFO pada produk yang umur simpannya dihitung dari tanggal produksi. Setiap potongan tercatat di kartu stok, dan selisih fisik dicatat melalui stock opname per batch dengan alasan wajib.
 
 ## Peramalan Simple Moving Average
 
@@ -58,7 +64,7 @@ Ramalan permintaan minggu berikutnya adalah rata-rata permintaan aktual empat mi
 
 !eq F(t+1) = [D(t) + D(t−1) + D(t−2) + D(t−3)] / 4 | (1)
 
-dengan F(t+1) ramalan minggu berikutnya dan D(t) permintaan aktual minggu t (kg). Hasil ramalan ini menjadi masukan langsung bagi perhitungan rekomendasi.
+dengan F(t+1) ramalan minggu berikutnya dan D(t) permintaan aktual minggu t (kg). Hasil ramalan ini menjadi masukan langsung bagi perhitungan rekomendasi; penjualan yang sudah terjadi pada minggu berjalan dikurangkan dari ramalan agar tidak dihitung dua kali.
 
 ## Evaluasi Akurasi
 
@@ -66,7 +72,7 @@ Akurasi ramalan diukur dengan mean absolute percentage error (MAPE) pada persama
 
 !eq MAPE = (1/n) × Σ |(A(t) − F(t)) / A(t)| × 100% | (2)
 
-dengan A(t) permintaan aktual, F(t) ramalan, dan n jumlah periode yang dievaluasi. Interpretasi MAPE mengikuti Lewis (1982): kurang dari 10% sangat akurat, 10–20% baik, 20–50% cukup, dan lebih dari 50% tidak akurat. Perlu dicatat bahwa MAPE tidak terdefinisi bila nilai aktual nol (Hyndman & Koehler, 2006), sehingga evaluasi dilakukan pada SKU yang terjual setiap minggu.
+dengan A(t) permintaan aktual, F(t) ramalan, dan n jumlah periode yang dievaluasi. Interpretasi MAPE mengikuti Lewis (1982): kurang dari 10% sangat akurat, 10–20% baik, 20–50% cukup, dan lebih dari 50% tidak akurat. Perlu dicatat bahwa MAPE tidak terdefinisi bila nilai aktual nol (Hyndman & Koehler, 2006), sehingga minggu dengan permintaan aktual nol ditandai dan tidak diikutkan dalam perhitungan MAPE. Bila MAPE mencapai 10% atau lebih, sistem menampilkan catatan bahwa akurasi kurang dan metode adaptif perlu dipertimbangkan.
 
 ## Safety Stock, Reorder Point, dan Rekomendasi
 
@@ -76,13 +82,17 @@ Ramalan diubah menjadi keputusan melalui safety stock (SS) dan reorder point (RO
 
 !eq ROP = d̄ × LT + SS | (4)
 
-!eq R = max(0, D + SS − S) | (5)
+!eq R = maks(0, D + SS − S) | (5)
 
 !eq G = R ÷ y ÷ (1 − s) | (6)
 
-!eq B = max(0, G − S(g)) | (7)
+!eq SSg = z × σg × √(LTp ÷ 7) | (7)
 
-dengan z = 1,65 (tingkat layanan sekitar 95%), σ simpangan baku sampel permintaan mingguan, LT lead time (1 minggu), d̄ rata-rata permintaan mingguan, D kebutuhan roast bean minggu ini (ramalan roast ditambah ramalan bubuk yang disetarakan ke roast dengan susut giling 1%), S stok roast setara, R roast bean yang perlu disangrai, y rendemen sangrai (82%), s bagian cacat sortasi (4%), G green bean mentah yang dibutuhkan, S(g) stok green bean setara mentah, dan B green bean yang perlu dibeli. Di sistem, kebutuhan green bean untuk SKU green bean yang dijual mentah ikut ditambahkan ke G.
+!eq ROPg = ḡ × LTp ÷ 7 + SSg | (8)
+
+!eq B = maks(0, G + Gs + SSg − Sg) | (9)
+
+dengan z = 1,65 (tingkat layanan sekitar 95%), σ simpangan baku sampel permintaan roast mingguan, LT lead time sangrai (1 minggu), d̄ rata-rata permintaan mingguan, D sisa kebutuhan roast bean minggu ini (ramalan roast ditambah ramalan bubuk yang disetarakan ke roast dengan susut giling 1%, dikurangi yang sudah terjual), S stok roast setara yang belum kedaluwarsa, R roast bean yang perlu disangrai, y rendemen sangrai (82%), s bagian cacat sortasi (4%), G green bean mentah untuk sangrai, σg simpangan baku permintaan green bean mentah mingguan, LTp lead time pemasok dalam hari (dari menu Pemasok: arabika 5, robusta 3, liberika 7 hari), ḡ rata-rata kebutuhan green mingguan, Gs kebutuhan green untuk SKU green bean yang dijual mentah, Sg stok green bean setara mentah, dan B green bean yang perlu dibeli. Dengan demikian safety stock dan reorder point dihitung terpisah untuk roast bean (lead time sangrai) dan green bean (lead time pemasok). Sistem juga menghitung tanggal beli paling lambat, yaitu saat sisa green setelah dipakai diperkirakan turun ke ROPg.
 
 # HASIL DAN PEMBAHASAN
 
@@ -93,23 +103,23 @@ dengan z = 1,65 (tingkat layanan sekitar 95%), σ simpangan baku sampel perminta
 !tab Pembagian menu sistem per peran pengguna
 | Peran | Menu utama | Keterangan |
 |---|---|---|
-| Owner | Semua menu | Dashboard, peramalan, rekomendasi, pemasok, laporan, pengaturan |
-| Staf produksi/gudang | Penerimaan, Produksi, Stok & Batch, Rekomendasi, Pemasok | Sortasi, sangrai, giling, kemas, stock opname |
+| Owner | Semua menu | Dashboard, peramalan, rekomendasi, pemasok, laporan (stok, penjualan, rekomendasi), pengaturan |
+| Staf produksi/gudang | Penerimaan, Produksi, Stok & Batch, Rekomendasi, Pemasok | Terima green bean dan kemasan, sortasi, sangrai, giling, kemas, stock opname |
 | Kasir | Penjualan, Stok & Batch | POS dengan potong stok FIFO otomatis |
 
-Dashboard (Gambar 3) menampilkan stok per bentuk produk, rekomendasi sangrai per jenis kopi, daftar SKU di bawah reorder point, batch yang mendekati kedaluwarsa, dan grafik penjualan mingguan per segmen pelanggan. Informasi yang sebelumnya tersebar kini berada di satu layar.
+Dashboard (Gambar 3) menampilkan stok per bentuk produk, rekomendasi sangrai per jenis kopi, daftar SKU di bawah reorder point, batch yang mendekati kedaluwarsa, dan grafik penjualan mingguan per segmen pelanggan. Informasi yang sebelumnya tersebar kini berada di satu layar, dan menu Laporan menyediakan tiga laporan (stok, penjualan, dan rekomendasi) yang dapat diekspor CSV atau dicetak sebagai PDF.
 
 !fig screenshots/02-owner-dashboard.png | Dashboard pemilik: posisi stok, rekomendasi sangrai, peringatan ROP dan kedaluwarsa
 
 Menu Produksi memandu empat tahap berurutan. Pada contoh Gambar 4, 20 kg green bean arabika disangrai dan menghasilkan 16,40 kg roast bean (rendemen 82%); green bean dipotong dari batch tertua dan hasilnya menjadi batch roast baru.
 
-!fig screenshots/12-produksi-sangrai.png | Tahap sangrai: konversi rendemen dan batch bahan yang dipotong secara FIFO
+!fig screenshots/11-produksi-sangrai.png | Tahap sangrai: konversi rendemen dan batch bahan yang dipotong secara FIFO
 
-Pada menu Penjualan (Gambar 5), kasir menjual 12 bungkus roast bean arabika 200 g. Sistem memotong 9 bungkus dari batch tertua sampai habis dan 3 bungkus dari batch berikutnya {{cek: angka contoh dari tangkapan layar, sesuaikan setelah diambil ulang}}, lalu menampilkan kedua batch tersebut pada detail transaksi. Menu Stok & Batch (Gambar 6) menampilkan urutan FIFO dengan kolom awal, terpakai, sisa, mutasi terakhir, dan tanggal kedaluwarsa, serta riwayat mutasi per batch beserta nomor faktur.
+Pada menu Penjualan (Gambar 5), kasir menjual 4 bungkus bubuk liberika 200 g. Sistem memotong 1 bungkus dari batch tertua sampai habis dan 3 bungkus dari batch berikutnya, lalu menampilkan kedua batch tersebut pada detail transaksi. Menu Stok & Batch (Gambar 6) menampilkan urutan FIFO dengan kolom awal, terpakai, sisa, mutasi terakhir, dan tanggal kedaluwarsa, serta riwayat mutasi per batch beserta nomor faktur.
 
-!fig screenshots/19-kasir-penjualan-fifo.png | Transaksi penjualan dengan detail batch yang dipotong secara FIFO
+!fig screenshots/18-kasir-penjualan-fifo.png | Transaksi penjualan dengan detail batch yang dipotong secara FIFO
 
-!fig screenshots/20-kasir-stok-batch.png | Stok & Batch: kolom Terpakai, Sisa, dan riwayat mutasi per batch
+!fig screenshots/19-kasir-stok-batch.png | Stok & Batch: kolom Terpakai, Sisa, dan riwayat mutasi per batch
 
 **Peramalan SMA-4.** Hasil peramalan pada SKU acuan ditunjukkan pada Tabel 2 dan Gambar 7. Ramalan pertama F(5) = (20 + 18 + 21 + 19) / 4 = 19,50 kg, dan ramalan minggu ke-9 yang belum memiliki data aktual adalah F(9) = (22 + 20 + 19 + 21) / 4 = 20,50 kg.
 
@@ -127,7 +137,7 @@ Dari Tabel 2, MAPE = (1/4) × (11,36 + 0,00 + 7,89 + 4,76) = 6,0025%. Artinya, r
 
 !fig screenshots/03-owner-peramalan-sma4.png | Menu Peramalan: tabel SMA-4, MAPE 6,0025%, dan grafik aktual terhadap ramalan
 
-**Contoh rekomendasi.** Dengan memakai deret Tabel 2 saja dan stok contoh roast bean 5 kg serta green bean 10 kg, perhitungan rekomendasi ditunjukkan pada Tabel 3.
+**Contoh rekomendasi.** Dengan memakai deret Tabel 2 saja, pada awal minggu (belum ada penjualan), stok contoh roast bean 5 kg dan green bean 10 kg, serta lead time pemasok 7 hari, perhitungan rekomendasi ditunjukkan pada Tabel 3.
 
 !tab Contoh perhitungan rekomendasi sangrai dan pembelian dari data Tabel 2
 | Langkah | Perhitungan | Hasil |
@@ -137,24 +147,26 @@ Dari Tabel 2, MAPE = (1/4) × (11,36 + 0,00 + 7,89 + 4,76) = 6,0025%. Artinya, r
 | Safety stock | 1,65 × 1,309 × √1 | 2,16 kg |
 | Reorder point | 20,00 × 1 + 2,16 | 22,16 kg |
 | Roast bean disangrai | 20,50 + 2,16 − 5 | 17,66 kg |
-| Green bean dibutuhkan | 17,66 ÷ 0,82 ÷ 0,96 | 22,43 kg |
-| Green bean dibeli | 22,43 − 10 | 12,43 kg |
+| Green bean untuk sangrai | 17,66 ÷ 0,82 ÷ 0,96 | 22,43 kg |
+| Simpangan baku green mentah | 1,309 ÷ 0,82 ÷ 0,96 | 1,663 kg |
+| Safety stock green | 1,65 × 1,663 × √(7 ÷ 7) | 2,74 kg |
+| Green bean dibeli | 22,43 + 2,74 − 10 | 15,18 kg |
 
-Di sistem, perhitungan yang sama dijalankan per jenis kopi dari seluruh SKU roast dan bubuk jenis tersebut dengan stok aktual, dan setiap langkah perhitungan ditampilkan secara berurutan (Gambar 8). Pada data contoh saat pengambilan gambar, arabika perlu disangrai 20,06 kg (kebutuhan 60,62 kg ditambah safety stock 4,16 kg dikurangi stok setara 44,72 kg), sementara stok green bean masih mencukupi sehingga pembelian bernilai 0 kg {{cek: angka dari tangkapan layar versi lama, sesuaikan setelah diambil ulang}}. Tampilan sistem pada ponsel ditunjukkan pada Gambar 9.
+Di sistem, perhitungan yang sama dijalankan per jenis kopi dari seluruh SKU roast dan bubuk jenis tersebut dengan stok aktual, dan keempat belas langkah perhitungannya ditampilkan berurutan, masing-masing dengan satu kalimat penjelasan, rumus, dan angka, ditutup bagian Penjelasan istilah (Gambar 8). Pada data contoh saat pengambilan gambar (4 Desember 2026), sisa kebutuhan arabika minggu itu 25,43 kg, safety stock roast 4,16 kg, dan stok roast setara 17,04 kg, sehingga perlu disangrai 12,55 kg (setara 15,94 kg green mentah). Stok green bean 165,63 kg masih mencukupi termasuk safety stock green 4,47 kg, sehingga pembelian bernilai 0 kg dan sistem menyarankan pesan berikutnya paling lambat 11 Desember 2026. Tampilan sistem pada ponsel ditunjukkan pada Gambar 9.
 
-!fig screenshots/05-owner-rekomendasi.png | Menu Rekomendasi: langkah perhitungan dari ramalan sampai kilogram sangrai dan pembelian
+!fig screenshots/04-owner-rekomendasi.png | Menu Rekomendasi: empat belas langkah perhitungan sampai kilogram sangrai, kilogram pembelian, dan tanggal beli paling lambat
 
-!fig screenshots/25-m-penjualan-fifo.png | Tampilan ponsel (390 px): transaksi kasir dengan batch FIFO yang dipotong
+!fig screenshots/24-m-penjualan-fifo.png | Tampilan ponsel (390 px): transaksi kasir dengan batch FIFO yang dipotong
 
 ## Pembahasan
 
 Hasil pertama adalah tersedianya satu sumber data persediaan. Masalah yang dialami objek kajian, yaitu stok yang tidak akurat karena pencatatan manual, sejalan dengan temuan pada usaha kopi lain (Aprila et al., 2024; Djawa & Palandeng, 2024) dan UKM percetakan (Afrizal et al., 2025). Dengan memotong stok saat transaksi terjadi, sistem menjawab kebutuhan visibilitas dan akurasi data yang disebut sebagai penentu kinerja rantai pasok kopi Indonesia (Azis & Irjayanti, 2024). Arus informasi dari hilir (penjualan) kini mengalir balik ke keputusan di hulu (pengadaan), sehingga putusnya umpan balik pada Gambar 1 tertutup.
 
-Hasil kedua adalah FIFO yang konsisten dan dapat dibuktikan. Berbeda dengan sistem FIFO yang mencatat persediaan pada tingkat barang (Fernandes & Arifin, 2020; Susilawati & Farlina, 2021), sistem ini menerapkan FIFO pada setiap tahap yang memakai bahan dan menampilkan batch yang dipotong pada struk serta riwayat per batch. Bagi produk kopi sangrai yang umur simpannya pendek, hal ini menekan risiko produk menua di gudang, sejalan dengan tujuan FEFO pada persediaan yang memiliki kedaluwarsa (Agil & Triase, 2023; Samsul et al., 2023).
+Hasil kedua adalah FIFO yang konsisten dan dapat dibuktikan. Berbeda dengan sistem FIFO yang mencatat persediaan pada tingkat barang (Fernandes & Arifin, 2020; Susilawati & Farlina, 2021), sistem ini menerapkan FIFO pada setiap tahap yang memakai bahan dan menampilkan batch yang dipotong pada struk serta riwayat per batch. Bagi produk kopi sangrai yang umur simpannya pendek, hal ini menekan risiko produk menua di gudang, sejalan dengan tujuan FEFO pada persediaan yang memiliki kedaluwarsa (Agil & Triase, 2023; Samsul et al., 2023). Batch yang sudah lewat kedaluwarsa dilewati FIFO dan ditandai perlu dibuang, sehingga tidak ikut terjual atau terhitung sebagai stok.
 
 Hasil ketiga menyangkut peramalan. MAPE 6,0025% menunjukkan SMA-4 cukup untuk pola permintaan yang relatif stabil, sejalan dengan pemakaian moving average pada permintaan stasioner (Anshori & Widyaningrum, 2022) dan peramalan di UMKM (Marlina & Amri, 2024). Kesederhanaan SMA-4 juga penting bagi pemilik usaha mikro karena hasilnya dapat diperiksa ulang dengan hitungan tangan. Meskipun demikian, evaluasi hanya mencakup empat minggu, dan MAPE memiliki keterbatasan bila permintaan mendekati nol (Hyndman & Koehler, 2006), misalnya pada SKU yang jarang laku. Bila pola permintaan berubah dan MAPE bulanan melebihi 10%, metode adaptif seperti exponential smoothing (Gardner, 2006) dapat dipertimbangkan.
 
-Hasil keempat adalah keterkaitan langsung antara ramalan dan keputusan. Penelitian peramalan penjualan kopi umumnya berhenti pada angka ramalan (Wati et al., 2024), sedangkan sistem ini meneruskannya menjadi kilogram sangrai dan pembelian dengan memperhitungkan safety stock, reorder point, rendemen sangrai, dan susut sortasi, mirip dengan penggabungan peramalan dan ROP pada persediaan suku cadang (Suhendra et al., 2021). Penerapan berbasis PWA tanpa server fisik membuat sistem terjangkau bagi usaha mikro dan dapat dipakai dari ponsel (Muawwal, 2024; Nugraha et al., 2026), sejalan dengan temuan bahwa digitalisasi menjadi pengungkit kinerja rantai pasok (Ning & Yao, 2023; Tseng et al., 2025). Keterbatasan penelitian ini adalah data versi demo yang tersimpan di peramban masing-masing pengguna dan evaluasi akurasi yang masih memakai data contoh, sehingga uji pada data operasional nyata selama beberapa bulan masih diperlukan.
+Hasil keempat adalah keterkaitan langsung antara ramalan dan keputusan. Penelitian peramalan penjualan kopi umumnya berhenti pada angka ramalan (Wati et al., 2024), sedangkan sistem ini meneruskannya menjadi kilogram sangrai dan pembelian dengan memperhitungkan safety stock, reorder point, rendemen sangrai, dan susut sortasi, dengan safety stock dan reorder point terpisah untuk roast bean (lead time sangrai) dan green bean (lead time pemasok) serta tanggal beli paling lambat, mirip dengan penggabungan peramalan dan ROP pada persediaan suku cadang (Suhendra et al., 2021). Penerapan berbasis PWA tanpa server fisik membuat sistem terjangkau bagi usaha mikro dan dapat dipakai dari ponsel (Muawwal, 2024; Nugraha et al., 2026), sejalan dengan temuan bahwa digitalisasi menjadi pengungkit kinerja rantai pasok (Ning & Yao, 2023; Tseng et al., 2025). Keterbatasan penelitian ini adalah data versi demo yang tersimpan di peramban masing-masing pengguna dan evaluasi akurasi yang masih memakai data contoh, sehingga uji pada data operasional nyata selama beberapa bulan masih diperlukan.
 
 # KESIMPULAN DAN SARAN
 
@@ -164,7 +176,7 @@ Sistem informasi persediaan berbasis web yang dibangun menyatukan pencatatan per
 
 ## Saran
 
-Pengembangan berikutnya meliputi: (1) peringatan dini otomatis saat stok melewati safety stock dan reorder point; (2) peramalan adaptif dengan weighted moving average atau exponential smoothing bila MAPE bulanan melebihi 10%; (3) portal pemesanan mandiri bagi kafe langganan untuk cek stok dan pre-order; (4) modul evaluasi kinerja pemasok yang mencatat biji cacat, harga, dan ketepatan waktu; serta (5) basis data awan dengan autentikasi pengguna dan uji akurasi pada data operasional nyata.
+Pengembangan berikutnya meliputi: (1) notifikasi otomatis ke ponsel pemilik saat stok melewati safety stock dan reorder point, melengkapi peringatan yang kini tampil di dashboard; (2) peramalan adaptif dengan weighted moving average atau exponential smoothing bila MAPE bulanan melebihi 10%; (3) portal pemesanan mandiri bagi kafe langganan untuk cek stok dan pre-order; (4) modul evaluasi kinerja pemasok yang mencatat biji cacat, harga, dan ketepatan waktu; serta (5) basis data awan dengan autentikasi pengguna dan uji akurasi pada data operasional nyata.
 
 # DAFTAR RUJUKAN
 

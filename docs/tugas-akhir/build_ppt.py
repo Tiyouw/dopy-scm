@@ -42,7 +42,7 @@ def TB(x, y, w, rows, colw, size=16, rowh=40, hl=None):
 def shot(x, y, w, h, file, label):
     """App screenshot, or a placeholder until screenshots are re-captured from the fixed app."""
     if SHOTS:
-        return [I(x, y, w, h, f'screenshots/{file}')]
+        return [R(x, y, w, h, 'white', line='cream3'), I(x + 4, y + 4, w - 8, h - 8, f'screenshots/crop/{file}')]
     return [R(x, y, w, h, 'cream2', line='cream3'),
             T(x, y + h / 2 - 40, w, 80, f'[Tangkapan layar: {label}]\nscreenshots/{file}\n(diambil ulang dari versi yang sudah diperbaiki)',
               size=13, color='muted', align='c', italic=True)]
@@ -119,7 +119,7 @@ SMA-4: F(t+1) = rata-rata 4 minggu terakhir.
 Akurasi diukur dengan MAPE (< 10% = sangat akurat).'''),
       ('Safety stock & ROP', '''Safety stock = stok cadangan bila penjualan lebih ramai dari ramalan: SS = z × σ × √LT.
 Reorder point = titik pesan ulang: ROP = rata-rata × LT + SS.
-Stok di bawah ROP → segera sangrai/beli.''')]
+Roast pakai lead time sangrai, green bean pakai lead time pemasok.''')]
 for i, (a, b) in enumerate(cs):
     x = 64 + (i % 2) * 584
     y = 160 + (i // 2) * 250
@@ -128,7 +128,7 @@ S.append(s)
 
 # 6. Metode
 s = header(6, 'Metode', 'Tahapan pengembangan dan metode perhitungan')
-steps = ['Analisis kebutuhan\n(kajian SCM → PRD)', 'Perancangan\nmodel data & rumus', 'Implementasi\nweb / PWA', 'Pengujian\n17 unit + 4 e2e', 'Penerapan\nVercel']
+steps = ['Analisis kebutuhan\n(kajian SCM → PRD)', 'Perancangan\nmodel data & rumus', 'Implementasi\nweb / PWA', 'Pengujian\n43 unit + 34 e2e', 'Penerapan\nVercel']
 for i, t in enumerate(steps):
     x = 64 + i * 232
     s += [R(x, 160, 212, 100, 'esp' if i == 2 else 'white', line='cream3'),
@@ -153,29 +153,34 @@ S.append(s)
 s = header(8, 'Sistem', 'Tiga peran, menu sesuai tugas')
 s += [TB(64, 170, 1152, [['Peran', 'Menu', 'Yang dikerjakan'],
                          ['Owner', 'Semua menu', 'Dashboard, peramalan, rekomendasi, pemasok, laporan, pengaturan'],
-                         ['Staf Produksi/Gudang', 'Penerimaan · Produksi · Stok & Batch · Rekomendasi · Pemasok', 'Terima green bean, sortasi, sangrai, giling, kemas, stock opname'],
+                         ['Staf Produksi/Gudang', 'Penerimaan · Produksi · Stok & Batch · Rekomendasi · Pemasok', 'Terima green bean & kemasan, sortasi, sangrai, giling, kemas, stock opname'],
                          ['Kasir', 'Penjualan · Stok & Batch', 'POS dengan potong stok FIFO otomatis, cek stok']],
          [260, 420, 472], size=17, rowh=78),
-      T(64, 520, 1152, 110, 'Teknologi: React + TypeScript + Vite + Tailwind, bisa dipasang di HP sebagai PWA (Biørn-Hansen et al., 2017), data demo di IndexedDB peramban, di-deploy di Vercel tanpa server fisik.', size=16, color='esp6')]
+      T(64, 520, 1152, 110, 'Laporan: 3 laporan (stok, penjualan, rekomendasi), ekspor CSV atau PDF. Teknologi: React + TypeScript + Vite + Tailwind, PWA yang bisa dipasang di HP (Biørn-Hansen et al., 2017), data demo di IndexedDB peramban, tes otomatis di GitHub Actions, di-deploy di Vercel: scm.tiyoouw.app.', size=16, color='esp6')]
 S.append(s)
 
-# 9-10. Demo
-s = header(9, 'Demo (1)', 'Dashboard, produksi, dan penjualan FIFO')
-s += shot(64, 160, 370, 440, '02-owner-dashboard.png', 'Dashboard Owner')
-s += shot(455, 160, 370, 440, '12-produksi-sangrai.png', 'Produksi: Sangrai')
-s += shot(846, 160, 370, 440, '19-kasir-penjualan-fifo.png', 'Penjualan + batch FIFO')
-s += [T(64, 612, 1152, 50, 'Stok terpotong otomatis dari batch tertua; struk menampilkan batch yang dipotong.', size=15, color='esp6', align='c')]
-S.append(s)
+# 9-11. Demo (two large screenshots per slide)
+def demo(n, kicker, title, left, right):
+    s = header(n, kicker, title)
+    for i, (file, label, note) in enumerate((left, right)):
+        x = 64 + i * 584
+        s += shot(x, 165, 560, 350, file, label)
+        s += [T(x, 525, 560, 26, label, size=17, bold=True),
+              T(x, 553, 560, 100, note, size=15, color='esp6')]
+    return s
 
-s = header(10, 'Demo (2)', 'Stok & batch, peramalan, rekomendasi')
-s += shot(64, 160, 370, 440, '20-kasir-stok-batch.png', 'Stok & Batch: Terpakai/Sisa')
-s += shot(455, 160, 370, 440, '03-owner-peramalan-sma4.png', 'Peramalan SMA-4 + MAPE')
-s += shot(846, 160, 370, 440, '05-owner-rekomendasi.png', 'Rekomendasi sangrai & beli')
-s += [T(64, 612, 1152, 50, 'Kartu stok dan stock opname mencatat setiap mutasi; tampilan juga responsif di HP (390 px).', size=15, color='esp6', align='c')]
-S.append(s)
+S.append(demo(9, 'Demo (1)', 'Dashboard dan penjualan FIFO',
+              ('02-owner-dashboard.png', 'Dashboard Owner', 'Stok per bentuk, rekomendasi per jenis, SKU di bawah ROP, batch mendekati kedaluwarsa, penjualan mingguan.'),
+              ('18-kasir-penjualan-fifo.png', 'Penjualan (POS kasir)', 'Jual 4 bungkus Bubuk Liberika 200 g: −1 dari batch tertua, −3 dari batch berikutnya (FIFO).')))
+S.append(demo(10, 'Demo (2)', 'Produksi dan stok per batch',
+              ('11-produksi-sangrai.png', 'Produksi: Sangrai', '20 kg green bean → 16,40 kg roast (yield 82%); green dipotong dari batch tertua, hasilnya batch roast baru.'),
+              ('19-kasir-stok-batch.png', 'Stok & Batch', 'Kolom Sisa, Terpakai, kedaluwarsa, dan riwayat per batch. Batch kedaluwarsa dilewati FIFO.')))
+S.append(demo(11, 'Demo (3)', 'Peramalan dan rekomendasi',
+              ('03-owner-peramalan-sma4.png', 'Peramalan SMA-4', 'Tabel SMA-4 sesuai Tabel 2 proposal, MAPE 6,0025% (sangat akurat), grafik aktual vs ramalan.'),
+              ('04-owner-rekomendasi.png', 'Rekomendasi sangrai & beli', '14 langkah: SS/ROP roast dan green bean terpisah, tanggal beli paling lambat, bagian Penjelasan istilah.')))
 
 # 11. Tabel 2 & MAPE
-s = header(11, 'Hasil peramalan', 'Tabel 2: SMA-4 pada Roast Bean Arabika 200 g')
+s = header(12, 'Hasil peramalan', 'Tabel 2: SMA-4 pada Roast Bean Arabika 200 g')
 s += [TB(64, 165, 700, [['Minggu', 'Aktual (kg)', 'Ramalan', 'Selisih', 'Error %'],
                         ['1–4', '20; 18; 21; 19', '–', '–', '–'],
                         ['5', '22', '19,50', '2,50', '11,36'],
@@ -194,35 +199,36 @@ s += [TB(64, 165, 700, [['Minggu', 'Aktual (kg)', 'Ramalan', 'Selisih', 'Error %
 S.append(s)
 
 # 12. Contoh rekomendasi
-s = header(12, 'Hasil rekomendasi', 'Contoh: dari ramalan ke kg sangrai dan kg green bean')
+s = header(13, 'Hasil rekomendasi', 'Contoh: dari ramalan ke kg sangrai dan kg green bean')
 s += [TB(64, 165, 760, [['Langkah', 'Perhitungan', 'Hasil'],
                         ['Ramalan minggu 9', 'F(9)', '20,50 kg'],
                         ['Safety stock', '1,65 × 1,309 × √1', '2,16 kg'],
                         ['Reorder point', '20,00 × 1 + 2,16', '22,16 kg'],
                         ['Roast disangrai', '20,50 + 2,16 − 5 (stok)', '17,66 kg'],
-                        ['Green dibutuhkan', '17,66 ÷ 0,82 ÷ 0,96', '22,43 kg'],
-                        ['Green dibeli', '22,43 − 10 (stok)', '12,43 kg']],
-         [230, 340, 190], size=16, rowh=54, hl=[4, 6]),
+                        ['Green untuk sangrai', '17,66 ÷ 0,82 ÷ 0,96', '22,43 kg'],
+                        ['Safety stock green', '1,65 × 1,663 × √(7÷7)', '2,74 kg'],
+                        ['Green dibeli', '22,43 + 2,74 − 10 (stok)', '15,18 kg']],
+         [230, 340, 190], size=16, rowh=48, hl=[4, 7]),
       R(856, 165, 360, 380, 'white', line='cream3'),
       T(878, 180, 320, 30, 'Asumsi', size=19, bold=True),
-      T(878, 216, 320, 320, 'z = 1,65 (layanan ±95%)\nσ = 1,309 kg (8 minggu)\nLead time = 1 minggu\nYield sangrai = 82%\nSortasi = 4%\nStok contoh: roast 5 kg, green 10 kg', size=16, color='esp6'),
-      T(64, 565, 1152, 70, 'Di aplikasi, hitungan yang sama dijalankan per jenis kopi (semua SKU roast + bubuk) dengan stok aktual, dan langkahnya ditampilkan berurutan.', size=15, color='esp6')]
+      T(878, 216, 320, 320, 'z = 1,65 (layanan ±95%)\nσ = 1,309 kg (8 minggu)\nσ green = 1,309 ÷ 0,82 ÷ 0,96 = 1,663\nLead time sangrai = 1 minggu\nLead time pemasok = 7 hari\nYield sangrai = 82%, sortasi = 4%\nStok contoh: roast 5 kg, green 10 kg\nAwal minggu (belum ada penjualan)', size=16, color='esp6'),
+      T(64, 565, 1152, 70, 'Di aplikasi: 14 langkah per jenis kopi dengan stok aktual (hanya batch belum kedaluwarsa), penjualan minggu berjalan dikurangkan, plus tanggal beli paling lambat.', size=15, color='esp6')]
 S.append(s)
 
 # 13. Kesimpulan
-s = header(13, 'Kesimpulan', 'Satu tempat untuk stok, FIFO, ramalan, dan keputusan')
+s = header(14, 'Kesimpulan', 'Satu tempat untuk stok, FIFO, ramalan, dan keputusan')
 pts = ['Stok tercatat per batch dan terpotong otomatis saat transaksi → selisih stok berkurang, arus informasi hilir–hulu tersambung.',
-       'FIFO konsisten di setiap tahap (sangrai, giling, kemas, jual) dan bisa dibuktikan lewat struk & riwayat batch.',
+       'FIFO konsisten di setiap tahap (sangrai, giling, kemas, jual), batch kedaluwarsa dilewati, dan bisa dibuktikan lewat struk & riwayat batch.',
        'SMA-4 pada Tabel 2: ramalan 20,50 kg, MAPE 6,0025% → sangat akurat.',
-       'Ramalan langsung jadi angka keputusan: kg roast yang disangrai dan kg green bean yang dibeli.']
+       'Ramalan langsung jadi keputusan: kg roast yang disangrai, kg green bean yang dibeli, dan tanggal beli paling lambat.']
 for i, p in enumerate(pts):
     s += [T(64, 170 + i * 112, 60, 60, '✓', size=30, color='leaf', bold=True),
           T(124, 176 + i * 112, 1090, 96, p, size=19, color='esp')]
 S.append(s)
 
 # 14. Roadmap
-s = header(14, 'Pengembangan berikutnya', 'Roadmap (proposal §6.3)')
-rm = [('Peringatan dini', 'Safety stock & ROP otomatis dengan notifikasi saat stok menipis'),
+s = header(15, 'Pengembangan berikutnya', 'Roadmap (proposal §6.3)')
+rm = [('Notifikasi HP', 'Kirim peringatan ROP & kedaluwarsa ke HP pemilik, tidak hanya di dashboard'),
       ('Peramalan adaptif', 'WMA atau exponential smoothing bila MAPE bulanan > 10%'),
       ('Portal B2B', 'Kafe langganan cek stok dan pre-order sendiri'),
       ('Kinerja pemasok', 'Catat biji cacat, harga, dan ketepatan waktu kirim'),
@@ -236,7 +242,7 @@ for i, (a, b) in enumerate(rm):
 S.append(s)
 
 # 15. Referensi
-s = header(15, 'Referensi', 'Rujukan utama (daftar lengkap 30 sumber di artikel)')
+s = header(16, 'Referensi', 'Rujukan utama (daftar lengkap 30 sumber di artikel)')
 refs = ['Azis, A. M., & Irjayanti, M. (2024). Cogent Business & Management, 11(1), 2380811.',
         'Baihaqi, A., et al. (2022). Coffee Science, 16, 1–9.',
         'Bashiri, M., et al. (2021). Sustainability, 13(2), 589.',

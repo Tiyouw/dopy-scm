@@ -72,25 +72,20 @@ async function go(page, path, heading) {
 
   await go(page, '/peramalan', 'Peramalan');
   await page.getByTestId('mape').waitFor();
-  await shot(page, 'owner-peramalan-sma4', 'Menu Peramalan: tabel SMA-4 Roast Bean Arabika 200 g sesuai Tabel 2 proposal, dengan MAPE 6,0025% (sangat akurat menurut Lewis, 1982), MAD 1,25 kg, dan ramalan minggu ke-9 sebesar 20,50 kg');
-  await page.getByTestId('method-compare-box').locator('summary').click();
-  await page.getByTestId('method-compare').waitFor();
-  await page.getByTestId('method-compare-box').scrollIntoViewIfNeeded();
-  await shot(page, 'owner-peramalan-pembanding', 'Perbandingan akurasi SMA-4 dengan WMA-4 dan SES (hanya pembanding): SMA-4 tetap menjadi metode yang dipakai', { el: page.getByTestId('method-compare-box') });
-
+  await shot(page, 'owner-peramalan-sma4', 'Menu Peramalan: tabel SMA-4 Roast Bean Arabika 200 g sesuai Tabel 2 proposal, dengan MAPE 6,0025% (sangat akurat menurut Lewis, 1982) dan ramalan minggu ke-9 sebesar 20,50 kg');
   await go(page, '/rekomendasi', 'Rekomendasi');
   await page.getByTestId('rec-steps').waitFor();
-  await page.getByTestId('info-z').locator('summary').click();
-  await shot(page, 'owner-rekomendasi', 'Menu Rekomendasi (Arabika): 11 langkah perhitungan dari ramalan SMA-4, safety stock, dan reorder point sampai kg roast bean yang perlu disangrai dan kg green bean yang perlu dibeli, dengan penjelasan setiap parameter');
+  await page.getByText('Penjelasan istilah').first().click().catch(() => {});
+  await shot(page, 'owner-rekomendasi', 'Menu Rekomendasi (Arabika): 14 langkah perhitungan dari ramalan SMA-4, safety stock dan reorder point roast serta green bean, sampai kg roast bean yang perlu disangrai, kg green bean yang perlu dibeli, dan tanggal beli paling lambat, dengan bagian Penjelasan istilah');
 
   await go(page, '/pemasok', 'Pemasok');
-  await shot(page, 'owner-pemasok', 'Menu Pemasok: kinerja sederhana tiap pemasok green bean dan kemasan (persentase biji cacat, ketepatan waktu kirim, tren harga) beserta lead time dan total penerimaan');
+  await shot(page, 'owner-pemasok', 'Menu Pemasok: kinerja sederhana tiap pemasok green bean dan kemasan (persentase biji cacat, ketepatan waktu kirim, tren harga) beserta lead time pemasok yang dipakai untuk safety stock dan ROP green bean');
 
   await go(page, '/laporan', 'Laporan');
-  await shot(page, 'owner-laporan', 'Menu Laporan: laporan stok, penjualan, peramalan, dan rekomendasi yang dapat diekspor CSV atau dicetak/disimpan sebagai PDF');
+  await shot(page, 'owner-laporan', 'Menu Laporan: tiga laporan (stok, penjualan, dan rekomendasi) yang dapat diekspor CSV atau dicetak/disimpan sebagai PDF');
 
   await go(page, '/pengaturan', 'Pengaturan');
-  await shot(page, 'owner-pengaturan', 'Menu Pengaturan: parameter produksi (biji cacat sortasi 4%, rendemen sangrai 82%, susut giling 1%, umur simpan), parameter peramalan dan persediaan (z = 1,65, lead time 1 minggu, alpha SES), jenis kopi, kemasan, harga jual, dan pelanggan');
+  await shot(page, 'owner-pengaturan', 'Menu Pengaturan: parameter produksi (biji cacat sortasi 4%, rendemen sangrai 82%, susut giling 1%, umur simpan) dan persediaan (z = 1,65, lead time sangrai 1 minggu), jenis kopi, kemasan, harga jual, dan pelanggan');
   await ctx.close();
 }
 
@@ -159,33 +154,42 @@ async function go(page, path, heading) {
 
 // ---------- KASIR (desktop) ----------
 {
-  const key = 'S|arabika|roast|p200';
   const { ctx, page } = await session('kasir');
   await login(page, 'kasir');
   await shot(page, 'kasir-dashboard', 'Dashboard peran Kasir: akses hanya ke Penjualan dan Stok & Batch');
 
-  await go(page, '/stok?item=' + encodeURIComponent(key), 'Stok & Batch');
-  const first = page.getByTestId('batch-table').locator('tr').first();
-  const left1 = Number((await first.getByTestId('batch-left').textContent()).replace(/\./g, ''));
+  // pick the first SKU that has at least two live batches, so the sale visibly spans batches (FIFO)
+  const NAMES = { arabika: 'Arabika', robusta: 'Robusta', liberika: 'Liberika', roast: 'Roast Bean', ground: 'Bubuk', p200: '200 g', p500: '500 g', p1000: '1 kg' };
+  let key = 'S|arabika|roast|p200', qtyPlan = 0;
+  for (const t of ['arabika', 'robusta', 'liberika']) for (const f of ['roast', 'ground']) for (const pk of ['p200', 'p500']) {
+    if (qtyPlan) break;
+    const k = `S|${t}|${f}|${pk}`;
+    await go(page, '/stok?item=' + encodeURIComponent(k), 'Stok & Batch');
+    await page.waitForTimeout(500);
+    const lefts = (await page.getByTestId('batch-left').allTextContents()).map((x) => Number(x.replace(/\./g, ''))).filter((x) => x > 0);
+    if (lefts.length >= 2) { key = k; qtyPlan = lefts[0] + Math.min(3, lefts[1] - 1); }
+  }
+  const [, kt, kf, kp] = key.split('|');
+  const label = `${NAMES[kf]} ${NAMES[kt]} ${NAMES[kp] ?? kp}`;
+  console.log('kasir SKU', key, 'qty', qtyPlan);
 
   await go(page, '/penjualan', 'Penjualan');
+  await page.getByRole('button', { name: kf === 'ground' ? 'Bubuk' : 'Roast bean', exact: true }).first().click().catch(() => {});
   const tile = page.getByTestId(`sku-${key}`);
   const total = Number(/Stok (\d+) pcs/.exec((await tile.textContent()) ?? '')[1]);
-  const qty = Math.min(total, left1 + 3);
+  const qty = Math.min(total - 1, qtyPlan || 2);
   await tile.click();
   await page.getByLabel('Jumlah').fill(String(qty));
   await page.waitForTimeout(400);
-  await shot(page, 'kasir-penjualan-keranjang', `Menu Penjualan (POS): kasir memilih Roast Bean Arabika 200 g sebanyak ${qty} bungkus`, { full: false });
+  await shot(page, 'kasir-penjualan-keranjang', `Menu Penjualan (POS): kasir memilih ${label} sebanyak ${qty} bungkus`, { full: false });
   await page.getByTestId('pay').click();
   await page.getByTestId('sale-detail').waitFor();
-  await shot(page, 'kasir-penjualan-fifo', 'Detail transaksi: stok dipotong otomatis dari batch tertua lebih dulu (FIFO); setiap batch yang terpotong ditampilkan beserta jumlahnya');
+  await shot(page, 'kasir-penjualan-fifo', `Detail transaksi ${label} ${qty} bungkus: stok dipotong otomatis dari batch tertua yang belum kedaluwarsa lebih dulu (FIFO); setiap batch yang terpotong ditampilkan beserta jumlahnya`);
 
-  const firstCut = (await page.getByTestId('sale-detail').locator('span.font-mono.rounded-md').first().textContent()).trim().split(/\s/)[0];
   await page.getByTestId('see-batch').first().click();
   await page.getByRole('heading', { name: 'Stok & Batch' }).waitFor();
-  void firstCut;
-  await page.getByTestId('batch-table').locator('tr').first().click();
-  await page.getByTestId('batch-log').waitFor();
+  const row = page.locator('[data-testid^="batch-row-"]').first();
+  await row.waitFor({ timeout: 8000 }).then(() => row.click()).catch((e) => console.log('no batch row:', e.message.slice(0, 80)));
   await shot(page, 'kasir-stok-batch', 'Menu Stok & Batch: urutan batch FIFO dengan kolom Masuk, Terpakai, Sisa, dan riwayat mutasi per batch (termasuk nomor faktur penjualan)');
   await ctx.close();
 }
