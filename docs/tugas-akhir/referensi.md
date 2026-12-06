@@ -212,6 +212,35 @@ Nugraha, N., Somantri, S., & Rofiqi, A. (2026). Implementation of an offline-fir
 - **Ringkasan:** Arsitektur PWA offline-first untuk dashboard POS supaya transaksi tetap tercatat walaupun koneksi tidak stabil.
 - **Mendukung:** Implementasi (POS/penjualan berbasis PWA, penyimpanan lokal IndexedDB).
 
+## H. Tambahan dari tab WORKSPACE kelompok (diverifikasi 6 Des 2026)
+
+Empat sumber ini ditambahkan kelompok di tab WORKSPACE. Keberadaannya dicek lewat metadata `citation_*` di halaman jurnal dan Crossref. Isinya baru dicek dari **abstrak resmi**, bukan teks lengkap. Nomor [31]–[34] di sini hanya nomor katalog, bukan nomor sitasi di jurnal (versi perbaikan memakai urutan kemunculan).
+
+### [31] Stiawan & Rahmanto (2025)
+Stiawan, F., & Rahmanto, Y. (2025). Perancangan sistem informasi persediaan barang real-time berbasis web: Solusi efisiensi operasional di PT. Visual Media Creative. *Sistemasi: Jurnal Sistem Informasi, 14*(6), 2630–2643. https://doi.org/10.32520/stmsi.v14i6.5461
+- **SINTA:** S3 (menurut halaman jurnal). DOI resolve (HTTP 302).
+- **Catatan:** judul di metadata situs berbahasa Inggris ("Web-based Real-Time Inventory Information System Design: An Operational Efficiency Solution at PT. Visual Media Creative"); judul Indonesia belum dicocokkan dengan PDF {{Unverified}}.
+- **Ringkasan:** Sistem persediaan real-time berbasis web (CodeIgniter, MySQL) dikembangkan dengan metode prototyping yang iteratif dan partisipatif; diuji black-box dan usability.
+- **Mendukung:** Metode (model Prototype).
+
+### [32] Taufiq et al. (2025)
+Taufiq, M. B., Setiawan, R. R., & Irawan, Y. (2025). Penerapan metode safety stock dan ROP pada sistem informasi inventory Coffee Shop Kava Kudus. *Sistemasi: Jurnal Sistem Informasi, 14*(6), 2724–2737. https://doi.org/10.32520/stmsi.v14i6.5541
+- **SINTA:** S3. Crossref cocok (judul Inggris "Implementation of Safety Stock and ROP Methods in the Inventory Information System of Kava Kudus Coffee Shop").
+- **Ringkasan:** Sistem inventory web dengan safety stock dan ROP untuk bahan cepat rusak; dirancang dengan use case dan activity diagram (Waterfall); fitur notifikasi stok minimum, pelacakan kedaluwarsa, retur barang rusak. Abstrak tidak menyebut peramalan.
+- **Mendukung:** Pendahuluan (penelitian terdahulu), Metode (UML, ROP).
+
+### [33] Andani et al. (2022)
+Andani, I. S. D., Oktavianto, H., & Warisaji, T. T. (2022). Perbandingan peramalan jumlah penjualan produk kopi menggunakan metode regresi linear dan single moving average. *Jurnal Aplikasi Sistem Informasi dan Elektronika (JASIE), 4*(2), 70–77. https://jurnal.unmuhjember.ac.id/index.php/JASIE/article/view/13481
+- **Catatan:** DOI 10.32528/jasie.v4i2.13481 tercantum di halaman jurnal tapi **tidak resolve** di doi.org (404, 6 Des 2026), jadi dipakai URL artikel.
+- **Ringkasan:** PT Rifki Kopi Sejahtera (Jember); SMA lebih akurat daripada regresi linier (MAPE 21,037% vs 36,989%), tujuan memprediksi kebutuhan bahan mentah.
+- **Mendukung:** Pendahuluan (penelitian terdahulu peramalan kopi).
+
+### [34] Humanika et al. (2024)
+Humanika, E., Laily, D. W., & Irianto, H. (2024). Analisis rantai pasok biji kopi menggunakan pendekatan model Supply Chain Operation Reference (SCOR) di The Creator Coffee Roasters. *Jurnal Agrimansion, 25*(3), 758–768. https://agrimansion.unram.ac.id/index.php/Agri/article/view/1762
+- **Catatan:** DOI 10.29303/agrimansion.v25i3.1762 tidak resolve di doi.org (404, 6 Des 2026), jadi dipakai URL artikel.
+- **Ringkasan:** Roastery spesialti di Yogyakarta; masalah pengiriman lambat, biaya logistik tinggi, pasokan tidak cocok dengan permintaan; dianalisis dengan SCOR 12.0 dan tiga aliran (produk, uang, informasi).
+- **Mendukung:** Pendahuluan (masalah rantai pasok roastery).
+
 ---
 
 ## Cadangan (sudah terverifikasi, belum dimasukkan ke 30 utama)

@@ -6,6 +6,8 @@ formatting and never touches the original Google Doc.
 Usage (from docs/tugas-akhir):
     python build_jurnal.py TEMPLATE.docx            # screenshots shown as placeholders
     python build_jurnal.py TEMPLATE.docx --shots    # insert the screenshots (after re-capture)
+    python build_jurnal.py TEMPLATE.docx --shots --src jurnal-perbaikan.md --out jurnal-perbaikan.docx
+Text inside {{...}} is highlighted yellow (items the group still has to check).
 """
 import copy
 import re
@@ -18,8 +20,12 @@ from docx.oxml.ns import qn
 from docx.shared import Cm
 
 HERE = Path(__file__).parent
-SRC = HERE / 'jurnal-draft.md'
-OUT = HERE / 'jurnal-draft.docx'
+def _opt(name, default):
+    return HERE / sys.argv[sys.argv.index(name) + 1] if name in sys.argv else HERE / default
+
+
+SRC = _opt('--src', 'jurnal-draft.md')
+OUT = _opt('--out', 'jurnal-draft.docx')
 TEMPLATE = Path(sys.argv[1])
 SHOTS = '--shots' in sys.argv
 COL_W = Cm(8.1)  # one column of the two-column body (A4, 2 cm margins)
@@ -83,7 +89,7 @@ def set_size(rpr, half_points):
         e.set(qn('w:val'), str(half_points))
 
 
-def make_run(rpr_proto, txt, bold=None, italic=None, sup=False, size=None):
+def make_run(rpr_proto, txt, bold=None, italic=None, sup=False, size=None, highlight=False):
     r = docx.oxml.parse_xml('<w:r xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>')
     rpr = copy.deepcopy(rpr_proto) if rpr_proto is not None else r.makeelement(qn('w:rPr'), {})
     if bold is not None:
@@ -95,6 +101,10 @@ def make_run(rpr_proto, txt, bold=None, italic=None, sup=False, size=None):
     if sup:
         v = rpr.makeelement(qn('w:vertAlign'), {qn('w:val'): 'superscript'})
         rpr.append(v)
+    if highlight:
+        for e in rpr.findall(qn('w:highlight')):
+            rpr.remove(e)
+        rpr.append(rpr.makeelement(qn('w:highlight'), {qn('w:val'): 'yellow'}))
     r.append(rpr)
     parts = txt.split('\t')
     for k, part in enumerate(parts):
@@ -108,16 +118,24 @@ def make_run(rpr_proto, txt, bold=None, italic=None, sup=False, size=None):
 
 
 def inline(txt):
-    """Split **bold** / *italic* markdown into (text, bold, italic) segments."""
+    """Split **bold** / *italic* / {{check}} markdown into (text, bold, italic, highlight) segments."""
     segs = []
-    for m in re.finditer(r'\*\*(.+?)\*\*|\*(.+?)\*|([^*]+)', txt):
+    for m in re.finditer(r'(\{\{.+?\}\})|\*\*(.+?)\*\*|\*(.+?)\*|([^*{]+|\{)', txt):
         if m.group(1):
-            segs.append((m.group(1), True, False))
+            segs.append((m.group(1), None, None, True))
         elif m.group(2):
-            segs.append((m.group(2), None, True))
+            segs.append((m.group(2), True, False, False))
+        elif m.group(3):
+            segs.append((m.group(3), None, True, False))
         else:
-            segs.append((m.group(3), None, None))
+            segs.append((m.group(4), None, None, False))
     return segs
+
+
+def add_runs(p, rpr, txt, **kw):
+    for t, b, i, h in inline(txt):
+        p.append(make_run(rpr, t, bold=b if b is not None else kw.get('bold'), italic=i if i else kw.get('italic'),
+                          size=kw.get('size'), highlight=h))
 
 
 def para(proto_key, txt, size=None, base_bold=None):
@@ -126,8 +144,8 @@ def para(proto_key, txt, size=None, base_bold=None):
     for ch in list(p):
         if ch.tag != qn('w:pPr'):
             p.remove(ch)
-    for t, b, i in inline(txt):
-        p.append(make_run(rpr, t, bold=b if b is not None else base_bold, italic=bool(i), size=size))
+    for t, b, i, h in inline(txt):
+        p.append(make_run(rpr, t, bold=b if b is not None else base_bold, italic=bool(i), size=size, highlight=h))
     return p
 
 
@@ -242,7 +260,7 @@ def set_cell_text(cell_el, new_text, match=None):
             for ch in list(p):
                 if ch.tag != qn('w:pPr'):
                     p.remove(ch)
-            p.append(make_run(rpr, new_text))
+            add_runs(p, rpr, new_text)
             return True
     return False
 
@@ -275,7 +293,7 @@ for ch in list(aff):
         aff.remove(ch)
 m = re.match(r'(\d+)(.*)', meta['AFF'])
 aff.append(make_run(rpr, m.group(1), sup=True))
-aff.append(make_run(rpr, m.group(2)))
+add_runs(aff, rpr, m.group(2))
 for i in (5, 6, 8):
     B.remove(els[i])
 set_cell_text(els[7], meta['EMAIL'])

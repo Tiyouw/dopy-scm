@@ -15,6 +15,56 @@
   - Penulis sama diurutkan menurut tahun (2011a, 2011b).
   - Teks template minta nama penulis di daftar pustaka ditulis **huruf besar semua**, tapi contoh di bawahnya justru gaya APA biasa: `Itryah, I., & Anggraini, B. F. (2022). Judul. JIIP..., 5(10), 3918-3962. https://doi.org/...`.
 
+## Status setelah keputusan owner (7 Des 2026)
+
+**Hasil:**
+- **Doc versi perbaikan:** "Jurnal SCM Dopy — versi perbaikan (6 Des)", di folder Jurnal (Drive "SCM Dopy - Tugas Akhir Kelompok 3"):
+  https://docs.google.com/document/d/1eUHhcZJj2BM95MNJgNXdtiS7YsmA1drEOWEbcFk4DJk/edit
+  - Sumbernya `jurnal-perbaikan.md`, dibangun dengan `python build_jurnal.py TEMPLATE.docx --shots --src jurnal-perbaikan.md --out jurnal-perbaikan.docx`.
+  - TEMPLATE = template JIIP asli, yaitu revisi 1 Doc template, diekspor read-only.
+  - Hasilnya 10 halaman: 9 gambar, 3 tabel, 9 persamaan, sitasi [1]–[31] urut kemunculan, 31 entri daftar rujukan bernomor (semuanya disitasi), dan {{cek}} di-highlight kuning.
+  - **Tidak di-share oleh AI**, tapi Doc ini mewarisi setelan folder induk yang sudah di-set owner menjadi "siapa saja yang punya link: editor". Pewarisan itu tidak bisa diputus lewat API (403), dan setelan folder tidak diubah.
+- **Tab WORKSPACE, kepala naskah:** diisi langsung (judul, 4 penulis dari sampul proposal, afiliasi dan e-mail sebagai {{cek}} kuning, abstrak EN 228 kata dan ID 219 kata, 5 kata kunci EN/ID). Badan naskah tidak diubah; sudah diverifikasi dengan diff sebelum dan sesudah.
+- **Tab WORKSPACE, komentar:** 51 komentar total: 1 pengantar, 1 kepala naskah (C1–C7), dan 49 untuk temuan lain (A1 dan A3 masing-masing di dua lokasi; C8 tidak dikomentari karena diisi redaksi). Drive API tidak bisa meng-anchor komentar ke teks di tab tertentu, jadi tiap komentar memuat kutipan teks yang dimaksud (`quotedFileContent`) dan kode temuannya.
+- **`referensi.md`:** 4 sumber baru (Stiawan, Taufiq, Andani, Humanika) dicatat di bagian H beserta status verifikasinya.
+- **Catatan untuk owner:** template JIIP aslinya memakai Harvard (nama, tahun; alfabetis tanpa nomor). Owner memilih gaya **angka**, jadi versi perbaikan memakai [n] sesuai urutan kemunculan pertama.
+
+**Keputusan per temuan:**
+
+| Temuan | Keputusan owner | Status di versi perbaikan |
+|---|---|---|
+| A1 | perbaiki | ✔ Gambar 1–9 urut; Gambar 9 Menu Rekomendasi disisipkan |
+| A2 | terapkan | ✔ Pers. (5)–(9) sesuai `recommend.ts` (D, SSg, ROPg, Gs) + keterangan |
+| A3 | **jangan** tambah subbab PWA/unit test/e2e | ✔ Kalimat "Unit test …" diganti rujukan ke Menu Peramalan (Gambar 8); kalimat PWA diganti "berbasis web dan dapat dibuka dari ponsel"; keterbatasan tidak lagi menyebut penyimpanan peramban/IndexedDB |
+| A4 | belum diputuskan | ⚠ Kalimat asal data Tabel 2 di-highlight `{{cek: Tabel 2 data asli pemilik atau ilustrasi}}`; kata "data contoh" untuk Tabel 2 dihapus dari keterbatasan |
+| A5 | sebut "Dopy Coffee Roastery" | ✔ Konsisten di abstrak, Pendahuluan, Metode, Pembahasan, Simpulan; judul tetap tanpa nama (aturan template) |
+| A6 | terapkan | ✔ |
+| A7 | **tidak ada** uji coba dengan pemilik | ✔ Prototype dirumuskan tanpa klaim umpan balik; ditambahkan ke keterbatasan dan saran. Stiawan [19] tetap dipakai karena abstraknya terverifikasi memakai prototyping |
+| A8–A11 | boleh | ✔ Kalimat disesuaikan abstrak. Tambahan: klaim "ramalan Andani tidak dikonversi menjadi kebutuhan bahan baku" dibuang karena abstrak Andani justru menyebut tujuan itu |
+| A12–A20 | terapkan | ✔ (A13: subjudul tanpa nomor; A17: nomor persamaan rata kanan; A20: catatan pembulatan ditambahkan) |
+| B1 | **angka** | ✔ [1]–[31] urut kemunculan; UML hanya merujuk Taufiq [15] (Stiawan tidak menyebut UML) |
+| B2 | perbaiki | ✔ 31 disitasi = 31 di daftar. Biørn-Hansen, Muawwal, dan Nugraha keluar (tidak disitasi lagi) |
+| B3 | — | ✔ Sudah beres di daftar kelompok (7 Des) |
+| B4, B5 | angka | ✔ Bernomor, isi entri gaya contoh template |
+| B6–B8 | — | ✔ Entri Andani, Humanika, dan Stiawan diperbaiki |
+| B9 | — | ✔ Dicatat di `referensi.md` bagian H |
+| B10, B11 | — | ✔ Tidak perlu perubahan |
+| C1–C7 | isi di WORKSPACE | ✔ Diisi; afiliasi dan e-mail masih {{cek}} |
+| C8 | — | Dibiarkan kosong (diisi redaksi) |
+| C9 | — | ✔ Header JIIP ada di versi perbaikan |
+| C10 | belum diputuskan | ⚠ Lihat A4 |
+| C11 | perbaiki | ✔ |
+| C12 | tidak ada uji coba | ✔ Lihat A7 |
+| C13 | sebut nama | ✔ |
+| D1–D11 | terapkan sesuai usulan, kecuali D2 dan D8 (keputusan A3) | ✔ D4–D7 dan D9 dikembalikan; D2 dan D8 tidak dikembalikan |
+
+**{{cek}} yang tersisa:**
+1. Afiliasi (program studi, fakultas, universitas).
+2. E-mail penulis korespondensi, dan siapa yang diberi tanda * (sementara penulis pertama).
+3. Data Tabel 2: data asli pemilik atau ilustrasi.
+
+---
+
 Cara pakai:
 - Kolom **Usulan** berisi teks pengganti yang siap ditempel.
 - `{{cek}}` = harus diputuskan atau diisi kelompok.
