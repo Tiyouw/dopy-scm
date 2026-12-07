@@ -4,7 +4,7 @@ import { chromium } from '@playwright/test';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const D = dirname(fileURLToPath(import.meta.url));
-const b = await chromium.launch({ headless: true });
+const b = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined });
 const p = await b.newPage();
 await p.goto(pathToFileURL(join(D, 'ppt-preview', 'slides.html')).href);
 await p.waitForLoadState('networkidle');
