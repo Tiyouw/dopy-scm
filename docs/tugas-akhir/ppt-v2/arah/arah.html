@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--esp:#2b1d16;--esp7:#3d2a20;--esp6:#5a4033;--cream:#f6f1ea;--cream2:#ece3d7;--cream3:#dfd2c1;--car:#b8672e;--car6:#9a5423;--car1:#f6e6d8;--leaf:#4f7a45;--leaf1:#e3eedf;--muted:#7a6a5f;--white:#fff;--red:#b3402e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#777;font-family:'Plus Jakarta Sans',Calibri,sans-serif;color:var(--esp)}
+.s{position:relative;width:1280px;height:720px;overflow:hidden;margin:0 0 24px;background:var(--cream)}
+.ico svg{width:100%;height:100%;display:block}
+b,strong{font-weight:800}
+.num{font-variant-numeric:tabular-nums}
+.foot{position:absolute;left:56px;right:56px;bottom:20px;display:flex;justify-content:space-between;font-size:16px;color:var(--muted)}
+
+/* ============ A: Espresso Editorial ============ */
+.A .serif{font-family:Fraunces,Georgia,serif}
+.A .kick{font-size:18px;font-weight:800;letter-spacing:.14em;color:var(--car);display:flex;align-items:center;gap:14px}
+.A .kick:before{content:"";width:40px;height:3px;background:var(--car)}
+.A h2{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:46px;line-height:1.08;letter-spacing:-.01em;margin-top:10px}
+.A .pad{position:absolute;inset:44px 56px 56px}
+/* A1 */
+#A1{background:var(--esp);color:var(--cream)}
+#A1 .grain{position:absolute;inset:0;opacity:.07;background-image:radial-gradient(ellipse 9px 6px at 50% 50%,#f6f1ea 60%,transparent 62%);background-size:46px 38px}
+#A1 .l{position:absolute;left:64px;top:52px;width:700px}
+#A1 .kick{white-space:nowrap;font-size:16px}
+#A1 h1{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:40px;line-height:1.12;margin:20px 0 18px}
+#A1 h1 em{font-style:normal;color:#e9a46c}
+#A1 .case{font-size:26px;font-weight:600}
+#A1 .kw{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+#A1 .kw span{font-size:18px;border:1.5px solid #6d5244;border-radius:999px;padding:6px 14px;color:#e8dccd}
+#A1 .names{position:absolute;left:64px;bottom:40px;width:800px;font-size:22px;border-top:1px solid #5a4033;padding-top:14px;line-height:1.55;color:#e8dccd}
+#A1 .names b{color:var(--cream)}
+#A1 .shot{position:absolute;right:-90px;top:150px;width:560px;border-radius:14px;background:#1b120d;padding:30px 10px 10px;box-shadow:0 30px 60px rgba(0,0,0,.45);transform:rotate(-3deg)}
+#A1 .shot:before{content:"";position:absolute;left:14px;top:11px;width:44px;height:9px;background:radial-gradient(circle 4.5px at 4.5px 4.5px,#e06a4f 98%,transparent),radial-gradient(circle 4.5px at 22px 4.5px,#e9b44c 98%,transparent),radial-gradient(circle 4.5px at 39.5px 4.5px,#6fb36a 98%,transparent)}
+#A1 .shot img{width:100%;display:block;border-radius:6px}
+#A1 .url{position:absolute;right:56px;bottom:44px;font-size:22px;font-weight:700;color:#e9a46c}
+/* A2 */
+#A2 .def{margin-top:22px;font-family:Fraunces,Georgia,serif;font-size:28px;line-height:1.35;font-weight:500;color:var(--esp7);max-width:1100px;padding-left:22px;border-left:4px solid var(--car)}
+#A2 .def b{font-weight:800;color:var(--esp)}
+#A2 .chain{position:absolute;left:56px;right:56px;top:296px;height:150px}
+#A2 .node{position:absolute;top:0;width:330px;height:150px;border-radius:18px;background:var(--white);border:1.5px solid var(--cream3);padding:22px 24px}
+#A2 .node .lab{font-size:18px;font-weight:800;letter-spacing:.12em;color:var(--car)}
+#A2 .node .t{font-size:30px;font-weight:800;margin-top:4px}
+#A2 .node .d{font-size:24px;color:var(--esp6);margin-top:6px;line-height:1.3}
+#A2 .node .ico{width:46px;height:46px;color:var(--car);position:absolute;right:20px;top:20px}
+#A2 .n1{left:0}#A2 .n2{left:369px;width:430px;background:var(--esp);color:var(--cream);border-color:var(--esp)}#A2 .n2 .d{color:#e8dccd}#A2 .n3{right:0}
+#A2 .flows{position:absolute;left:56px;top:470px;width:1168px;height:200px}
+#A2 .fl{position:absolute;left:0;width:1168px;height:52px;display:flex;align-items:center;justify-content:center;font-size:24px}
+#A2 .fl b{margin-right:8px}
+#A2 .fl.p{top:0;color:var(--car6)}#A2 .fl.k{top:56px;color:var(--leaf)}#A2 .fl.i{top:112px;color:var(--red)}
+#A2 .fl svg{position:absolute;left:0;top:0}
+#A2 .fl span{position:relative;background:var(--cream);padding:0 12px}
+#A2 .note{position:absolute;left:56px;top:648px;font-size:18px;color:var(--muted)}
+/* A3 */
+#A3 table{position:absolute;left:56px;top:178px;width:690px;border-collapse:collapse;font-size:24px}
+#A3 th{white-space:nowrap;font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right;padding:10px 12px;border-bottom:2px solid var(--esp)}
+#A3 th:first-child,#A3 td:first-child{text-align:left}
+#A3 td{white-space:nowrap;padding:9px 12px;text-align:right;border-bottom:1px solid var(--cream3)}
+#A3 tr.f9 td{background:var(--esp);color:var(--cream);font-weight:800;border:0}
+#A3 tr.f9 td:first-child{border-radius:10px 0 0 10px}#A3 tr.f9 td:last-child{border-radius:0 10px 10px 0}
+#A3 .big{position:absolute;left:790px;top:170px;width:434px}
+#A3 .big .lab{font-size:20px;font-weight:800;letter-spacing:.14em;color:var(--car)}
+#A3 .big .v{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:104px;line-height:1;letter-spacing:-.02em;margin:6px 0 10px}
+#A3 .big .v small{font-size:60px}
+#A3 .pill{display:inline-flex;gap:8px;align-items:center;background:var(--leaf1);color:var(--leaf);font-weight:800;font-size:22px;padding:6px 14px;border-radius:999px}
+#A3 .big .crit{font-size:24px;color:var(--esp6);margin-top:8px}
+#A3 .calc{position:absolute;left:790px;top:400px;width:434px;background:var(--white);border:1.5px solid var(--cream3);border-radius:16px;padding:14px 20px;font-size:24px;line-height:1.55}
+#A3 .calc .r{display:flex;justify-content:space-between}
+#A3 .closing{position:absolute;left:56px;top:584px;width:690px;font-size:24px;line-height:1.35;color:var(--esp7)}
+
+/* ============ B: Kartu & Ikon ============ */
+.B .kick{display:inline-block;font-size:18px;font-weight:800;letter-spacing:.12em;color:var(--white);background:var(--car);padding:5px 12px;border-radius:6px}
+.B h2{font-weight:800;font-size:44px;line-height:1.1;letter-spacing:-.015em;margin-top:12px}
+.B .card{background:var(--white);border-radius:18px;box-shadow:0 1px 0 var(--cream3),0 8px 24px rgba(43,29,22,.06)}
+.B .ib{width:56px;height:56px;border-radius:14px;background:var(--car1);color:var(--car);padding:13px}
+/* B1 */
+#B1 .top{position:absolute;left:0;top:0;right:0;height:16px;background:repeating-linear-gradient(90deg,var(--esp) 0 80px,var(--car) 80px 120px,var(--leaf) 120px 140px)}
+#B1 .l{position:absolute;left:64px;top:66px;width:1150px}
+#B1 h1{font-weight:800;font-size:50px;line-height:1.1;letter-spacing:-.02em;margin:18px 0 16px;max-width:1080px}
+#B1 h1 em{font-style:normal;color:var(--car)}
+#B1 .case{font-size:26px;font-weight:600;color:var(--esp6)}
+#B1 .row{position:absolute;left:64px;right:64px;top:428px;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+#B1 .kwl{position:absolute;left:64px;top:396px;font-size:18px;font-weight:800;letter-spacing:.12em;color:var(--car)}
+#B1 .card{padding:18px 18px;display:flex;flex-direction:column;gap:12px;height:132px}
+#B1 .card .t{font-size:22px;font-weight:800;line-height:1.2}
+#B1 .ib{width:44px;height:44px;padding:10px;border-radius:12px}
+#B1 .card .d{font-size:20px;color:var(--esp6);line-height:1.3;margin-top:2px}
+#B1 .bot{position:absolute;left:0;right:0;bottom:0;height:120px;background:var(--esp);color:var(--cream);display:flex;align-items:center;justify-content:space-between;padding:0 64px}
+#B1 .bot .n{font-size:22px;line-height:1.5;max-width:860px}
+#B1 .bot .n b{color:#e9a46c}
+#B1 .bot .u{font-size:22px;font-weight:800;text-align:right}
+#B1 .bot .u small{display:block;font-size:16px;font-weight:600;color:#cdbca9}
+/* B2 */
+#B2 .pad{position:absolute;inset:44px 56px}
+#B2 .def{font-size:24px;line-height:1.4;margin-top:14px;max-width:1130px;color:var(--esp7)}
+#B2 .grid{position:absolute;left:56px;right:56px;top:262px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+#B2 .card{padding:24px;height:282px;position:relative}
+#B2 .card .t{font-size:30px;font-weight:800;margin-top:14px}
+#B2 .card .d{font-size:24px;line-height:1.35;color:var(--esp6);margin-top:6px}
+#B2 .mini{position:absolute;left:24px;right:24px;bottom:22px;display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700}
+#B2 .mini span{background:var(--cream);padding:6px 10px;border-radius:8px}
+#B2 .mini i{flex:1;height:3px;position:relative}
+#B2 .mini i:after{content:"";position:absolute;top:-6px;border:7.5px solid transparent}
+#B2 .p .mini i{background:var(--car)}#B2 .p .mini i:after{right:-4px;border-left:10px solid var(--car)}
+#B2 .k .ib{background:var(--leaf1);color:var(--leaf)}#B2 .k .mini i{background:var(--leaf)}#B2 .k .mini i:after{left:-4px;border-right:10px solid var(--leaf)}
+#B2 .i{background:var(--esp);color:var(--cream)}#B2 .i .d{color:#e8dccd}#B2 .i .ib{background:#4a332a;color:#f0a37f}
+#B2 .i .mini span{background:#4a332a}#B2 .i .mini i{background:repeating-linear-gradient(90deg,#f0a37f 0 10px,transparent 10px 18px)}
+#B2 .i .warn{position:absolute;right:24px;top:28px;font-size:16px;font-weight:800;letter-spacing:.08em;color:#f0a37f;border:1.5px solid #f0a37f;border-radius:999px;padding:4px 10px}
+#B2 .chev{position:absolute;left:56px;right:56px;top:570px;display:flex;gap:6px}
+#B2 .chev div{flex:1;height:84px;background:var(--cream2);clip-path:polygon(0 0,94% 0,100% 50%,94% 100%,0 100%,6% 50%);padding:10px 0 0 64px;font-size:24px;line-height:1.25}
+#B2 .chev div:first-child{clip-path:polygon(0 0,94% 0,100% 50%,94% 100%,0 100%);padding-left:28px}
+#B2 .chev b{display:block;font-size:18px;letter-spacing:.1em;color:var(--car)}
+/* B3 */
+#B3 .pad{position:absolute;inset:44px 56px}
+#B3 .tcard{position:absolute;left:56px;top:168px;width:640px;padding:12px 20px 8px}
+#B3 table{width:100%;border-collapse:collapse;font-size:24px}
+#B3 th{white-space:nowrap;font-size:16px;font-weight:800;letter-spacing:.05em;color:var(--muted);text-align:right;padding:8px 8px;border-bottom:1.5px solid var(--cream3)}
+#B3 th:first-child,#B3 td:first-child{text-align:left}
+#B3 td{white-space:nowrap;padding:7px 8px;text-align:right;border-bottom:1px solid var(--cream2)}
+#B3 tr:last-child td{border:0;color:var(--car6);font-weight:800}
+#B3 .kpi{position:absolute;left:720px;top:168px;width:504px;height:176px;background:var(--car);color:var(--white);border-radius:18px;padding:22px 26px}
+#B3 .kpi .lab{font-size:20px;font-weight:800;letter-spacing:.14em;opacity:.85}
+#B3 .kpi .v{font-size:76px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+#B3 .kpi .c{font-size:20px;font-weight:600}
+#B3 .chart{position:absolute;left:720px;top:360px;width:504px;height:176px;padding:14px 20px}
+#B3 .chart .h{font-size:18px;font-weight:800;color:var(--esp6);display:flex;gap:18px}
+#B3 .chart .h i{display:inline-block;width:18px;height:4px;vertical-align:middle;margin-right:6px}
+#B3 .calc{position:absolute;left:56px;top:530px;width:640px;display:grid;grid-template-columns:1fr;gap:2px;font-size:24px;color:var(--esp6)}
+#B3 .calc b{color:var(--esp)}
+#B3 .closing{position:absolute;left:720px;top:552px;width:504px;font-size:22px;line-height:1.3;color:var(--esp7)}
+
+/* ============ C: Panel gelap + mockup ============ */
+.C .panel{position:absolute;left:0;top:0;bottom:0;width:470px;background:var(--esp);color:var(--cream);padding:48px 44px}
+.C .kick{font-size:18px;font-weight:800;letter-spacing:.14em;color:#e9a46c}
+.C .panel h2{font-weight:800;font-size:42px;line-height:1.1;letter-spacing:-.015em;margin-top:14px}
+.C .right{position:absolute;left:470px;right:0;top:0;bottom:0;padding:48px 52px}
+.C .pno{position:absolute;left:44px;bottom:26px;font-size:16px;color:#a8968a}
+/* C1 */
+#C1 .panel{width:560px;display:flex;flex-direction:column}
+#C1 h1{font-weight:800;font-size:34px;line-height:1.12;letter-spacing:-.015em;margin:20px 0 18px}
+#C1 h1 em{font-style:normal;color:#e9a46c}
+#C1 .case{font-size:24px;font-weight:600}
+#C1 .kw{font-size:18px;color:#cdbca9;margin-top:18px;line-height:1.45}
+#C1 .names{margin-top:auto;font-size:19px;line-height:1.5;color:#e8dccd;border-top:1px solid #5a4033;padding-top:16px}
+#C1 .right{left:560px;background:linear-gradient(160deg,var(--cream) 0 60%,var(--cream2) 60%)}
+#C1 .laptop{position:absolute;left:46px;top:120px;width:560px}
+#C1 .laptop .scr{background:#1b120d;border-radius:14px 14px 0 0;padding:12px 12px 14px}
+#C1 .laptop img{width:100%;display:block;border-radius:4px}
+#C1 .laptop .base{height:18px;background:#cfc3b4;border-radius:0 0 18px 18px;margin:0 -34px;position:relative}
+#C1 .laptop .base:after{content:"";position:absolute;left:50%;top:0;width:90px;height:7px;margin-left:-45px;background:#b9ab9a;border-radius:0 0 8px 8px}
+#C1 .phone{position:absolute;right:46px;top:250px;width:170px;height:368px;background:#1b120d;border-radius:28px;padding:9px;box-shadow:0 20px 40px rgba(43,29,22,.25)}
+#C1 .phone div{width:100%;height:100%;border-radius:20px;overflow:hidden;background:#fff}
+#C1 .phone img{width:100%;display:block}
+#C1 .url{position:absolute;left:46px;top:56px;font-size:24px;font-weight:800;color:var(--esp)}
+#C1 .url small{display:block;font-size:16px;font-weight:700;letter-spacing:.14em;color:var(--car)}
+/* C2 */
+#C2 .panel .def{font-size:24px;line-height:1.42;margin-top:26px;color:#e8dccd}
+#C2 .panel .def b{color:var(--cream)}
+#C2 .right h3{font-size:20px;font-weight:800;letter-spacing:.12em;color:var(--car)}
+#C2 .heads{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+#C2 .heads div{background:var(--white);border:1.5px solid var(--cream3);border-radius:14px;padding:14px 16px;font-size:22px;line-height:1.3;color:var(--esp6);height:150px;position:relative}
+#C2 .heads .ico{position:absolute;right:14px;top:14px;width:30px;height:30px;color:var(--car)}
+#C2 .heads div+div:before{content:"";position:absolute;left:-17px;top:62px;border:8px solid transparent;border-left:10px solid var(--car)}
+#C2 .heads b{display:block;font-size:24px;color:var(--esp);margin-bottom:2px}
+#C2 .flow{margin-top:34px;display:grid;grid-template-columns:150px 1fr;gap:18px 16px;align-items:center}
+#C2 .flow .k{font-size:24px;font-weight:800}
+#C2 .flow .bar{height:96px;border-radius:12px;display:flex;align-items:center;padding:0 20px;font-size:24px;position:relative}
+#C2 .flow .p{background:var(--car1);color:var(--car6)}
+#C2 .flow .q{background:var(--leaf1);color:var(--leaf)}
+#C2 .flow .i{background:#f6dfd8;color:var(--red);border:2px dashed var(--red)}
+#C2 .flow .bar svg{width:28px;height:28px;margin-right:12px;flex:none}
+#C2 .cap{position:absolute;left:52px;right:52px;bottom:34px;font-size:18px;color:var(--muted)}
+/* C3 */
+#C3 .big{margin-top:44px}
+#C3 .big .lab{font-size:20px;font-weight:800;letter-spacing:.14em;color:#e9a46c}
+#C3 .big .v{font-size:84px;font-weight:800;letter-spacing:-.035em;line-height:1}
+#C3 .big .c{display:inline-block;margin-top:14px;background:var(--leaf);color:#fff;font-size:22px;font-weight:800;padding:6px 14px;border-radius:999px}
+#C3 .big .crit{font-size:22px;color:#cdbca9;margin-top:10px}
+#C3 .panel .f9{position:absolute;left:44px;right:44px;bottom:70px;border-top:1px solid #5a4033;padding-top:16px;font-size:22px;line-height:1.4;color:#e8dccd}
+#C3 .panel .f9 b{color:var(--cream);font-size:30px}
+#C3 table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:24px}
+#C3 th{font-size:17px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-align:right;padding:0 12px 2px}
+#C3 th:first-child,#C3 td:first-child{text-align:left}
+#C3 td{background:var(--white);padding:13px 12px;text-align:right}
+#C3 td:first-child{border-radius:10px 0 0 10px}#C3 td:last-child{border-radius:0 10px 10px 0}
+#C3 .bar{display:inline-block;height:12px;background:var(--car);border-radius:6px;vertical-align:middle;margin-right:10px}
+#C3 tr.n td{background:var(--esp);color:var(--cream);font-weight:800}
+#C3 .calc{margin-top:16px;display:grid;grid-template-columns:1fr;gap:2px 20px;font-size:24px;color:var(--esp6)}
+#C3 .calc b{color:var(--esp)}
+#C3 .closing{margin-top:12px;font-size:24px;line-height:1.35;color:var(--esp7)}
+</style></head><body>
+
+<!-- ===================== A ===================== -->
+<section class="s A" id="A1">
+  <div class="grain"></div>
+  <div class="l">
+    <div class="kick" style="color:#e9a46c">TUGAS AKHIR SUPPLY CHAIN MANAGEMENT · KELOMPOK 3</div>
+    <h1>Sistem Informasi Persediaan Berbasis Web dengan <em>Metode FIFO</em> dan <em>Peramalan Simple Moving Average</em> untuk Usaha Penyangraian Kopi Skala Mikro</h1>
+    <div class="case">Studi kasus: <b>Dopy Coffee Roastery</b>, Kabupaten Jember</div>
+    <div class="kw"><span>Kata kunci:</span><span>sistem informasi persediaan</span><span>FIFO</span><span>simple moving average</span><span>MAPE</span><span>rantai pasok kopi</span></div>
+  </div>
+  <div class="shot"><img src="../sumber-media/s10-4.png" alt=""></div>
+  <div class="names"><b>Rhenata Evrilia Putri</b> · <b>Dewi Andini Putri</b> · <b>Nathania Eka Yanuamalia</b> · <b>Ahimsa Jenar Bramsaifstyo Kusuma</b></div>
+  <div class="url">Demo: scm.tiyoouw.app</div>
+</section>
+
+<section class="s A" id="A2">
+  <div class="pad">
+    <div class="kick">KONSEP DASAR SCM (1)</div>
+    <h2>Rantai pasok dan tiga arusnya</h2>
+    <p class="def"><b>Supply chain management</b>: koordinasi fungsi bisnis di dalam dan antarperusahaan dalam satu rantai pasok untuk meningkatkan <b>kinerja jangka panjang</b> seluruh rantai [1].</p>
+  </div>
+  <div class="chain">
+    <div class="node n1"><div class="ico" data-i="truck"></div><div class="lab">HULU</div><div class="t">Pemasok</div><div class="d">green bean &amp; kemasan</div></div>
+    <div class="node n2"><div class="ico" data-i="coffee" style="color:#e9a46c"></div><div class="lab" style="color:#e9a46c">TENGAH</div><div class="t">Roastery</div><div class="d">sortasi–sangrai–giling–kemas</div></div>
+    <div class="node n3"><div class="ico" data-i="store"></div><div class="lab">HILIR</div><div class="t">Pelanggan</div><div class="d">kafe &amp; konsumen</div></div>
+  </div>
+  <div class="flows">
+    <div class="fl p"><svg width="1168" height="52"><line x1="8" y1="26" x2="1150" y2="26" stroke="#b8672e" stroke-width="4"/><path d="M1148 16 L1166 26 L1148 36 Z" fill="#b8672e"/></svg><span><b>Produk</b> pemasok → roastery → pelanggan</span></div>
+    <div class="fl k"><svg width="1168" height="52"><line x1="18" y1="26" x2="1160" y2="26" stroke="#4f7a45" stroke-width="4"/><path d="M20 16 L2 26 L20 36 Z" fill="#4f7a45"/></svg><span><b>Keuangan</b> arah sebaliknya (pelanggan → kas → pemasok)</span></div>
+    <div class="fl i"><svg width="1168" height="52"><line x1="4" y1="26" x2="1164" y2="26" stroke="#b3402e" stroke-width="4" stroke-dasharray="12 9"/></svg><span><b>Informasi</b> pesanan &amp; stok. <b>Inilah yang putus di Dopy.</b></span></div>
+  </div>
+  <div class="note">Tiga arus [12] · Hulu: pemasok green bean &amp; kemasan · Tengah: sortasi–sangrai–giling–kemas · Hilir: kafe &amp; konsumen</div>
+  <div class="foot" style="bottom:14px;justify-content:flex-end"><span>4</span></div>
+</section>
+
+<section class="s A" id="A3">
+  <div class="pad">
+    <div class="kick">HASIL PERAMALAN</div>
+    <h2 style="font-size:40px">Tabel 2: SMA-4 pada roast bean arabika kemasan 200 g (kg)</h2>
+  </div>
+  <table class="num">
+    <tr><th>Minggu</th><th>Aktual</th><th>Ramalan SMA-4</th><th>Selisih</th><th>Error (%)</th></tr>
+    <tr><td>1–4</td><td>20; 18; 21; 19</td><td>–</td><td>–</td><td>–</td></tr>
+    <tr><td>5</td><td>22</td><td>19,50</td><td>2,50</td><td>11,36</td></tr>
+    <tr><td>6</td><td>20</td><td>20,00</td><td>0,00</td><td>0,00</td></tr>
+    <tr><td>7</td><td>19</td><td>20,50</td><td>1,50</td><td>7,89</td></tr>
+    <tr><td>8</td><td>21</td><td>20,00</td><td>1,00</td><td>4,76</td></tr>
+    <tr class="f9"><td>9</td><td>?</td><td>20,50</td><td>–</td><td>–</td></tr>
+  </table>
+  <div class="big">
+    <div class="lab">MAPE</div>
+    <div class="v num">6,0025<small>%</small></div>
+    <span class="pill">Sangat akurat</span>
+    <div class="crit">&lt; 10%, kriteria Lewis [26]</div>
+  </div>
+  <div class="calc num">
+    <div class="r"><span>F(5) = (20+18+21+19)/4</span><b>19,50</b></div>
+    <div class="r"><span>F(9) = (22+20+19+21)/4</span><b>20,50</b></div>
+    <div class="r"><span>MAPE = (11,36+0+7,89+4,76)/4</span></div>
+    <div class="r"><span></span><b>= 6,0025%</b></div>
+  </div>
+  <p class="closing">Ramalan minggu ke-9 (<b>20,50 kg</b>) menjadi dasar rekomendasi sangrai. Menu Peramalan menampilkan F5–F9 dan MAPE yang sama dengan hitungan manual.</p>
+  <div class="foot" style="bottom:14px;justify-content:flex-end"><span>13</span></div>
+</section>
+
+<!-- ===================== B ===================== -->
+<section class="s B" id="B1">
+  <div class="top"></div>
+  <div class="l">
+    <span class="kick">TUGAS AKHIR SUPPLY CHAIN MANAGEMENT · KELOMPOK 3</span>
+    <h1>Sistem Informasi Persediaan Berbasis Web dengan <em>Metode FIFO</em> dan <em>Peramalan Simple Moving Average</em> untuk Usaha Penyangraian Kopi Skala Mikro</h1>
+    <div class="case">Studi kasus: <b style="color:var(--esp)">Dopy Coffee Roastery</b>, Kabupaten Jember</div>
+  </div>
+  <div class="kwl">KATA KUNCI</div>
+  <div class="row">
+    <div class="card"><div class="ib ico" data-i="file-text"></div><div class="t">sistem informasi persediaan</div></div>
+    <div class="card"><div class="ib ico" data-i="layers"></div><div class="t">FIFO</div></div>
+    <div class="card"><div class="ib ico" data-i="trending-up"></div><div class="t">simple moving average</div></div>
+    <div class="card"><div class="ib ico" data-i="target"></div><div class="t">MAPE</div></div>
+    <div class="card"><div class="ib ico" data-i="coffee"></div><div class="t">rantai pasok kopi</div></div>
+  </div>
+  <div class="bot">
+    <div class="n"><b>Rhenata Evrilia Putri</b> · <b>Dewi Andini Putri</b> · <b>Nathania Eka Yanuamalia</b> · <b>Ahimsa Jenar Bramsaifstyo Kusuma</b></div>
+    <div class="u"><small>DEMO</small>scm.tiyoouw.app</div>
+  </div>
+</section>
+
+<section class="s B" id="B2">
+  <div class="pad">
+    <span class="kick">KONSEP DASAR SCM (1)</span>
+    <h2>Rantai pasok dan tiga arusnya</h2>
+    <p class="def"><b>Supply chain management</b>: koordinasi fungsi bisnis di dalam dan antarperusahaan dalam satu rantai pasok untuk meningkatkan <b>kinerja jangka panjang</b> seluruh rantai [1]. Tiga arus [12]:</p>
+  </div>
+  <div class="grid">
+    <div class="card p"><div class="ib ico" data-i="package"></div><div class="t">Produk</div><div class="d">pemasok → roastery → pelanggan</div>
+      <div class="mini"><span>Pemasok</span><i></i><span>Pelanggan</span></div></div>
+    <div class="card k"><div class="ib ico" data-i="banknote"></div><div class="t">Keuangan</div><div class="d">arah sebaliknya (pelanggan → kas → pemasok)</div>
+      <div class="mini"><span>Pemasok</span><i></i><span>Pelanggan</span></div></div>
+    <div class="card i"><div class="ib ico" data-i="unplug"></div><span class="warn">PUTUS</span><div class="t">Informasi</div><div class="d">pesanan &amp; stok. <b style="color:#fff">Inilah yang putus di Dopy.</b></div>
+      <div class="mini"><span>Pemasok</span><i></i><span>Pelanggan</span></div></div>
+  </div>
+  <div class="chev">
+    <div><b>HULU</b>pemasok green bean &amp; kemasan</div>
+    <div><b>TENGAH</b>sortasi–sangrai–giling–kemas</div>
+    <div><b>HILIR</b>kafe &amp; konsumen</div>
+  </div>
+  <div class="foot" style="bottom:14px;justify-content:flex-end"><span>4</span></div>
+</section>
+
+<section class="s B" id="B3">
+  <div class="pad">
+    <span class="kick">HASIL PERAMALAN</span>
+    <h2 style="font-size:40px">Tabel 2: SMA-4 pada roast bean arabika kemasan 200 g (kg)</h2>
+  </div>
+  <div class="card tcard"><table class="num">
+    <tr><th>MINGGU</th><th>AKTUAL</th><th>RAMALAN SMA-4</th><th>SELISIH</th><th>ERROR (%)</th></tr>
+    <tr><td>1–4</td><td>20; 18; 21; 19</td><td>–</td><td>–</td><td>–</td></tr>
+    <tr><td>5</td><td>22</td><td>19,50</td><td>2,50</td><td>11,36</td></tr>
+    <tr><td>6</td><td>20</td><td>20,00</td><td>0,00</td><td>0,00</td></tr>
+    <tr><td>7</td><td>19</td><td>20,50</td><td>1,50</td><td>7,89</td></tr>
+    <tr><td>8</td><td>21</td><td>20,00</td><td>1,00</td><td>4,76</td></tr>
+    <tr><td>9</td><td>?</td><td>20,50</td><td>–</td><td>–</td></tr>
+  </table></div>
+  <div class="kpi"><div class="lab">MAPE</div><div class="v num">6,0025%</div><div class="c">Sangat akurat (&lt; 10%, kriteria Lewis [26])</div></div>
+  <div class="card chart">
+    <div class="h"><span><i style="background:#2b1d16"></i>Aktual</span><span><i style="background:#b8672e"></i>Ramalan SMA-4</span></div>
+    <svg id="b3chart" width="464" height="124"></svg>
+  </div>
+  <div class="calc num">
+    <div>F(5) = (20+18+21+19)/4 = <b>19,50</b></div>
+    <div>F(9) = (22+20+19+21)/4 = <b>20,50</b></div>
+    <div>MAPE = (11,36+0+7,89+4,76)/4 = <b>6,0025%</b></div>
+  </div>
+  <p class="closing">Ramalan minggu ke-9 (<b>20,50 kg</b>) menjadi dasar rekomendasi sangrai. Menu Peramalan menampilkan F5–F9 dan MAPE yang sama dengan hitungan manual.</p>
+</section>
+
+<!-- ===================== C ===================== -->
+<section class="s C" id="C1">
+  <div class="panel">
+    <div class="kick">TUGAS AKHIR SUPPLY CHAIN MANAGEMENT · KELOMPOK 3</div>
+    <h1>Sistem Informasi Persediaan Berbasis Web dengan <em>Metode FIFO</em> dan <em>Peramalan Simple Moving Average</em> untuk Usaha Penyangraian Kopi Skala Mikro</h1>
+    <div class="case">Studi kasus: <b>Dopy Coffee Roastery</b>, Kabupaten Jember</div>
+    <div class="kw">Kata kunci: sistem informasi persediaan; FIFO; simple moving average; MAPE; rantai pasok kopi</div>
+    <div class="names"><b>Rhenata Evrilia Putri</b> · <b>Dewi Andini Putri</b> · <b>Nathania Eka Yanuamalia</b> · <b>Ahimsa Jenar Bramsaifstyo Kusuma</b></div>
+  </div>
+  <div class="right">
+    <div class="url"><small>DEMO</small>scm.tiyoouw.app</div>
+    <div class="laptop"><div class="scr"><img src="../sumber-media/s10-4.png" alt=""></div><div class="base"></div></div>
+    <div class="phone"><div><img src="../../screenshots/21-m-dashboard.png" alt=""></div></div>
+  </div>
+</section>
+
+<section class="s C" id="C2">
+  <div class="panel">
+    <div class="kick">KONSEP DASAR SCM (1)</div>
+    <h2>Rantai pasok dan tiga arusnya</h2>
+    <p class="def"><b>Supply chain management</b>: koordinasi fungsi bisnis di dalam dan antarperusahaan dalam satu rantai pasok untuk meningkatkan <b>kinerja jangka panjang</b> seluruh rantai [1].</p>
+    <div class="pno">4</div>
+  </div>
+  <div class="right">
+    <h3>TIGA ARUS [12]</h3>
+    <div class="heads">
+      <div><span data-i="truck"></span><b>Hulu</b>pemasok green bean &amp; kemasan</div>
+      <div><span data-i="coffee"></span><b>Tengah</b>sortasi–sangrai–giling–kemas</div>
+      <div><span data-i="store"></span><b>Hilir</b>kafe &amp; konsumen</div>
+    </div>
+    <div class="flow">
+      <div class="k" style="color:var(--car6)">Produk</div><div class="bar p"><span class="ico" data-i="package" style="width:28px;height:28px;margin-right:12px"></span>pemasok → roastery → pelanggan</div>
+      <div class="k" style="color:var(--leaf)">Keuangan</div><div class="bar q"><span class="ico" data-i="banknote" style="width:28px;height:28px;margin-right:12px"></span>arah sebaliknya (pelanggan → kas → pemasok)</div>
+      <div class="k" style="color:var(--red)">Informasi</div><div class="bar i"><span class="ico" data-i="unplug" style="width:28px;height:28px;margin-right:12px"></span><span>pesanan &amp; stok. <b>Inilah yang putus di Dopy.</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="s C" id="C3">
+  <div class="panel">
+    <div class="kick">HASIL PERAMALAN</div>
+    <h2 style="font-size:34px">Tabel 2: SMA-4 pada roast bean arabika kemasan 200 g (kg)</h2>
+    <div class="big"><div class="lab">MAPE</div><div class="v num">6,0025%</div><span class="c">Sangat akurat</span><div class="crit">&lt; 10%, kriteria Lewis [26]</div></div>
+    <div class="f9">Ramalan minggu ke-9<br><b class="num">20,50 kg</b></div>
+    <div class="pno">13</div>
+  </div>
+  <div class="right">
+    <table class="num">
+      <tr><th>Minggu</th><th>Aktual</th><th>Ramalan SMA-4</th><th>Selisih</th><th>Error (%)</th></tr>
+      <tr><td>1–4</td><td>20; 18; 21; 19</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>5</td><td>22</td><td>19,50</td><td>2,50</td><td><span class="bar" style="width:68px"></span>11,36</td></tr>
+      <tr><td>6</td><td>20</td><td>20,00</td><td>0,00</td><td><span class="bar" style="width:2px"></span>0,00</td></tr>
+      <tr><td>7</td><td>19</td><td>20,50</td><td>1,50</td><td><span class="bar" style="width:47px"></span>7,89</td></tr>
+      <tr><td>8</td><td>21</td><td>20,00</td><td>1,00</td><td><span class="bar" style="width:29px"></span>4,76</td></tr>
+      <tr class="n"><td>9</td><td>?</td><td>20,50</td><td>–</td><td>–</td></tr>
+    </table>
+    <div class="calc num">
+      <div>F(5) = (20+18+21+19)/4 = <b>19,50</b></div>
+      <div>F(9) = (22+20+19+21)/4 = <b>20,50</b></div>
+      <div>MAPE = (11,36+0+7,89+4,76)/4 = <b>6,0025%</b></div>
+    </div>
+    <p class="closing">Ramalan minggu ke-9 (20,50 kg) menjadi dasar rekomendasi sangrai. Menu Peramalan menampilkan F5–F9 dan MAPE yang sama dengan hitungan manual.</p>
+  </div>
+</section>
+
+<script>
+const I={
+truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+coffee:'<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>',
+store:'<path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/>',
+package:'<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>',
+banknote:'<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+unplug:'<path d="m19 5 3-3"/><path d="m2 22 3-3"/><path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z"/><path d="M7.5 13.5 10 11"/><path d="M10.5 16.5 13 14"/><path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z"/>',
+layers:'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+'trending-up':'<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
+'file-text':'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'};
+document.querySelectorAll('[data-i]').forEach(e=>{e.classList.add('ico');e.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[e.dataset.i]}</svg>`});
+// B3 line chart from Tabel 2 (actual weeks 1-8, forecast weeks 5-9)
+(()=>{const s=document.getElementById('b3chart'),W=464,H=124,px=i=>28+(i-1)*(W-48)/8,py=v=>H-24-(v-17)/(23-17)*(H-44);
+const A=[20,18,21,19,22,20,19,21],F={5:19.5,6:20,7:20.5,8:20,9:20.5};let g='';
+for(const v of [18,20,22])g+=`<line x1="24" x2="${W}" y1="${py(v)}" y2="${py(v)}" stroke="#ece3d7"/><text x="0" y="${py(v)+5}" font-size="14" fill="#7a6a5f">${v}</text>`;
+for(let i=1;i<=9;i++)g+=`<text x="${px(i)-4}" y="${H-2}" font-size="14" fill="#7a6a5f">${i}</text>`;
+g+=`<polyline fill="none" stroke="#2b1d16" stroke-width="3" points="${A.map((v,i)=>px(i+1)+','+py(v)).join(' ')}"/>`;
+g+=`<polyline fill="none" stroke="#b8672e" stroke-width="3" stroke-dasharray="7 5" points="${Object.entries(F).map(([k,v])=>px(+k)+','+py(v)).join(' ')}"/>`;
+g+=`<circle cx="${px(9)}" cy="${py(20.5)}" r="6" fill="#b8672e"/>`;s.innerHTML=g})();
+</script>
+</body></html>

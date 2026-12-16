@@ -1,0 +1,390 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>:root{--esp:#2b1d16;--esp7:#3d2a20;--esp6:#5a4033;--cream:#f6f1ea;--cream2:#ece3d7;--cream3:#dfd2c1;--car:#b8672e;--car6:#9a5423;--car1:#f6e6d8;--leaf:#4f7a45;--leaf1:#e3eedf;--muted:#6f5f54;--white:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#777;font-family:'Plus Jakarta Sans',sans-serif;color:var(--esp);-webkit-font-smoothing:antialiased}
+b{font-weight:700}
+.k{color:var(--car6)}
+.s{position:relative;width:1280px;height:720px;overflow:hidden;margin:0 0 24px;background:var(--cream)}
+.ic{display:block;width:24px;height:24px}
+.T{line-height:1.25}
+.cap{font-size:16px;line-height:1.3}
+
+/* header + footer (content slides) */
+.hd{position:absolute;left:64px;top:36px;width:1152px}
+.kick{display:inline-block;background:var(--car6);border-radius:6px;padding:5px 12px}
+.kick .T{color:#fff;font-size:17px;font-weight:700;letter-spacing:.1em;line-height:1.2}
+.title{font-size:34px;font-weight:700;line-height:1.2;letter-spacing:-.01em;margin-top:12px;width:1152px}
+.bd{position:absolute;left:64px;width:1152px;display:flex;flex-direction:column;gap:18px}
+.foot{position:absolute;left:64px;top:686px;color:var(--muted)}
+.pno{position:absolute;right:64px;top:686px;color:var(--muted);font-weight:700;text-align:right;width:60px}
+
+/* common */
+.p{font-size:24px;line-height:1.25;color:var(--esp7)}
+.p.sm{line-height:1.22}
+.h{font-size:26px;font-weight:700;line-height:1.2}
+.h2{font-size:28px;font-weight:700;line-height:1.2}
+.card{background:var(--white);border-radius:16px;border:1.5px solid var(--cream3)}
+.ib{width:48px;height:48px;border-radius:12px;background:var(--car1);color:var(--car);padding:12px;flex:none}
+.ib.leaf{background:var(--leaf1);color:var(--leaf)}
+.ib.dk{background:#4a332a;color:#f0a37f}
+.ib .ic{width:24px;height:24px}
+.row{display:flex;gap:14px;align-items:center}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.g2.eq{align-items:stretch}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.g2x2{display:grid;grid-template-columns:1fr 1fr;gap:20px 24px}
+.g57{display:grid;grid-template-columns:462px 666px;gap:24px;align-items:start}
+.g75{display:grid;grid-template-columns:666px 462px;gap:24px;align-items:start}
+.sub{font-weight:700;letter-spacing:.1em;color:var(--car6);font-size:17px}
+.call{display:flex;gap:18px;align-items:flex-start;padding:18px 22px;background:var(--car1);border-color:#ecd3bd}
+
+/* 1 title */
+#s1 .stripe{position:absolute;left:0;top:0;width:1280px;height:14px;background:var(--esp);border-radius:0}
+#s1 .t1{position:absolute;left:64px;top:56px;width:1152px}
+#s1 h1{font-size:44px;font-weight:700;line-height:1.25;letter-spacing:-.015em;margin:18px 0 14px;width:1152px}
+#s1 .case{font-size:26px;color:var(--esp6)}
+#s1 .kwl{margin-top:22px;font-weight:700;letter-spacing:.1em;color:var(--car6);font-size:17px}
+#s1 .kws{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:10px;align-items:stretch}
+#s1 .kw{padding:16px;display:flex;flex-direction:column;gap:12px}
+#s1 .kw .T{font-size:24px;font-weight:700;line-height:1.2}
+#s1 .band{position:absolute;left:0;top:600px;width:1280px;height:120px;background:var(--esp);border-radius:0;display:flex;align-items:center;justify-content:space-between;padding:0 64px}
+#s1 .names{font-size:24px;font-weight:700;color:#f0b48a;width:820px;line-height:1.3}
+#s1 .demo{text-align:right}
+#s1 .demo .cap{color:#d9c8b6;font-weight:700;letter-spacing:.1em}
+#s1 .url{font-size:24px;font-weight:700;color:var(--cream)}
+
+/* 2 */
+.stat{display:flex;gap:16px;align-items:center;padding:14px 18px}
+.stat .big{font-size:40px;font-weight:700;color:var(--car6);flex:none;width:170px;line-height:1.2}
+.prob{display:flex;gap:16px;align-items:flex-start;padding:14px 18px 16px;position:relative}
+.num{width:40px;height:40px;border-radius:20px;background:var(--esp);flex:none;display:flex;align-items:center;justify-content:center}
+.num .T{color:#fff;font-weight:700;font-size:24px;line-height:1.2}
+.prob .txt{flex:1;display:flex;flex-direction:column;gap:2px;padding-right:34px}
+.prob .h{font-size:24px}
+.ic.side{position:absolute;right:16px;top:18px;width:28px;height:28px;color:var(--car)}
+
+/* 3 */
+.goal{display:flex;gap:18px;align-items:flex-start;padding:22px;position:relative;min-height:220px}
+.goal .gn{font-size:56px;font-weight:700;color:var(--car6);line-height:1.2;width:44px;flex:none}
+.goal .txt{display:flex;flex-direction:column;gap:8px;padding-right:56px}
+.goal .ib{position:absolute;right:22px;top:22px}
+
+/* 4 */
+.lead{width:1152px}
+.flows{gap:12px}
+.flow{display:flex;gap:16px;align-items:flex-start;padding:16px 18px}
+.flow .txt{display:flex;flex-direction:column;gap:2px}
+.flow.dark{background:var(--esp);border-color:var(--esp)}
+.flow.dark .h{color:var(--cream)}.flow.dark .p{color:#eadccd}
+.fig{padding:10px;display:flex;align-items:center;justify-content:center}
+.fig .I{width:100%;display:block}
+.figcap{color:var(--muted)}
+
+/* 5 */
+.g2x2.tight{gap:16px 24px}
+.con{padding:14px 20px;display:flex;flex-direction:column;gap:8px}
+.con .ib{width:40px;height:40px;padding:8px}
+.bd>.goals{flex:1;grid-auto-rows:1fr}
+
+/* 6 */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.step{padding:12px 12px 12px 16px;display:flex;flex-direction:column;gap:4px;position:relative}
+.step .row{display:block}
+.step .ic.st{position:absolute;right:10px;top:14px;width:22px;height:22px;color:var(--car)}
+.step .h{font-size:24px;padding-right:22px}
+.step .cap2{font-size:24px;line-height:1.25;color:var(--esp6)}
+.step.on{background:var(--esp);border-color:var(--esp)}.step.on .h{color:var(--cream)}.step.on .cap2{color:#eadccd}.step.on .ic{color:#f0a37f}
+.note{font-size:24px}
+.fm{padding:16px 20px;display:flex;flex-direction:column;gap:10px}
+.formula{background:var(--car1);border-radius:10px;padding:8px 12px}
+.formula .T{font-size:24px;font-weight:400;color:var(--car6);letter-spacing:-.01em}
+
+/* 7 */
+.uml{height:372px;padding:12px}
+.uml .I{width:auto;max-width:100%;max-height:100%}
+
+/* 8/9 */
+.fm2{padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+.eqs{font-size:30px;font-weight:700;line-height:1.55;color:var(--car6)}
+.kets .card{padding:18px 22px}
+.sm2{line-height:1.4}
+
+/* 10 */
+.role{padding:20px;display:flex;flex-direction:column;gap:6px}
+.role .row{margin-bottom:8px}
+.lbl{font-weight:700;letter-spacing:.1em;color:var(--car6);margin-top:8px;font-size:16px}
+.call.wide{padding:16px 22px}
+
+/* 11-13 */
+.browser{background:#1b120d;border-radius:12px;padding:26px 8px 8px;position:relative}
+.dots{position:absolute;left:12px;top:8px;display:flex;gap:7px}.dots i{display:block;width:10px;height:10px;border-radius:5px}.d1{background:#e06a4f}.d2{background:#e9b44c}.d3{background:#6fb36a}
+.browser .I{width:100%;display:block;border-radius:4px}
+
+/* tables */
+.tcard{padding:6px 16px}
+.TB{width:100%;border-collapse:collapse}
+.TB th{font-weight:700;letter-spacing:.04em;color:var(--muted);text-align:right;padding:10px 8px;border-bottom:1.5px solid var(--cream3);white-space:nowrap;text-transform:uppercase}
+.TB td{font-size:24px;line-height:1.2;text-align:right;padding:5px 8px;border-bottom:1px solid var(--cream2);white-space:nowrap}
+.TB th:first-child,.TB td:first-child{text-align:left}
+.TB tr:last-child td{border-bottom:0}
+.TB tr.hl td{color:var(--car6);font-weight:700}
+.t3 td{padding:6px 10px}.t3 th{padding:10px}
+.t3 td:nth-child(2),.t3 th:nth-child(2){text-align:left}
+
+/* 14 */
+.calc{line-height:1.3}
+.kpi{background:var(--car6);border-radius:16px;padding:16px 22px;color:#fff}
+.kpi .cap{font-weight:700;letter-spacing:.12em;color:#fff}
+.kpi .v{font-size:56px;font-weight:700;line-height:1.2;letter-spacing:-.02em}
+.kpi .kc{font-size:24px;font-weight:700;line-height:1.2}
+.chartc{padding:8px 10px;height:200px}
+.CH{width:100%;height:100%}
+
+/* 16 */
+.as{padding:14px 16px;min-height:96px;display:flex;align-items:center}
+.app{margin-top:6px}
+
+/* 17 */
+.kes{gap:16px 24px}
+.ke{display:flex;gap:16px;align-items:flex-start;padding:16px 20px}
+.ok{width:40px;height:40px;border-radius:20px;background:var(--leaf);flex:none;display:flex;align-items:center;justify-content:center}
+.ok .T{color:#fff;font-size:24px;font-weight:700;line-height:1.2}
+.warnc{padding:16px 20px;background:var(--cream2);border-color:var(--cream3)}
+
+/* 18 */
+.rows{display:flex;flex-direction:column;gap:12px}
+.sr{display:grid;grid-template-columns:56px 48px 270px 1fr;gap:18px;align-items:center;padding:12px 20px}
+.sn{font-size:32px;font-weight:700;color:var(--car6);line-height:1.2}
+.sr .h{font-size:24px}
+
+/* 19-20 */
+.refs{font-size:24px;line-height:1.28;width:1152px}
+
+/* fill the free height on lighter slides */
+#s8 .bd>.g2{flex:1}#s8 .fm2{justify-content:flex-start;gap:22px}#s8 .eqs{font-size:30px;line-height:1.7}
+#s9 .bd>.kets{flex:1}#s9 .sm2{font-size:25px;line-height:1.55}
+#s14 .g75>.col:last-child{height:528px}#s14 .chartc{flex:1;height:auto}
+#s15 .tcard.full{padding:10px 20px}#s15 .t3 td{padding:9px 10px}#s15 .t3 th{padding:12px 10px}
+#s16 .g4{gap:20px}#s16 .as{min-height:128px;padding:18px 20px}#s16 .as .p{font-size:26px}#s16 .call{margin-top:14px;padding:24px 26px}#s16 .call .p{font-size:26px;line-height:1.35}
+#s17 .bd>.kes{flex:1;grid-auto-rows:1fr}#s17 .ke .p{font-size:25px;line-height:1.28}#s17 .ke{align-items:center}
+#s18 .rows{flex:1}#s18 .sr{flex:1;padding:14px 22px}#s18 .sr .p{font-size:26px}#s18 .sr .h{font-size:26px}
+.refs{line-height:1.37}
+</style></head><body>
+<section class="s" id="s1">
+  <div class="R stripe"></div>
+  <div class="t1">
+    <div class="R kick"><div class="T cap">TUGAS AKHIR SUPPLY CHAIN MANAGEMENT · KELOMPOK 3</div></div>
+    <h1 class="T">Sistem Informasi Persediaan Berbasis Web dengan <span class="k">Metode FIFO</span> dan <span class="k">Peramalan Simple Moving Average</span> untuk Usaha Penyangraian Kopi Skala Mikro</h1>
+    <div class="T case">Studi kasus: <b>Dopy Coffee Roastery</b>, Kabupaten Jember</div>
+    <div class="T cap kwl">KATA KUNCI:</div>
+    <div class="kws">
+      <div class="R card kw"><div class="R ib "><svg class="ic " data-i="file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></div><div class="T">sistem informasi persediaan</div></div>
+      <div class="R card kw"><div class="R ib "><svg class="ic " data-i="layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg></div><div class="T">FIFO</div></div>
+      <div class="R card kw"><div class="R ib "><svg class="ic " data-i="trending-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></svg></div><div class="T">simple moving average</div></div>
+      <div class="R card kw"><div class="R ib "><svg class="ic " data-i="target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div><div class="T">MAPE</div></div>
+      <div class="R card kw"><div class="R ib "><svg class="ic " data-i="coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg></div><div class="T">rantai pasok kopi</div></div>
+    </div>
+  </div>
+  <div class="R band">
+    <div class="T names">Rhenata Evrilia Putri · Dewi Andini Putri · Nathania Eka Yanuamalia · Ahimsa Jenar Bramsaifstyo Kusuma</div>
+    <div class="demo"><div class="T cap">DEMO:</div><div class="T url">https://scm.tiyoouw.app</div></div>
+  </div>
+</section>
+<section class="s " id="s2">
+  <div class="hd"><div class="R kick"><div class="T cap">LATAR BELAKANG</div></div>
+  <h2 class="T title">Pencatatan manual membuat stok dan keputusan sangrai tidak terukur</h2></div>
+  <div class="bd" style="top:140px;height:536px">
+<div class="g2">
+  <div class="col">
+    <div class="T p">Dopy Coffee Roastery adalah usaha penyangraian kopi skala mikro di Kabupaten Jember. Produknya <b>green bean, roast bean, dan kopi bubuk</b> untuk kafe langganan dan konsumen akhir.</div>
+    <div class="R card stat"><div class="T big">27 SKU</div><div class="T p">3 jenis kopi × 3 bentuk × 3 kemasan = 27 SKU.</div></div>
+    <div class="R card stat"><div class="T big">54,40%</div><div class="T p">Nilai tambah terbesar rantai pasok kopi ada di pengolahan: <b>54,40%</b> pada kopi arabika di Jember [7], jadi penyangraian paling menuntut ketelitian.</div></div>
+    <div class="T p">Akurasi dan visibilitas data menentukan kinerja rantai pasok kopi Indonesia [8].</div>
+  </div>
+  <div class="col"><div class="R card prob"><div class="R num"><div class="T">1</div></div>
+  <div class="txt"><div class="T h">Kelebihan stok green bean</div><div class="T p">dibeli borongan tanpa hitungan permintaan</div></div><svg class="ic side" data-i="archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg></div><div class="R card prob"><div class="R num"><div class="T">2</div></div>
+  <div class="txt"><div class="T h">Kekurangan stok saat ramai</div><div class="T p">kapasitas sangrai terbatas</div></div><svg class="ic side" data-i="trending-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 17h6v-6"/><path d="m22 17-8.5-8.5-5 5L2 7"/></svg></div><div class="R card prob"><div class="R num"><div class="T">3</div></div>
+  <div class="txt"><div class="T h">Selisih stok &amp; FIFO tidak konsisten</div><div class="T p">pencatatan manual tanpa prosedur baku</div></div><svg class="ic side" data-i="scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/></svg></div><div class="R card prob"><div class="R num"><div class="T">4</div></div>
+  <div class="txt"><div class="T h">Informasi tersebar</div><div class="T p">WhatsApp, buku, spreadsheet: tidak ada angka berapa kg disangrai/dibeli</div></div><svg class="ic side" data-i="messages-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/></svg></div></div>
+</div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">2</div>
+</section>
+<section class="s " id="s3">
+  <div class="hd"><div class="R kick"><div class="T cap">TUJUAN</div></div>
+  <h2 class="T title">Merancang dan membangun sistem informasi persediaan berbasis web</h2></div>
+  <div class="bd" style="top:140px;height:536px"><div class="g2x2 goals"><div class="R card goal"><div class="T gn">1</div><div class="txt"><div class="T h2">Pencatatan per batch</div><div class="T p">penerimaan, sortasi, sangrai, giling, kemas, dan jual tercatat per batch dengan <b>FIFO otomatis</b></div></div><div class="R ib "><svg class="ic " data-i="clipboard-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></div></div><div class="R card goal"><div class="T gn">2</div><div class="txt"><div class="T h2">Peramalan SMA-4</div><div class="T p">meramalkan permintaan mingguan dengan simple moving average 4 minggu, akurasinya diukur dengan <b>MAPE</b></div></div><div class="R ib "><svg class="ic " data-i="chart-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg></div></div><div class="R card goal"><div class="T gn">3</div><div class="txt"><div class="T h2">Rekomendasi</div><div class="T p">mengubah ramalan menjadi <b>kg roast yang disangrai</b> dan <b>kg green bean yang dibeli</b> (safety stock &amp; ROP)</div></div><div class="R ib "><svg class="ic " data-i="calculator" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg></div></div><div class="R card goal"><div class="T gn">4</div><div class="txt"><div class="T h2">Skala usaha mikro</div><div class="T p">sederhana, bisa dibuka dari ponsel, dan hitungannya bisa diperiksa ulang pemilik</div></div><div class="R ib "><svg class="ic " data-i="smartphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg></div></div></div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">3</div>
+</section>
+<section class="s " id="s4">
+  <div class="hd"><div class="R kick"><div class="T cap">KONSEP DASAR SCM (1)</div></div>
+  <h2 class="T title">Rantai pasok dan tiga arusnya</h2></div>
+  <div class="bd" style="top:140px;height:536px">
+<div class="T p lead"><b>Supply chain management</b>: koordinasi fungsi bisnis di dalam dan antarperusahaan dalam satu rantai pasok untuk meningkatkan <b>kinerja jangka panjang</b> seluruh rantai [1].</div>
+<div class="g57">
+  <div class="col flows">
+    <div class="T cap sub">TIGA ARUS [12]:</div>
+    <div class="R card flow"><div class="R ib "><svg class="ic " data-i="package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></div><div class="txt"><div class="T h">Produk</div><div class="T p">pemasok → roastery → pelanggan</div></div></div>
+    <div class="R card flow"><div class="R ib leaf"><svg class="ic " data-i="banknote" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></div><div class="txt"><div class="T h">Keuangan</div><div class="T p">arah sebaliknya (pelanggan → kas → pemasok)</div></div></div>
+    <div class="R card flow dark"><div class="R ib dk"><svg class="ic " data-i="unplug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 5 3-3"/><path d="m2 22 3-3"/><path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z"/><path d="M7.5 13.5 10 11"/><path d="M10.5 16.5 13 14"/><path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z"/></svg></div><div class="txt"><div class="T h">Informasi</div><div class="T p">pesanan &amp; stok. <b>Inilah yang putus di Dopy.</b></div></div></div>
+  </div>
+  <div class="col">
+    <div class="R card fig"><img class="I" src="../sumber-media/s04-1.png" alt=""></div>
+    <div class="T cap figcap"><b>Hulu:</b> pemasok green bean &amp; kemasan · <b>Tengah:</b> sortasi–sangrai–giling–kemas · <b>Hilir:</b> kafe &amp; konsumen</div>
+  </div>
+</div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">4</div>
+</section>
+<section class="s " id="s5">
+  <div class="hd"><div class="R kick"><div class="T cap">KONSEP DASAR SCM (2)</div></div>
+  <h2 class="T title">Persediaan, FIFO, peramalan, safety stock &amp; ROP</h2></div>
+  <div class="bd" style="top:140px;height:536px"><div class="g2x2 tight"><div class="R card con"><div class="row"><div class="R ib "><svg class="ic " data-i="warehouse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/></svg></div><div class="T h">Persediaan (inventory)</div></div><div class="T p sm">Barang yang disimpan untuk dipakai/dijual: green bean (bahan baku), roast bean &amp; bubuk (barang jadi). Terlalu banyak = <b>modal tertahan &amp; kopi menua</b>. Terlalu sedikit = <b>pesanan tidak terpenuhi</b>. Di sistem: stok per batch untuk 27 SKU.</div></div><div class="R card con"><div class="row"><div class="R ib "><svg class="ic " data-i="layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg></div><div class="T h">FIFO (first in, first out)</div></div><div class="T p sm">Batch yang masuk/dibuat lebih dulu <b>dipakai/dijual lebih dulu</b> [20], [21]. Penting karena kopi sangrai cepat turun kesegarannya. Contoh: jual 4 bungkus → batch tertua habis dulu, sisanya dari batch berikutnya.</div></div><div class="R card con"><div class="row"><div class="R ib "><svg class="ic " data-i="trending-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></svg></div><div class="T h">Peramalan (forecasting)</div></div><div class="T p sm">Memperkirakan permintaan minggu depan dari data penjualan sebelumnya. <b>SMA-4: F(t+1) = rata-rata 4 minggu terakhir.</b> Akurasi diukur dengan MAPE (&lt; 10% = sangat akurat [26]).</div></div><div class="R card con"><div class="row"><div class="R ib "><svg class="ic " data-i="shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div><div class="T h">Safety stock &amp; ROP</div></div><div class="T p sm">Safety stock = stok cadangan bila penjualan lebih ramai dari ramalan [28]: <b>SS = Z × σ × √LT</b>. Reorder point = titik pesan ulang: <b>ROP = d̄ × LT + SS</b>. Roast pakai lead time sangrai, green bean pakai lead time pemasok.</div></div></div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">5</div>
+</section>
+<section class="s " id="s6">
+  <div class="hd"><div class="R kick"><div class="T cap">METODE</div></div>
+  <h2 class="T title">Tahapan penelitian dan metode perhitungan</h2></div>
+  <div class="bd" style="top:140px;height:536px"><div class="steps"><div class="R card step"><div class="row"><svg class="ic st" data-i="messages-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/></svg><div class="T h">Pengumpulan data</div></div><div class="T p cap2">wawancara pemilik +<br>studi kepustakaan</div></div><div class="R card step"><div class="row"><svg class="ic st" data-i="workflow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></svg><div class="T h">Perancangan</div></div><div class="T p cap2">UML: use case &amp;<br>activity diagram</div></div><div class="R card step on"><div class="row"><svg class="ic st" data-i="code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><div class="T h">Pengembangan</div></div><div class="T p cap2">model Prototype</div></div><div class="R card step"><div class="row"><svg class="ic st" data-i="calculator" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg><div class="T h">Metode analisis</div></div><div class="T p cap2">FIFO · SMA-4 · MAPE<br>safety stock &amp; ROP</div></div></div>
+<div class="T p note">Studi kasus rancang bangun pada Dopy Coffee Roastery. <b>Prototype [19]</b>: versi awal dibangun cepat dari hasil wawancara, lalu diperbaiki bertahap oleh tim pengembang sampai kebutuhan terpenuhi. Uji coba prototipe bersama pemilik belum dilakukan (tahap lanjutan).</div>
+<div class="g2 eq">
+  <div class="R card fm"><div class="T h">Peramalan SMA-4 (mingguan)</div><div class="R formula"><div class="T">(1)  F(t+1) = [D(t) + D(t−1) + D(t−2) + D(t−3)] / 4</div></div>
+    <div class="T p sm">Ramalan minggu depan = rata-rata permintaan 4 minggu terakhir [23].<br>Dipilih karena permintaan relatif stabil [24], [25] dan bisa dihitung ulang pemilik tanpa keahlian statistik.</div></div>
+  <div class="R card fm"><div class="T h">Evaluasi akurasi: MAPE</div><div class="R formula"><div class="T">(2)  MAPE = (1/n) × Σ |(A(t) − F(t)) / A(t)| × 100%</div></div>
+    <div class="T p sm">Rata-rata meleset dalam persen. Kriteria Lewis [26]:<br><b>&lt; 10% sangat akurat</b> · 10–20% baik<br>20–50% cukup · &gt; 50% tidak akurat<br>Minggu dengan aktual nol tidak dihitung [27].</div></div>
+</div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">6</div>
+</section>
+<section class="s " id="s7">
+  <div class="hd"><div class="R kick"><div class="T cap">PERANCANGAN SISTEM (UML)</div></div>
+  <h2 class="T title">Use case diagram dan activity diagram</h2></div>
+  <div class="bd" style="top:140px;height:536px">
+<div class="g2 eq">
+  <div class="col"><div class="R card fig uml"><img class="I" src="../sumber-media/s07-2.png" alt=""></div>
+    <div class="T h">Use case diagram</div><div class="T p">Tiga aktor dengan hak akses berbeda: Owner, Staf Produksi/Gudang, dan Kasir.</div></div>
+  <div class="col"><div class="R card fig uml"><img class="I" src="../sumber-media/s07-3.png" alt=""></div>
+    <div class="T h">Activity diagram</div><div class="T p">Alur dari penerimaan green bean sampai peramalan dan rekomendasi dari penjualan mingguan.</div></div>
+</div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">7</div>
+</section>
+<section class="s " id="s8">
+  <div class="hd"><div class="R kick"><div class="T cap">METODE PERHITUNGAN (1/2)</div></div>
+  <h2 class="T title">Safety stock, ROP, dan rekomendasi: Persamaan (3)–(9)</h2></div>
+  <div class="bd" style="top:140px;height:536px">
+<div class="g2 eq">
+  <div class="R card fm2"><div class="row"><div class="R ib "><svg class="ic " data-i="flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg></div><div class="T h">Roast bean (lead time sangrai 1 minggu)</div></div>
+    <div class="T eqs">(3)  SS = Z × σ × √LT<br>(4)  ROP = d̄ × LT + SS<br>(5)  R = maks(0, D + SS − S)</div></div>
+  <div class="R card fm2"><div class="row"><div class="R ib leaf"><svg class="ic " data-i="sprout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"/><path d="M5 21h14"/></svg></div><div class="T h">Green bean (lead time pemasok, hari)</div></div>
+    <div class="T eqs">(6)  G = R ÷ y ÷ (1 − s)<br>(7)  SSg = Z × σg × √(LTp ÷ 7)<br>(8)  ROPg = ḡ × LTp ÷ 7 + SSg<br>(9)  B = maks(0, G + Gs + SSg − Sg)</div></div>
+</div>
+<div class="R card call"><div class="R ib "><svg class="ic " data-i="calendar-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 14v2.2l1.6 1"/><path d="M16 2v3"/><path d="M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338"/><path d="M3 9h5.859"/><path d="M8 2v3"/><circle cx="16" cy="16" r="6"/></svg></div><div class="T p"><b>Tanggal beli paling lambat</b>: saat sisa green bean setelah dipakai diperkirakan turun ke ROPg. Hasil ramalan diteruskan jadi keputusan, serupa [30].</div></div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">8</div>
+</section>
+<section class="s " id="s9">
+  <div class="hd"><div class="R kick"><div class="T cap">METODE PERHITUNGAN (2/2)</div></div>
+  <h2 class="T title">Safety stock, ROP, dan rekomendasi: Persamaan (3)–(9)</h2></div>
+  <div class="bd" style="top:140px;height:536px">
+<div class="T cap sub">KETERANGAN</div>
+<div class="g2 eq kets">
+  <div class="R card"><div class="T p sm2"><b class="k">Z</b> = 1,65 (tingkat layanan 95%)<br><b class="k">σ, d̄</b> = simpangan baku &amp; rata-rata permintaan mingguan<br><b class="k">LT</b> = lead time sangrai (minggu)<br><b class="k">D</b> = sisa kebutuhan roast minggu berjalan: ramalan roast + bubuk setara roast (susut giling 1%) − yang sudah terjual<br><b class="k">S</b> = stok roast setara yang belum kedaluwarsa<br><b class="k">R</b> = roast yang perlu disangrai</div></div>
+  <div class="R card"><div class="T p sm2"><b class="k">y</b> = rendemen sangrai 82% · s = cacat sortasi 4%<br><b class="k">G</b> = green mentah untuk sangrai<br><b class="k">σg, ḡ</b> = simpangan baku &amp; rata-rata kebutuhan green mentah mingguan<br><b class="k">LTp</b> = lead time pemasok (hari): arabika 5, robusta 3, liberika 7<br><b class="k">Gs</b> = green untuk SKU green bean yang dijual mentah<br><b class="k">Sg</b> = stok green setara mentah<br><b class="k">B</b> = green bean yang dibeli</div></div>
+</div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">9</div>
+</section>
+<section class="s " id="s10">
+  <div class="hd"><div class="R kick"><div class="T cap">SISTEM</div></div>
+  <h2 class="T title">Tiga peran, menu sesuai tugas</h2></div>
+  <div class="bd" style="top:140px;height:536px"><div class="g3"><div class="R card role"><div class="row"><div class="R ib "><svg class="ic " data-i="briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg></div><div class="T h2">Owner</div></div>
+  <div class="T cap lbl">MENU</div><div class="T p sm">Semua menu</div>
+  <div class="T cap lbl">YANG DIKERJAKAN</div><div class="T p sm">Dashboard, peramalan, rekomendasi, pemasok, laporan, pengaturan</div></div><div class="R card role"><div class="row"><div class="R ib "><svg class="ic " data-i="warehouse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/></svg></div><div class="T h2">Staf Produksi/Gudang</div></div>
+  <div class="T cap lbl">MENU</div><div class="T p sm">Penerimaan · Produksi · Stok &amp; Batch · Rekomendasi · Pemasok</div>
+  <div class="T cap lbl">YANG DIKERJAKAN</div><div class="T p sm">Terima green bean &amp; kemasan, sortasi, sangrai, giling, kemas, stock opname</div></div><div class="R card role"><div class="row"><div class="R ib "><svg class="ic " data-i="receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V7"/><path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></svg></div><div class="T h2">Kasir</div></div>
+  <div class="T cap lbl">MENU</div><div class="T p sm">Penjualan · Stok &amp; Batch</div>
+  <div class="T cap lbl">YANG DIKERJAKAN</div><div class="T p sm">POS dengan potong stok FIFO otomatis, cek stok</div></div></div>
+<div class="R card call wide"><div class="T p"><b>Laporan:</b> 3 laporan (stok, penjualan, rekomendasi), ekspor CSV atau cetak PDF. Sistem berbasis web dan bisa dibuka dari ponsel: <b>scm.tiyoouw.app</b>. Versi demo belum memakai basis data bersama antarpengguna.</div></div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">10</div>
+</section>
+<section class="s " id="s11">
+  <div class="hd"><div class="R kick"><div class="T cap">DEMO (1)</div></div>
+  <h2 class="T title">Dashboard dan penjualan FIFO</h2></div>
+  <div class="bd" style="top:140px;height:536px"><div class="g2 eq"><div class="col"><div class="R browser"><div class="dots"><i class="R d1"></i><i class="R d2"></i><i class="R d3"></i></div><img class="I" src="../sumber-media/s10-4.png" alt=""></div>
+  <div class="T h">Dashboard Owner</div><div class="T p">Stok per bentuk, rekomendasi per jenis, SKU di bawah ROP, batch mendekati kedaluwarsa, penjualan mingguan.</div></div><div class="col"><div class="R browser"><div class="dots"><i class="R d1"></i><i class="R d2"></i><i class="R d3"></i></div><img class="I" src="../sumber-media/s10-5.png" alt=""></div>
+  <div class="T h">Penjualan (POS kasir)</div><div class="T p">Jual 4 bungkus Bubuk Liberika 200 g: <b>−1 dari batch tertua, −3 dari batch berikutnya</b> (FIFO).</div></div></div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">11</div>
+</section>
+<section class="s " id="s12">
+  <div class="hd"><div class="R kick"><div class="T cap">DEMO (2)</div></div>
+  <h2 class="T title">Produksi dan stok per batch</h2></div>
+  <div class="bd" style="top:140px;height:536px"><div class="g2 eq"><div class="col"><div class="R browser"><div class="dots"><i class="R d1"></i><i class="R d2"></i><i class="R d3"></i></div><img class="I" src="../sumber-media/s11-6.png" alt=""></div>
+  <div class="T h">Produksi: Sangrai</div><div class="T p">20 kg green bean → <b>16,40 kg roast</b> (rendemen 82%); green dipotong dari batch tertua, hasilnya batch roast baru.</div></div><div class="col"><div class="R browser"><div class="dots"><i class="R d1"></i><i class="R d2"></i><i class="R d3"></i></div><img class="I" src="../sumber-media/s11-7.png" alt=""></div>
+  <div class="T h">Stok &amp; Batch</div><div class="T p">Kolom awal, terpakai, sisa, kedaluwarsa, dan riwayat mutasi per batch. Batch kedaluwarsa dilewati FIFO.</div></div></div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">12</div>
+</section>
+<section class="s " id="s13">
+  <div class="hd"><div class="R kick"><div class="T cap">DEMO (3)</div></div>
+  <h2 class="T title">Peramalan dan rekomendasi</h2></div>
+  <div class="bd" style="top:140px;height:536px"><div class="g2 eq"><div class="col"><div class="R browser"><div class="dots"><i class="R d1"></i><i class="R d2"></i><i class="R d3"></i></div><img class="I" src="../sumber-media/s12-8.png" alt=""></div>
+  <div class="T h">Peramalan SMA-4</div><div class="T p">Ramalan F5–F9 sesuai Tabel 2, <b>MAPE 6,0025%</b> (sangat akurat), grafik aktual vs ramalan.</div></div><div class="col"><div class="R browser"><div class="dots"><i class="R d1"></i><i class="R d2"></i><i class="R d3"></i></div><img class="I" src="../sumber-media/s12-9.png" alt=""></div>
+  <div class="T h">Rekomendasi sangrai &amp; beli</div><div class="T p">14 langkah: SS/ROP roast dan green bean terpisah, tanggal beli paling lambat, bagian Penjelasan istilah.</div></div></div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">13</div>
+</section>
+<section class="s " id="s14">
+  <div class="hd"><div class="R kick"><div class="T cap">HASIL PERAMALAN</div></div>
+  <h2 class="T title">Tabel 2: SMA-4 pada roast bean arabika kemasan 200 g (kg)</h2></div>
+  <div class="bd" style="top:140px;height:536px">
+<div class="g75">
+  <div class="col">
+    <div class="R card tcard"><table class="TB t2"><tr><th class="cap">Minggu</th><th class="cap">Aktual</th><th class="cap">Ramalan SMA-4</th><th class="cap">Selisih</th><th class="cap">Error (%)</th></tr><tr class=""><td>1–4</td><td>20; 18; 21; 19</td><td>–</td><td>–</td><td>–</td></tr><tr class=""><td>5</td><td>22</td><td>19,50</td><td>2,50</td><td>11,36</td></tr><tr class=""><td>6</td><td>20</td><td>20,00</td><td>0,00</td><td>0,00</td></tr><tr class=""><td>7</td><td>19</td><td>20,50</td><td>1,50</td><td>7,89</td></tr><tr class=""><td>8</td><td>21</td><td>20,00</td><td>1,00</td><td>4,76</td></tr><tr class="hl"><td>9</td><td>?</td><td>20,50</td><td>–</td><td>–</td></tr></table></div>
+    <div class="T p calc">F(5) = (20+18+21+19)/4 = <b>19,50</b><br>F(9) = (22+20+19+21)/4 = <b>20,50</b><br>MAPE = (11,36+0+7,89+4,76)/4 <b>= 6,0025%</b></div>
+    <div class="T p sm">Ramalan minggu ke-9 (<b>20,50 kg</b>) menjadi dasar rekomendasi sangrai. Menu Peramalan menampilkan F5–F9 dan MAPE yang sama dengan hitungan manual.</div>
+  </div>
+  <div class="col">
+    <div class="R kpi"><div class="T cap">MAPE</div><div class="T v">6,0025%</div><div class="T kc">Sangat akurat (&lt; 10%, kriteria Lewis [26])</div></div>
+    <div class="R card chartc"><div class="CH" data-chart='{"cats": ["1", "2", "3", "4", "5", "6", "7", "8", "9"], "series": [{"name": "Aktual", "values": [20, 18, 21, 19, 22, 20, 19, 21, null], "color": "2b1d16", "dash": false}, {"name": "Ramalan SMA-4", "values": [null, null, null, null, 19.5, 20, 20.5, 20, 20.5], "color": "b8672e", "dash": true}], "min": 17, "max": 23}'></div></div>
+  </div>
+</div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">14</div>
+</section>
+<section class="s " id="s15">
+  <div class="hd"><div class="R kick"><div class="T cap">HASIL REKOMENDASI (1/2)</div></div>
+  <h2 class="T title">Tabel 3: dari ramalan ke kg sangrai dan kg green bean</h2></div>
+  <div class="bd" style="top:140px;height:536px">
+<div class="R card tcard full"><table class="TB t3"><tr><th class="cap">Langkah</th><th class="cap">Perhitungan</th><th class="cap">Hasil</th></tr><tr class=""><td>Ramalan minggu ke-9</td><td>F(9)</td><td>20,50 kg</td></tr><tr class=""><td>Simpangan baku 8 minggu</td><td>σ(20, 18, 21, 19, 22, 20, 19, 21)</td><td>1,309 kg</td></tr><tr class=""><td>Safety stock (3)</td><td>1,65 × 1,309 × √1</td><td>2,16 kg</td></tr><tr class=""><td>Reorder point (4)</td><td>20,00 × 1 + 2,16</td><td>22,16 kg</td></tr><tr class="hl"><td>Roast disangrai (5)</td><td>20,50 + 2,16 − 5</td><td>17,66 kg</td></tr><tr class=""><td>Green untuk sangrai (6)</td><td>17,66 ÷ 0,82 ÷ 0,96</td><td>22,43 kg</td></tr><tr class=""><td>Simpangan baku green</td><td>1,309 ÷ 0,82 ÷ 0,96</td><td>1,663 kg</td></tr><tr class=""><td>Safety stock green (7)</td><td>1,65 × 1,663 × √(7 ÷ 7)</td><td>2,74 kg</td></tr><tr class="hl"><td>Green dibeli (9)</td><td>22,43 + 2,74 − 10</td><td>15,18 kg</td></tr></table></div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">15</div>
+</section>
+<section class="s " id="s16">
+  <div class="hd"><div class="R kick"><div class="T cap">HASIL REKOMENDASI (2/2)</div></div>
+  <h2 class="T title">Tabel 3: dari ramalan ke kg sangrai dan kg green bean</h2></div>
+  <div class="bd" style="top:140px;height:536px">
+<div class="T h">Asumsi contoh</div>
+<div class="g4"><div class="R card as"><div class="T p sm">Hanya deret Tabel 2</div></div><div class="R card as"><div class="T p sm">Awal minggu (belum ada penjualan)</div></div><div class="R card as"><div class="T p sm">Z = 1,65 (layanan 95%)</div></div><div class="R card as"><div class="T p sm">d̄ = 20,00 kg (rata-rata 8 minggu)</div></div><div class="R card as"><div class="T p sm">Lead time sangrai = 1 minggu</div></div><div class="R card as"><div class="T p sm">Lead time pemasok = 7 hari</div></div><div class="R card as"><div class="T p sm">Rendemen 82%, sortasi 4%</div></div><div class="R card as"><div class="T p sm">Stok contoh: roast 5 kg, green 10 kg</div></div></div>
+<div class="R card call app"><div class="R ib "><svg class="ic " data-i="smartphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg></div><div class="T p">Di aplikasi (data contoh, 4 Des 2026): sisa kebutuhan arabika 25,43 kg, perlu disangrai <b>12,55 kg</b> (setara 15,94 kg green mentah); stok green 165,63 kg masih cukup, jadi <b>beli 0 kg</b> dan pesan berikutnya <b>paling lambat 11 Des 2026</b>.</div></div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">16</div>
+</section>
+<section class="s " id="s17">
+  <div class="hd"><div class="R kick"><div class="T cap">KESIMPULAN</div></div>
+  <h2 class="T title">Satu tempat untuk stok, FIFO, ramalan, dan keputusan</h2></div>
+  <div class="bd" style="top:140px;height:536px"><div class="g2x2 kes"><div class="R card ke"><div class="R ok"><div class="T">✓</div></div><div class="T p sm">Stok tercatat per batch dan dipotong otomatis saat transaksi: <b>satu sumber data</b>, arus informasi dari penjualan (hilir) ke pengadaan (hulu) tersambung.</div></div><div class="R card ke"><div class="R ok"><div class="T">✓</div></div><div class="T p sm"><b>FIFO otomatis</b> di setiap tahap (sangrai, giling, kemas, jual), batch kedaluwarsa dilewati, dan batch yang dipotong tampil di struk &amp; riwayat batch.</div></div><div class="R card ke"><div class="R ok"><div class="T">✓</div></div><div class="T p sm">SMA-4 pada SKU acuan: ramalan minggu berikutnya <b>20,50 kg</b>, <b>MAPE 6,0025%</b> → sangat akurat menurut kriteria Lewis [26].</div></div><div class="R card ke"><div class="R ok"><div class="T">✓</div></div><div class="T p sm">Ramalan langsung jadi keputusan: <b>kg roast yang disangrai, kg green bean yang dibeli</b>, dan tanggal beli paling lambat.</div></div></div>
+<div class="R card warnc"><div class="T p sm"><b>Keterbatasan:</b> versi demo belum memakai basis data bersama antarpengguna, prototipe belum diujicobakan bersama pemilik, dan evaluasi akurasi baru empat minggu pada satu SKU acuan.</div></div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">17</div>
+</section>
+<section class="s " id="s18">
+  <div class="hd"><div class="R kick"><div class="T cap">SARAN</div></div>
+  <h2 class="T title">Pengembangan berikutnya</h2></div>
+  <div class="bd" style="top:140px;height:536px"><div class="rows"><div class="R card sr"><div class="T sn">01</div><div class="R ib "><svg class="ic " data-i="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></div><div class="T h">Notifikasi ponsel</div><div class="T p sm">Peringatan ke ponsel pemilik saat stok melewati safety stock &amp; ROP, melengkapi dashboard</div></div><div class="R card sr"><div class="T sn">02</div><div class="R ib "><svg class="ic " data-i="sliders-horizontal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg></div><div class="T h">Peramalan adaptif</div><div class="T p sm">Weighted moving average atau exponential smoothing [31] bila MAPE bulanan &gt; 10%</div></div><div class="R card sr"><div class="T sn">03</div><div class="R ib "><svg class="ic " data-i="store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></svg></div><div class="T h">Portal kafe</div><div class="T p sm">Kafe langganan cek stok dan pre-order sendiri</div></div><div class="R card sr"><div class="T sn">04</div><div class="R ib "><svg class="ic " data-i="truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></div><div class="T h">Kinerja pemasok</div><div class="T p sm">Catat biji cacat, harga, dan ketepatan waktu kirim</div></div><div class="R card sr"><div class="T sn">05</div><div class="R ib "><svg class="ic " data-i="cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></div><div class="T h">Cloud &amp; uji coba</div><div class="T p sm">Basis data awan + login, uji coba prototipe bersama pemilik, uji akurasi pada data operasional nyata</div></div></div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">18</div>
+</section>
+<section class="s " id="s19">
+  <div class="hd"><div class="R kick"><div class="T cap">DAFTAR RUJUKAN (1/2)</div></div>
+  <h2 class="T title">Rujukan [1]–[31], nomor sama dengan artikel</h2></div>
+  <div class="bd" style="top:140px;height:536px"><div class="T p refs"><span class="k">[1]</span> Mentzer, J. T., et al. (2001). Journal of Business Logistics, 22(2), 1–25.<br><span class="k">[2]</span> Baihaqi, A., et al. (2022). Coffee Science, 16, 1–9.<br><span class="k">[3]</span> Bashiri, M., et al. (2021). Sustainability, 13(2), 589.<br><span class="k">[4]</span> Kurniawan, D., et al. (2023). J. Penelitian Pertanian Terapan, 23(3), 455–467.<br><span class="k">[5]</span> Septarianes, S., et al. (2020). J. Teknologi Industri Pertanian, 30(2), 207–220.<br><span class="k">[6]</span> Humanika, E., et al. (2024). Jurnal Agrimansion, 25(3), 758–768.<br><span class="k">[7]</span> Wibowo, Y., &amp; Palupi, C. B. (2022). Jurnal Agroteknologi, 16(1), 37–48.<br><span class="k">[8]</span> Azis, A. M., &amp; Irjayanti, M. (2024). Cogent Business &amp; Management, 11(1), 2380811.<br><span class="k">[9]</span> Tseng, M.-L., et al. (2025). Int. J. Logistics Research &amp; Applications, 28(2), 210–240.<br><span class="k">[10]</span> Ning, L., &amp; Yao, D. (2023). Sustainability, 15(13), 10107.<br><span class="k">[11]</span> Fauzi, A. A., &amp; Sheng, M. L. (2022). J. Small Business Management, 60(6), 1288–1313.<br><span class="k">[12]</span> Noviana, A. S., et al. (2022). Mimbar Agribisnis, 8(2), 1014–1025.<br><span class="k">[13]</span> Agil, M., &amp; Triase, T. (2023). JTSI, 6(3), 431–442.<br><span class="k">[14]</span> Aprila, M., et al. (2024). GreenTech, 1(1), 116–131.<br><span class="k">[15]</span> Taufiq, M. B., et al. (2025). Sistemasi, 14(6), 2724–2737.<br><span class="k">[16]</span> Djawa, R. F., &amp; Palandeng, I. D. (2024). Jurnal EMBA, 12(1), 672–685.</div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">19</div>
+</section>
+<section class="s " id="s20">
+  <div class="hd"><div class="R kick"><div class="T cap">DAFTAR RUJUKAN (2/2)</div></div>
+  <h2 class="T title">Rujukan [1]–[31], nomor sama dengan artikel</h2></div>
+  <div class="bd" style="top:140px;height:536px"><div class="T p refs"><span class="k">[17]</span> Andani, I. S. D., et al. (2022). JASIE, 4(2), 70–77.<br><span class="k">[18]</span> Wati, F. R., et al. (2024). JATI, 7(5), 3053–3058.<br><span class="k">[19]</span> Stiawan, F., &amp; Rahmanto, Y. (2025). Sistemasi, 14(6), 2630–2643.<br><span class="k">[20]</span> Fernandes, A. L., &amp; Arifin, N. Y. (2020). JR: J. Responsive Teknik Informatika, 4(2), 1–11.<br><span class="k">[21]</span> Susilawati, D., &amp; Farlina, Y. (2021). JUSTIKA, 1(2), 39–44.<br><span class="k">[22]</span> Samsul, S. W., et al. (2023). Indonesian J. of Data and Science, 4(2), 113–123.<br><span class="k">[23]</span> Muttaqin, W. M. I., et al. (2022). Edumatic, 6(2), 242–251.<br><span class="k">[24]</span> Anshori, M., &amp; Widyaningrum, D. (2022). Jurnal Serambi Engineering, 7(4).<br><span class="k">[25]</span> Marlina, W. A., &amp; Amri, A. O. (2024). Jurnal Riset Teknik Industri, 4(2), 115–128.<br><span class="k">[26]</span> Lewis, C. D. (1982). Industrial and Business Forecasting Methods. Butterworth Scientific.<br><span class="k">[27]</span> Hyndman, R. J., &amp; Koehler, A. B. (2006). Int. J. of Forecasting, 22(4), 679–688.<br><span class="k">[28]</span> Brahmantyo, R. A., et al. (2023). Jurnal Sains dan Informatika, 9(1), 89–99.<br><span class="k">[29]</span> Afrizal, N., et al. (2025). Scientific Journal of Informatics, 12(2), 339–348.<br><span class="k">[30]</span> Suhendra, C. A., et al. (2021). MATRIK, 20(2), 343–354.<br><span class="k">[31]</span> Gardner, E. S., Jr. (2006). Int. J. of Forecasting, 22(4), 637–666.</div></div>
+  <div class="T cap foot">Kelompok 3 · Sistem Informasi Persediaan &amp; Peramalan · Dopy Coffee Roastery</div><div class="T cap pno">20</div>
+</section>
+</body></html>
