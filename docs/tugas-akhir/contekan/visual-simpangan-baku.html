@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simpangan Baku Langkah demi Langkah</title>
+<meta name="description" content="Hitungan simpangan baku (σ) penjualan Roast Arabika 200 g dari Tabel 2, digambar langkah demi langkah sampai safety stock dan ROP.">
+<style>
+:root {
+  color-scheme: light;
+  --espresso: #2b1d16; --brown: #6b3f22; --caramel: #b8672e; --latte: #d9b48f;
+  --cream: #faf5ef; --cream2: #f1e6d8; --line: #d8c8b6; --muted: #6f5f54;
+  --up: #2f7a45; --down: #b23b2e; --band: rgba(47,122,69,.13); --rop: #c47a12;
+  --card: #fffdf9;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--cream); color: var(--espresso); font: 16px/1.55 "Segoe UI", system-ui, -apple-system, "Noto Sans", Roboto, Arial, sans-serif; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 110px; }
+header h1 { font-size: 1.55rem; line-height: 1.2; margin: 0 0 4px; color: var(--brown); }
+header p { margin: 0 0 12px; color: var(--muted); font-size: .95rem; }
+.databar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+.databar .lbl { font-weight: 700; font-size: .85rem; color: var(--brown); margin-right: 2px; }
+.chip { font-variant-numeric: tabular-nums; background: var(--cream2); border-radius: 7px; padding: 1px 7px; font-size: .9rem; }
+.chip b { color: var(--muted); font-weight: 600; font-size: .75rem; margin-right: 3px; }
+.databar .src { margin-left: auto; font-size: .8rem; color: var(--muted); }
+.databar .src.changed { color: var(--down); font-weight: 700; }
+nav.dots { display: flex; gap: 6px; margin: 16px 0 10px; flex-wrap: wrap; }
+nav.dots button { flex: 1 1 0; min-width: 34px; min-height: 36px; border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 9px; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; padding: 2px 4px; }
+nav.dots button[aria-current="step"] { background: var(--brown); color: #fff; border-color: var(--brown); }
+nav.dots button.done { color: var(--brown); border-color: var(--latte); }
+section.step { display: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 20px; }
+section.step.active { display: block; animation: fadein .35s ease; }
+@keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.step h2 { margin: 0 0 6px; font-size: 1.25rem; color: var(--brown); line-height: 1.3; }
+.step h2 small { display: block; font-size: .78rem; color: var(--caramel); letter-spacing: .04em; text-transform: uppercase; }
+.step h3 { margin: 16px 0 6px; font-size: 1.02rem; color: var(--brown); }
+.step p { margin: 6px 0; }
+.fig { margin: 12px 0 6px; width: 100%; }
+.fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.note { font-size: .82rem; color: var(--muted); margin: 2px 0 8px; }
+.calc { background: var(--cream); border-left: 4px solid var(--caramel); border-radius: 8px; padding: 10px 12px; margin: 10px 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.calc div { margin: 2px 0; }
+.calc .big { font-size: 1.2rem; font-weight: 800; color: var(--brown); }
+.why { background: #fff6e0; border: 1px solid #ecd49a; border-radius: 10px; padding: 9px 12px; margin: 10px 0; font-size: .95rem; }
+.why b:first-child { color: #7a5200; }
+.up { color: var(--up); font-weight: 700; } .down { color: var(--down); font-weight: 700; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.compare > div { border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: var(--cream); }
+.compare .k { font-size: .8rem; color: var(--muted); }
+.compare .v { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.compare .pick { border-color: var(--up); background: #eef6ef; }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; margin: 6px 0; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+th { background: var(--cream2); }
+td.sym { font-size: 1.1rem; font-weight: 800; color: var(--brown); white-space: nowrap; text-align: center; width: 56px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+blockquote { margin: 8px 0; padding: 10px 14px; border-left: 4px solid var(--brown); background: var(--cream); border-radius: 8px; }
+.inputs { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 8px 0; }
+.inputs label { display: flex; flex-direction: column; font-size: .78rem; color: var(--muted); font-weight: 700; text-align: center; }
+.inputs input { width: 100%; min-height: 40px; font: inherit; font-size: 1rem; text-align: center; border: 1px solid var(--line); border-radius: 8px; padding: 4px 2px; background: #fff; color: var(--espresso); font-variant-numeric: tabular-nums; }
+.inputs input:focus { outline: 2px solid var(--caramel); outline-offset: 1px; }
+.inputs input.bad { border-color: var(--down); background: #fdecea; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.btn { min-height: 40px; border-radius: 10px; border: 1px solid var(--brown); background: #fff; color: var(--brown); font: inherit; font-weight: 700; padding: 6px 12px; cursor: pointer; }
+.btn.primary { background: var(--brown); color: #fff; }
+.btn:disabled { opacity: .4; cursor: default; }
+.err { color: var(--down); font-weight: 700; font-size: .9rem; min-height: 1.2em; margin: 2px 0; }
+.foot { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(250,245,239,.96); border-top: 1px solid var(--line); backdrop-filter: blur(4px); }
+.foot .in { max-width: 880px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 10px; }
+.foot .pos { flex: 1; text-align: center; color: var(--muted); font-size: .88rem; }
+.foot .btn { min-width: 110px; }
+/* chart text */
+svg text { font-family: inherit; fill: var(--espresso); }
+svg .axis { stroke: #b9a690; stroke-width: 1; }
+svg .grid { stroke: #ece1d3; stroke-width: 1; }
+svg .tick { font-size: 12px; fill: var(--muted); }
+svg .wk { font-size: 12px; fill: var(--muted); text-anchor: middle; }
+svg .wv { font-size: 13px; font-weight: 700; text-anchor: middle; }
+svg .bar { fill: var(--caramel); }
+svg .bar.out { fill: #c9a98a; }
+svg .meanline { stroke: var(--brown); stroke-width: 2; }
+svg .ropline { stroke: var(--rop); stroke-width: 2.5; stroke-dasharray: 7 5; }
+svg .rlab { font-size: 12px; font-weight: 700; }
+svg .halo { paint-order: stroke; stroke: #fffdf9; stroke-width: 4px; stroke-linejoin: round; }
+svg .dl { font-size: 13px; font-weight: 800; text-anchor: middle; }
+/* animation */
+.play .grow { transform-box: fill-box; transform-origin: 50% 100%; animation: grow .55s cubic-bezier(.2,.8,.2,1) both; }
+.play .pop { transform-box: fill-box; transform-origin: 50% 50%; animation: pop .45s cubic-bezier(.2,.8,.3,1.2) both; }
+.play .fade { animation: fade .5s ease both; }
+.play .draw { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw .5s ease forwards; }
+.play .widen { transform-box: fill-box; transform-origin: 0 50%; animation: widen .5s ease both; }
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes pop { from { transform: scale(0); opacity: 0; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes widen { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .play * { animation: none !important; stroke-dasharray: none !important; }
+  section.step.active { animation: none; }
+}
+@media (max-width: 560px) {
+  header h1 { font-size: 1.3rem; }
+  section.step { padding: 14px 12px 16px; }
+  .inputs { grid-template-columns: repeat(4, 1fr); }
+  .compare { grid-template-columns: 1fr; }
+  .foot .btn { min-width: 92px; padding: 6px 8px; }
+  nav.dots { gap: 4px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Simpangan baku (σ), pelan-pelan</h1>
+  <p>Penjualan mingguan <b>Roast Arabika 200 g</b>, 8 minggu (deret Tabel 2 laporan), dalam kg. Semua angka di halaman ini dihitung langsung dari data di bawah.</p>
+  <div class="databar" aria-label="Data yang sedang dipakai">
+    <span class="lbl">Data:</span>
+    <span id="chips" style="display:contents"></span>
+    <span class="src" id="src">Tabel 2</span>
+    <button class="btn" style="min-height:32px;padding:2px 10px;font-size:.85rem" onclick="goStep(8)">Ubah angka</button>
+  </div>
+</header>
+
+<nav class="dots" id="dots" aria-label="Langkah"></nav>
+
+<main>
+<!-- 1 -->
+<section class="step" data-step="1" aria-labelledby="h1">
+  <h2 id="h1"><small>Langkah 1</small>Gambar dulu datanya, cari rata-ratanya</h2>
+  <p>Tiap batang = penjualan satu minggu. Garis coklat = <b>rata-rata</b> (d̄, dibaca "d bar"), yaitu "biasanya terjual segini".</p>
+  <div class="fig" id="fig1"></div>
+  <p class="note" id="axisnote1"></p>
+  <div class="calc">
+    <div>Jumlah semua minggu: <span id="s1sum"></span></div>
+    <div>Rata-rata: d̄ = <span id="s1div"></span> = <span class="big" id="s1mean"></span> kg</div>
+  </div>
+  <p>Pertanyaan berikutnya: <b>seberapa jauh</b> penjualan tiap minggu biasanya meleset dari 20 kg itu? Itulah yang diukur simpangan baku.</p>
+</section>
+
+<!-- 2 -->
+<section class="step" data-step="2" aria-labelledby="h2">
+  <h2 id="h2"><small>Langkah 2</small>Hitung selisih tiap minggu dari rata-rata</h2>
+  <p>Selisih = D<sub>t</sub> − d̄. Panah <span class="up">hijau</span> = minggu itu laku <b>lebih</b> dari rata-rata, panah <span class="down">merah</span> = <b>kurang</b> dari rata-rata.</p>
+  <div class="fig" id="fig2"></div>
+  <table>
+    <thead><tr><th>Minggu (t)</th><th class="num">D<sub>t</sub></th><th class="num">D<sub>t</sub> − d̄</th></tr></thead>
+    <tbody id="t2"></tbody>
+  </table>
+  <div class="calc">
+    <div>Jumlah semua selisih: <span id="s2list"></span> = <span class="big" id="s2sum"></span></div>
+  </div>
+  <div class="why"><b>Kenapa nggak dijumlah langsung?</b> Selisih plus dan minus <b>selalu saling menghapus</b>, jumlahnya pasti 0 (itulah arti rata-rata). Jadi angka 0 itu nggak bilang apa-apa soal sebaran. Solusinya: <b>kuadratkan</b> tiap selisih, supaya semuanya jadi positif dan nggak bisa saling menghapus.</div>
+</section>
+
+<!-- 3 -->
+<section class="step" data-step="3" aria-labelledby="h3">
+  <h2 id="h3"><small>Langkah 3</small>Kuadratkan: tiap selisih jadi kotak</h2>
+  <p>Mengkuadratkan = bikin <b>kotak persegi</b> dengan sisi sepanjang selisihnya. Luas kotak = selisih². Selisih −2 dan +2 sama-sama jadi kotak 2 × 2 = 4, tanda minusnya hilang.</p>
+  <div class="fig" id="fig3"></div>
+  <div class="calc">
+    <div>Σ(D<sub>t</sub> − d̄)² = <span id="s3list"></span> = <span class="big" id="s3sum"></span></div>
+  </div>
+  <p class="note">Selisih besar dihukum lebih berat: selisih 2 jadi luas 4, selisih 1 cuma luas 1. Satuannya sekarang kg² (kg kuadrat).</p>
+</section>
+
+<!-- 4 -->
+<section class="step" data-step="4" aria-labelledby="h4">
+  <h2 id="h4"><small>Langkah 4</small>Bagi n − 1: dapat varians</h2>
+  <p>Total luas kotak dibagi rata. Hasilnya disebut <b>varians</b> (s²): rata-rata "luas meleset" per minggu.</p>
+  <div class="fig" id="fig4"></div>
+  <div class="compare">
+    <div class="pick"><div class="k">Bagi n − 1 = <span class="nm1"></span> (dipakai)</div><div class="v"><span id="s4sum1"></span> ÷ <span class="nm1"></span> = <span id="s4var"></span> kg²</div></div>
+    <div><div class="k">Kalau bagi n = <span class="nn"></span> (pembanding)</div><div class="v"><span id="s4sum2"></span> ÷ <span class="nn"></span> = <span id="s4varn"></span> kg²</div></div>
+  </div>
+  <div class="why"><b>Kenapa n − 1, bukan n?</b> 8 minggu ini cuma <b>sampel</b> dari penjualan Dopy sepanjang waktu. Rata-rata d̄ dihitung dari 8 angka yang sama, jadi d̄ "nempel" ke data itu dan selisihnya cenderung sedikit lebih kecil dari aslinya. Bagi n − 1 mengoreksi itu supaya sebarannya nggak diremehkan (namanya <b>koreksi Bessel</b>). Cara lain melihatnya: jumlah selisih pasti 0 (langkah 2), jadi kalau 7 selisih sudah diketahui, yang ke-8 otomatis ketahuan. Yang "bebas" cuma 7.</div>
+  <p class="note">Aplikasi Dopy SCM juga membagi n − 1 (fungsi <code>stdev</code> di <code>src/domain/forecast.ts</code>).</p>
+</section>
+
+<!-- 5 -->
+<section class="step" data-step="5" aria-labelledby="h5">
+  <h2 id="h5"><small>Langkah 5</small>Akarkan: dapat simpangan baku σ</h2>
+  <p>Varians satuannya kg², susah dibayangkan. Diakar supaya balik ke <b>kg</b>. Gampangnya: σ = <b>sisi</b> kotak yang luasnya sama dengan varians.</p>
+  <div class="fig" id="fig5a"></div>
+  <div class="calc">
+    <div>σ = √<span id="s5var"></span> = <span class="big" id="s5sd"></span> kg</div>
+    <div class="note" style="margin:2px 0 0">Kalau tadi bagi n: √<span id="s5varn"></span> = <span id="s5sdn"></span> kg (lebih kecil).</div>
+  </div>
+  <h3>Pita ±σ di grafik</h3>
+  <p>Pita hijau = rata-rata ± σ = <b><span id="s5lo"></span> sampai <span id="s5hi"></span> kg</b>. Ini "rentang normal" penjualan mingguan.</p>
+  <div class="fig" id="fig5"></div>
+  <div class="calc"><div><span class="big" id="s5in"></span> dari <span class="nn"></span> minggu ada di dalam pita<span id="s5out"></span>.</div></div>
+  <p class="note">σ kecil = penjualan stabil, gampang ditebak. σ besar = naik-turun, butuh cadangan lebih banyak (coba di langkah 8).</p>
+</section>
+
+<!-- 6 -->
+<section class="step" data-step="6" aria-labelledby="h6">
+  <h2 id="h6"><small>Langkah 6</small>Dipakai buat apa? Safety stock dan ROP</h2>
+  <p>σ masuk ke rumus <b>safety stock</b> (stok cadangan kalau penjualan lebih ramai dari biasanya), lalu ke <b>ROP</b> (batas stok: kalau sudah di bawah ini, waktunya sangrai).</p>
+  <div class="calc">
+    <div>SS = z × σ × √LT = 1,65 × <span class="sdv"></span> × √1 = <span class="big" id="s6ss"></span> kg</div>
+    <div>ROP = d̄ × LT + SS = <span class="meanv"></span> × 1 + <span class="ssv"></span> = <span class="big" id="s6rop"></span> kg</div>
+  </div>
+  <div class="fig" id="fig6"></div>
+  <p class="note">z = 1,65 artinya tingkat layanan sekitar 95% (dengan anggapan permintaan menyebar normal). LT = lead time sangrai, bawaan aplikasi 1 minggu, jadi √1 = 1.</p>
+  <div class="why"><b>Cara baca grafiknya:</b> stok roast di bawah garis ROP (oranye putus-putus) = waktunya sangrai. Jarak antara garis rata-rata dan garis ROP itulah safety stock, dan lebarnya ditentukan σ.</div>
+</section>
+
+<!-- 7 -->
+<section class="step" data-step="7" aria-labelledby="h7">
+  <h2 id="h7"><small>Langkah 7</small>Arti simbol dan kalimat buat dosen</h2>
+  <table>
+    <thead><tr><th>Simbol</th><th>Dibaca</th><th>Artinya di sini</th></tr></thead>
+    <tbody>
+      <tr><td class="sym">σ</td><td>sigma (kecil)</td><td>Simpangan baku: rata-rata seberapa jauh penjualan mingguan meleset dari d̄. Satuan kg.</td></tr>
+      <tr><td class="sym">Σ</td><td>sigma (besar)</td><td>"Jumlahkan semuanya", dari minggu 1 sampai minggu n.</td></tr>
+      <tr><td class="sym">D<sub>t</sub></td><td>D t</td><td>Penjualan (demand) pada minggu ke-t, dalam kg.</td></tr>
+      <tr><td class="sym">t</td><td>t</td><td>Nomor minggu: 1, 2, …, 8.</td></tr>
+      <tr><td class="sym">n</td><td>n</td><td>Banyaknya data: <span class="nn"></span> minggu.</td></tr>
+      <tr><td class="sym">d̄</td><td>d bar</td><td>Rata-rata penjualan mingguan = <span class="meanv"></span> kg.</td></tr>
+      <tr><td class="sym">√</td><td>akar</td><td>Kebalikan kuadrat; mengembalikan kg² ke kg.</td></tr>
+      <tr><td class="sym">n − 1</td><td>n kurang satu</td><td>Pembagi untuk sampel (koreksi Bessel) = <span class="nm1"></span>.</td></tr>
+    </tbody>
+  </table>
+  <h3>Rumus lengkapnya</h3>
+  <div class="calc"><div class="big" style="font-size:1.05rem">σ = √( Σ(D<sub>t</sub> − d̄)² ÷ (n − 1) )</div>
+  <div>= √( <span class="sqsum"></span> ÷ <span class="nm1"></span> ) = √<span class="varv"></span> = <b><span class="sdv"></span> kg</b></div></div>
+  <h3>Kalimat buat dosen</h3>
+  <blockquote id="kalimat"></blockquote>
+  <p class="note" id="kalimatnote"></p>
+  <p class="note">Catatan jujur: apakah deret Tabel 2 itu catatan asli pemilik atau angka ilustrasi masih perlu dicek ke tim. Di aplikasi demo, data penjualan 16 minggu adalah data contoh.</p>
+</section>
+
+<!-- 8 -->
+<section class="step" data-step="8" aria-labelledby="h8">
+  <h2 id="h8"><small>Langkah 8</small>Coba sendiri: ubah angkanya</h2>
+  <p>Ganti penjualan 8 minggu di bawah. Semua langkah 1 sampai 7 ikut dihitung ulang.</p>
+  <div class="inputs" id="inputs"></div>
+  <div class="err" id="err" role="alert"></div>
+  <div class="btns">
+    <button class="btn primary" id="reset">Kembalikan ke Tabel 2</button>
+    <button class="btn" id="unstable">Contoh penjualan tidak stabil</button>
+  </div>
+  <p class="note">Contoh "tidak stabil" (10, 30, 15, 25, 12, 28, 18, 22) cuma angka karangan untuk perbandingan, bukan data Dopy. Rata-ratanya sama-sama 20 kg.</p>
+  <div class="fig" id="fig8"></div>
+  <table>
+    <thead><tr><th></th><th class="num">Tabel 2</th><th class="num">Data sekarang</th></tr></thead>
+    <tbody id="t8"></tbody>
+  </table>
+  <p id="s8msg"></p>
+</section>
+</main>
+</div>
+
+<div class="foot"><div class="in">
+  <button class="btn" id="prev">‹ Kembali</button>
+  <div class="pos" id="pos"></div>
+  <button class="btn primary" id="next">Lanjut ›</button>
+</div></div>
+
+<script>
+'use strict';
+const TABEL2 = [20, 18, 21, 19, 22, 20, 19, 21];
+const UNSTABLE = [10, 30, 15, 25, 12, 28, 18, 22];
+const Z = 1.65, LT = 1, STEPS = 8;
+const TONES = ['#8a4b25', '#b8672e', '#d08b4f', '#6b3f22', '#a0622f', '#c9895a', '#7d4a2a', '#e0a46c'];
+let data = TABEL2.slice();
+let step = 1;
+
+// ---------- numbers ----------
+function clean(x) { return Math.abs(x) < 1e-9 ? 0 : x; }
+// Indonesian format: decimal comma, trailing zeros trimmed, true minus sign
+function fmt(x, d = 3) {
+  x = clean(x);
+  let s = Math.abs(x).toFixed(d);
+  if (s.includes('.')) s = s.replace(/0+$/, '').replace(/\.$/, '');
+  if (s === '0') return '0';
+  return (x < 0 ? '−' : '') + s.replace('.', ',');
+}
+function fmtSigned(x, d = 3) { x = clean(x); return x > 0 ? '+' + fmt(x, d) : fmt(x, d); }
+function paren(x, d = 3) { x = clean(x); return x < 0 ? '(' + fmt(x, d) + ')' : fmt(x, d); }
+
+function compute(xs) {
+  const n = xs.length;
+  const sum = xs.reduce((a, b) => a + b, 0);
+  const mean = sum / n;
+  const dev = xs.map(x => x - mean);
+  const sq = dev.map(d => d * d);
+  const sqsum = sq.reduce((a, b) => a + b, 0);
+  const variance = sqsum / (n - 1);
+  const varN = sqsum / n;
+  const sd = Math.sqrt(variance);
+  const sdN = Math.sqrt(varN);
+  const ss = Z * sd * Math.sqrt(LT);
+  const rop = mean * LT + ss;
+  const lo = mean - sd, hi = mean + sd;
+  const inside = xs.filter(x => x >= lo - 1e-9 && x <= hi + 1e-9).length;
+  // shared y-axis for every chart
+  const minV = Math.min(...xs, lo), maxV = Math.max(...xs, rop);
+  const pad = (maxV - minV) * 0.12 + 0.5;
+  const yMin = Math.max(0, Math.floor(minV - pad)), yMax = Math.ceil(maxV + pad);
+  return { xs, n, sum, mean, dev, sq, sqsum, variance, varN, sd, sdN, ss, rop, lo, hi, inside, yMin, yMax };
+}
+window.compute = compute;
+
+// ---------- svg helpers ----------
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+function svgFor(host, W, H, label) {
+  host.innerHTML = '';
+  const s = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': label });
+  host.appendChild(s);
+  return s;
+}
+function widthOf(host) { return Math.max(330, Math.min(800, Math.round(host.clientWidth || 640))); }
+function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))); const f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+function line(s, x1, y1, x2, y2, cls, extra = {}) { return s.appendChild(el('line', { x1, y1, x2, y2, class: cls, ...extra })); }
+function txt(s, x, y, t, cls, extra = {}) {
+  // a CSS class's text-anchor beats the SVG attribute, so an explicit anchor goes into the style
+  const e = { ...extra };
+  if (e['text-anchor']) { e.style = `text-anchor:${e['text-anchor']};` + (e.style || ''); delete e['text-anchor']; }
+  return s.appendChild(el('text', { x, y, class: cls, ...e }, t));
+}
+function drawLen(e, len) { e.setAttribute('style', `--len:${len}`); e.classList.add('draw'); }
+
+// bar chart with optional overlays: mean, devs, band, rop
+function barChart(host, S, o) {
+  const W = widthOf(host), narrow = W < 520;
+  const H = narrow ? 282 : 322;
+  const m = { l: 34, r: narrow ? 62 : 84, t: 26, b: 44 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const s = svgFor(host, W, H, o.label);
+  const y = v => m.t + ph * (1 - (v - S.yMin) / (S.yMax - S.yMin));
+  const band = pw / S.n, bw = band * (narrow ? 0.62 : 0.56);
+  const cx = i => m.l + band * i + band / 2;
+  // grid + ticks
+  const st = niceStep((S.yMax - S.yMin) / 5);
+  for (let v = Math.ceil(S.yMin / st) * st; v <= S.yMax + 1e-9; v += st) {
+    line(s, m.l, y(v), m.l + pw, y(v), 'grid');
+    txt(s, m.l - 6, y(v) + 4, fmt(v, 2), 'tick', { 'text-anchor': 'end' });
+  }
+  txt(s, m.l - 6, 11, 'kg', 'tick', { 'text-anchor': 'end' });
+  // band behind bars
+  if (o.band) {
+    const r = s.appendChild(el('rect', { x: m.l, y: y(S.hi), width: pw, height: y(S.lo) - y(S.hi), fill: 'var(--band)', class: 'widen' }));
+    line(s, m.l, y(S.hi), m.l + pw, y(S.hi), '', { stroke: 'var(--up)', 'stroke-width': 1.2, 'stroke-dasharray': '3 3' });
+    line(s, m.l, y(S.lo), m.l + pw, y(S.lo), '', { stroke: 'var(--up)', 'stroke-width': 1.2, 'stroke-dasharray': '3 3' });
+    txt(s, m.l + pw + 6, y(S.hi) + 4, '+σ ' + fmt(S.hi, 2), 'rlab halo', { fill: 'var(--up)' });
+    txt(s, m.l + pw + 6, y(S.lo) + 4, '−σ ' + fmt(S.lo, 2), 'rlab halo', { fill: 'var(--up)' });
+  }
+  if (o.rop) {
+    s.appendChild(el('rect', { x: m.l, y: y(S.rop), width: pw, height: y(S.mean) - y(S.rop), fill: 'rgba(196,122,18,.14)', class: 'fade', style: 'animation-delay:.3s' }));
+  }
+  // bars
+  S.xs.forEach((v, i) => {
+    const out = o.band && (v < S.lo - 1e-9 || v > S.hi + 1e-9);
+    const top = y(Math.max(v, S.yMin)), base = y(S.yMin);
+    s.appendChild(el('rect', { x: cx(i) - bw / 2, y: top, width: bw, height: Math.max(0, base - top), rx: 3, class: 'bar grow' + (out ? ' out' : ''), style: `animation-delay:${i * 60}ms` }));
+    if (out) s.appendChild(el('rect', { x: cx(i) - bw / 2, y: top, width: bw, height: Math.max(0, base - top), rx: 3, fill: 'none', stroke: 'var(--down)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
+    txt(s, cx(i), H - m.b + 16, 'M' + (i + 1), 'wk');
+    txt(s, cx(i), H - m.b + 33, fmt(v, 2), 'wv');
+  });
+  // axis + break mark when the axis does not start at 0
+  line(s, m.l, m.t, m.l, m.t + ph, 'axis');
+  line(s, m.l, m.t + ph, m.l + pw, m.t + ph, 'axis');
+  if (S.yMin > 0) {
+    const by = m.t + ph - 9;
+    s.appendChild(el('path', { d: `M${m.l - 5},${by + 3} l10,-4 M${m.l - 5},${by + 8} l10,-4`, stroke: '#8d7a66', 'stroke-width': 1.3, fill: 'none' }));
+  }
+  // mean line
+  if (o.mean) {
+    const ml = line(s, m.l, y(S.mean), m.l + pw, y(S.mean), 'meanline');
+    drawLen(ml, pw);
+    txt(s, m.l + pw + 6, y(S.mean) + 4, 'd̄ = ' + fmt(S.mean, 2), 'rlab halo', { fill: 'var(--brown)' });
+  }
+  if (o.rop) {
+    const rl = line(s, m.l, y(S.rop), m.l + pw, y(S.rop), 'ropline fade', { style: 'animation-delay:.3s' });
+    txt(s, m.l + pw + 6, y(S.rop) + 4, 'ROP ' + fmt(S.rop, 2), 'rlab halo', { fill: 'var(--rop)' });
+    const midY = (y(S.rop) + y(S.mean)) / 2;
+    txt(s, m.l + 8, midY + 4, 'SS = ' + fmt(S.ss, 2) + ' kg', 'rlab halo fade', { fill: '#8a5408', style: 'animation-delay:.5s' });
+  }
+  // deviation arrows
+  if (o.devs) {
+    const defs = s.appendChild(el('defs'));
+    for (const [id, c] of [['au', 'var(--up)'], ['ad', 'var(--down)']]) {
+      const mk = defs.appendChild(el('marker', { id: id + host.id, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' }));
+      mk.appendChild(el('path', { d: 'M0,0 L10,5 L0,10 z', fill: c }));
+    }
+    S.dev.forEach((d, i) => {
+      d = clean(d);
+      const delay = `animation-delay:${300 + i * 110}ms`;
+      const y0 = y(S.mean), y1 = y(S.xs[i]);
+      if (d === 0) {
+        s.appendChild(el('circle', { cx: cx(i), cy: y0, r: 4, fill: 'var(--brown)', class: 'pop', style: delay }));
+        txt(s, cx(i), y0 - 9, '0', 'dl halo pop', { style: delay });
+        return;
+      }
+      const c = d > 0 ? 'var(--up)' : 'var(--down)';
+      const a = line(s, cx(i), y0, cx(i), y1, '', { stroke: c, 'stroke-width': 3.5, 'marker-end': `url(#${d > 0 ? 'au' : 'ad'}${host.id})` });
+      a.setAttribute('style', `--len:${Math.abs(y1 - y0)};${delay}`); a.classList.add('draw');
+      const span = Math.abs(y1 - y0);
+      const ly = d > 0 ? y1 - 8 : (span >= 20 ? (y0 + y1) / 2 + 5 : y1 + 16);
+      txt(s, cx(i) + (d < 0 && span >= 20 ? 0 : 0), ly, fmtSigned(d, 2), 'dl halo pop', { fill: c, style: delay });
+    });
+  }
+  return s;
+}
+
+// step 3: squares + stacked total
+function squaresFig(host, S) {
+  const W = widthOf(host), narrow = W < 520;
+  const abs = S.dev.map(d => Math.abs(clean(d)));
+  const gap = narrow ? 8 : 14, zeroW = 18;
+  const zeros = abs.filter(a => a === 0).length;
+  const sumAbs = abs.reduce((a, b) => a + b, 0) || 1;
+  const maxAbs = Math.max(...abs) || 1;
+  const u = Math.min((W - 10 - gap * 7 - zeros * zeroW) / sumAbs, (narrow ? 80 : 110) / maxAbs, narrow ? 34 : 46);
+  const side = abs.map(a => a * u);
+  const rowH = Math.max(...side, 20);
+  const top = 10, baseY = top + rowH;
+  const stackY = baseY + 74, stackH = 34;
+  const H = stackY + stackH + 34;
+  const s = svgFor(host, W, H, 'Kuadrat selisih tiap minggu digambar sebagai kotak, lalu digabung');
+  const rowW = abs.reduce((t, a, i) => t + (a === 0 ? zeroW : side[i]), 0) + gap * 7;
+  let x = Math.max(5, (W - rowW) / 2);
+  abs.forEach((a, i) => {
+    const w = a === 0 ? zeroW : side[i];
+    const cx = x + w / 2, delay = `animation-delay:${i * 120}ms`;
+    if (a === 0) {
+      s.appendChild(el('circle', { cx, cy: baseY - 4, r: 3.5, fill: 'var(--muted)', class: 'pop', style: delay }));
+    } else {
+      const g = s.appendChild(el('g', { class: 'pop', style: delay }));
+      g.appendChild(el('rect', { x, y: baseY - side[i], width: side[i], height: side[i], fill: TONES[i], rx: 2 }));
+      if (a <= 15) for (let k = 1; k < a; k++) {
+        g.appendChild(el('line', { x1: x + k * u, y1: baseY - side[i], x2: x + k * u, y2: baseY, stroke: 'rgba(255,255,255,.55)', 'stroke-width': 1 }));
+        g.appendChild(el('line', { x1: x, y1: baseY - k * u, x2: x + side[i], y2: baseY - k * u, stroke: 'rgba(255,255,255,.55)', 'stroke-width': 1 }));
+      }
+    }
+    txt(s, cx, baseY + 16, 'M' + (i + 1), 'wk');
+    txt(s, cx, baseY + 32, paren(S.dev[i], 2) + '²', 'wk', { style: 'font-size:11px' });
+    txt(s, cx, baseY + 49, fmt(S.sq[i], 2), 'wv', { fill: 'var(--brown)' });
+    x += w + gap;
+  });
+  // stacked total (same area, laid in one strip)
+  const tw = W - 10;
+  txt(s, 5, stackY - 8, 'Semua kotak digabung jadi satu:', 'wk', { 'text-anchor': 'start', style: 'font-size:12px;font-weight:700;fill:var(--brown)' });
+  let sx = 5;
+  S.sq.forEach((q, i) => {
+    if (q <= 1e-12) return;
+    const w = tw * q / (S.sqsum || 1);
+    s.appendChild(el('rect', { x: sx, y: stackY, width: Math.max(w - 1, 0.5), height: stackH, fill: TONES[i], class: 'widen', style: `animation-delay:${900 + i * 90}ms` }));
+    if (w > 22) txt(s, sx + w / 2, stackY + stackH / 2 + 5, fmt(q, 1), 'dl', { fill: '#fff', class: 'dl fade', style: `animation-delay:${1000 + i * 90}ms` });
+    sx += w;
+  });
+  txt(s, W - 5, stackY + stackH + 22, 'total = ' + fmt(S.sqsum, 3), 'wv', { 'text-anchor': 'end', fill: 'var(--brown)', style: 'font-size:14px' });
+}
+
+// step 4: the same strip cut into n-1 and into n pieces
+function splitFig(host, S) {
+  const W = widthOf(host), tw = W - 10, h = 30;
+  const H = 150;
+  const s = svgFor(host, W, H, 'Total luas dibagi n minus 1 dan dibagi n');
+  const rows = [[S.n - 1, S.variance, 'bagi ' + (S.n - 1), 14], [S.n, S.varN, 'bagi ' + S.n, 84]];
+  rows.forEach(([k, v, lab, y0], r) => {
+    txt(s, 5, y0 + 4, `${fmt(S.sqsum, 3)} ${lab === 'bagi ' + (S.n - 1) ? '÷ ' + (S.n - 1) : '÷ ' + S.n} → tiap potong ${fmt(v, 3)}`, 'wk', { 'text-anchor': 'start', style: `font-size:12.5px;font-weight:700;fill:${r ? 'var(--muted)' : 'var(--up)'}` });
+    for (let j = 0; j < k; j++) {
+      const w = tw / k;
+      s.appendChild(el('rect', { x: 5 + j * w + 1, y: y0 + 12, width: w - 2, height: h, rx: 3, fill: r ? '#d7c3ad' : TONES[j % TONES.length], class: 'widen', style: `animation-delay:${r * 400 + j * 70}ms` }));
+      if (w > 34) txt(s, 5 + j * w + w / 2, y0 + 12 + h / 2 + 5, fmt(v, w > 60 ? 3 : 1), 'dl', { fill: r ? 'var(--espresso)' : '#fff', class: 'dl fade', style: `animation-delay:${r * 400 + 300 + j * 70}ms;font-size:12px` });
+    }
+  });
+}
+
+// step 5: square of area = variance, side = sigma
+function rootFig(host, S) {
+  const W = widthOf(host);
+  const u = Math.min(70, 130 / Math.max(S.sd, 0.01));
+  const side = S.sd * u, H = Math.max(side, 40) + 30;
+  const s = svgFor(host, W, H, 'Kotak dengan luas sama dengan varians, sisinya adalah sigma');
+  const x0 = 10, y0 = 8;
+  s.appendChild(el('rect', { x: x0, y: y0, width: side, height: side, fill: 'var(--latte)', stroke: 'var(--brown)', 'stroke-width': 2, class: 'pop' }));
+  txt(s, x0 + side / 2, y0 + side / 2 + 5, 'luas ' + fmt(S.variance, 3), 'dl', { style: 'font-size:12px', fill: 'var(--espresso)' });
+  const b = line(s, x0, y0 + side + 12, x0 + side, y0 + side + 12, '', { stroke: 'var(--up)', 'stroke-width': 3 });
+  txt(s, x0, y0 + side + 27, 'sisi = σ = ' + fmt(S.sd, 3) + ' kg', 'dl', { 'text-anchor': 'start', fill: 'var(--up)', style: 'font-size:12.5px' });
+  const tx = x0 + Math.max(side, 120) + 24;
+  if (W - tx > 150) {
+    txt(s, tx, y0 + 22, 'Varians = ' + fmt(S.variance, 3) + ' kg²', 'wk', { 'text-anchor': 'start', style: 'font-size:13px;fill:var(--espresso)' });
+    txt(s, tx, y0 + 44, 'σ = √' + fmt(S.variance, 3) + ' = ' + fmt(S.sd, 3) + ' kg', 'wk', { 'text-anchor': 'start', style: 'font-size:13px;font-weight:700;fill:var(--up)' });
+    txt(s, tx, y0 + 66, 'cek: ' + fmt(S.sd, 3) + ' × ' + fmt(S.sd, 3) + ' ≈ ' + fmt(S.sd * S.sd, 3), 'wk', { 'text-anchor': 'start', style: 'font-size:12px' });
+  }
+}
+
+// ---------- page ----------
+const $ = id => document.getElementById(id);
+const setAll = (cls, v) => document.querySelectorAll('.' + cls).forEach(e => e.textContent = v);
+const BASE = compute(TABEL2);
+
+function isTabel2() { return data.every((v, i) => Math.abs(v - TABEL2[i]) < 1e-12); }
+
+function fillText(S) {
+  $('chips').innerHTML = S.xs.map((v, i) => `<span class="chip"><b>M${i + 1}</b>${fmt(v, 2)}</span>`).join('');
+  const t2 = isTabel2();
+  $('src').textContent = t2 ? 'Tabel 2' : 'data diubah (bukan Tabel 2)';
+  $('src').classList.toggle('changed', !t2);
+  // 1
+  $('s1sum').textContent = S.xs.map(v => fmt(v, 2)).join(' + ') + ' = ' + fmt(S.sum, 2);
+  $('s1div').textContent = fmt(S.sum, 2) + ' ÷ ' + S.n;
+  $('s1mean').textContent = fmt(S.mean, 3);
+  $('axisnote1').textContent = S.yMin > 0 ? `Sumbu kg sengaja dimulai dari ${fmt(S.yMin, 2)}, bukan 0 (tanda patah di sumbu), supaya selisih antar-minggu kelihatan jelas.` : '';
+  // 2
+  $('t2').innerHTML = S.xs.map((v, i) => {
+    const d = clean(S.dev[i]);
+    return `<tr><td>${i + 1}</td><td class="num">${fmt(v, 2)}</td><td class="num ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${fmt(v, 2)} − ${fmt(S.mean, 3)} = ${fmtSigned(d, 3)}</td></tr>`;
+  }).join('');
+  $('s2list').textContent = S.dev.map((d, i) => i ? paren(d, 3) : fmt(d, 3)).join(' + ');
+  $('s2sum').textContent = fmt(S.dev.reduce((a, b) => a + b, 0), 3);
+  // 3
+  $('s3list').textContent = S.sq.map(q => fmt(q, 3)).join(' + ');
+  $('s3sum').textContent = fmt(S.sqsum, 3);
+  // 4
+  setAll('nm1', String(S.n - 1)); setAll('nn', String(S.n));
+  $('s4sum1').textContent = fmt(S.sqsum, 3); $('s4sum2').textContent = fmt(S.sqsum, 3);
+  $('s4var').textContent = fmt(S.variance, 3); $('s4varn').textContent = fmt(S.varN, 3);
+  // 5
+  $('s5var').textContent = fmt(S.variance, 3); $('s5sd').textContent = fmt(S.sd, 3);
+  $('s5varn').textContent = fmt(S.varN, 3); $('s5sdn').textContent = fmt(S.sdN, 3);
+  $('s5lo').textContent = fmt(S.lo, 2); $('s5hi').textContent = fmt(S.hi, 2);
+  $('s5in').textContent = String(S.inside);
+  const outs = S.xs.map((v, i) => (v < S.lo - 1e-9 || v > S.hi + 1e-9) ? `M${i + 1} (${fmt(v, 2)})` : null).filter(Boolean);
+  $('s5out').textContent = outs.length ? '; yang di luar: ' + outs.join(', ') : '';
+  // 6
+  setAll('sdv', fmt(S.sd, 3)); setAll('meanv', fmt(S.mean, 3)); setAll('ssv', fmt(S.ss, 2)); setAll('varv', fmt(S.variance, 3)); setAll('sqsum', fmt(S.sqsum, 3));
+  $('s6ss').textContent = fmt(S.ss, 2); $('s6rop').textContent = fmt(S.rop, 2);
+  // 7
+  $('kalimat').innerHTML = `"Simpangan baku (σ) mengukur seberapa jauh penjualan mingguan biasanya meleset dari rata-ratanya. Untuk Roast Arabika 200 g, rata-ratanya ${fmt(S.mean, 3)} kg per minggu dengan σ = ${fmt(S.sd, 3)} kg, jadi penjualan normalnya sekitar ${fmt(S.lo, 2)} sampai ${fmt(S.hi, 2)} kg. Kami memakai simpangan baku sampel, dibagi n − 1, karena ${S.n} minggu itu hanya sampel. σ ini masuk ke safety stock: SS = 1,65 × ${fmt(S.sd, 3)} × √1 = ${fmt(S.ss, 2)} kg, sehingga ROP = ${fmt(S.mean, 3)} + ${fmt(S.ss, 2)} = ${fmt(S.rop, 2)} kg. Kalau stok roast turun di bawah ${fmt(S.rop, 2)} kg, waktunya sangrai."`;
+  $('kalimatnote').textContent = t2 ? 'Angka di kalimat ini dari deret Tabel 2.' : 'Perhatian: data sedang diubah, jadi angka di kalimat ini BUKAN angka Tabel 2. Tekan "Kembalikan ke Tabel 2" di langkah 8 sebelum presentasi.';
+  // 8
+  const rows = [['Rata-rata d̄ (kg)', 'mean', 3], ['Σ(D − d̄)²', 'sqsum', 3], ['Varians (÷ n − 1)', 'variance', 3], ['σ (kg)', 'sd', 3], ['Pita ±σ (kg)', null], ['Minggu di dalam pita', 'inside', 0], ['Safety stock (kg)', 'ss', 2], ['ROP (kg)', 'rop', 2]];
+  $('t8').innerHTML = rows.map(([k, f, d]) => {
+    const a = f ? fmt(BASE[f], d) : `${fmt(BASE.lo, 2)}–${fmt(BASE.hi, 2)}`;
+    const b = f ? fmt(S[f], d) : `${fmt(S.lo, 2)}–${fmt(S.hi, 2)}`;
+    return `<tr><td>${k}</td><td class="num">${a}</td><td class="num" data-k="${f || 'band'}"><b>${b}</b></td></tr>`;
+  }).join('');
+  const r = S.sd / BASE.sd;
+  $('s8msg').innerHTML = t2 ? 'Ini data Tabel 2. Coba tombol <b>Contoh penjualan tidak stabil</b> untuk membandingkan.'
+    : `σ sekarang <b>${fmt(S.sd, 3)} kg</b>, kira-kira <b>${fmt(r, 1)} kali</b> σ Tabel 2. Safety stock ikut jadi <b>${fmt(S.ss, 2)} kg</b> (Tabel 2: ${fmt(BASE.ss, 2)} kg): makin naik-turun penjualannya, makin besar cadangan yang perlu disiapkan.`;
+}
+
+function drawStep(n) {
+  const S = compute(data);
+  const sec = document.querySelector(`section[data-step="${n}"]`);
+  sec.classList.remove('play'); void sec.offsetWidth; sec.classList.add('play');
+  if (n === 1) barChart($('fig1'), S, { mean: true, label: 'Grafik batang penjualan 8 minggu dengan garis rata-rata' });
+  if (n === 2) barChart($('fig2'), S, { mean: true, devs: true, label: 'Selisih tiap minggu terhadap rata-rata' });
+  if (n === 3) squaresFig($('fig3'), S);
+  if (n === 4) splitFig($('fig4'), S);
+  if (n === 5) { rootFig($('fig5a'), S); barChart($('fig5'), S, { mean: true, band: true, label: 'Pita rata-rata plus minus sigma' }); }
+  if (n === 6) barChart($('fig6'), S, { mean: true, rop: true, label: 'Garis rata-rata, safety stock dan ROP' });
+  if (n === 8) barChart($('fig8'), S, { mean: true, band: true, rop: true, label: 'Data sekarang dengan pita sigma dan ROP' });
+}
+
+function refresh() { fillText(compute(data)); drawStep(step); }
+
+function goStep(n) {
+  step = Math.min(STEPS, Math.max(1, n));
+  document.querySelectorAll('section.step').forEach(s => s.classList.toggle('active', +s.dataset.step === step));
+  document.querySelectorAll('#dots button').forEach((b, i) => {
+    b.toggleAttribute('aria-current', false);
+    if (i + 1 === step) b.setAttribute('aria-current', 'step');
+    b.classList.toggle('done', i + 1 < step);
+  });
+  $('prev').disabled = step === 1; $('next').disabled = step === STEPS;
+  $('pos').textContent = `Langkah ${step} dari ${STEPS}`;
+  try { history.replaceState(null, '', '#langkah-' + step); } catch (e) {}
+  drawStep(step);
+  window.scrollTo(0, 0);
+}
+window.goStep = goStep;
+
+function setData(xs) {
+  data = xs.slice();
+  document.querySelectorAll('#inputs input').forEach((inp, i) => { inp.value = String(data[i]).replace('.', ','); inp.classList.remove('bad'); });
+  $('err').textContent = '';
+  refresh();
+}
+window.setData = setData;
+
+function readInputs() {
+  const ins = [...document.querySelectorAll('#inputs input')];
+  const vals = ins.map(inp => {
+    const t = inp.value.trim().replace(',', '.');
+    const v = t === '' ? NaN : Number(t);
+    const ok = Number.isFinite(v) && v >= 0 && v <= 100000;
+    inp.classList.toggle('bad', !ok);
+    return ok ? v : null;
+  });
+  if (vals.some(v => v === null)) { $('err').textContent = 'Isi semua minggu dengan angka 0 atau lebih (pakai koma untuk desimal). Hitungan memakai angka terakhir yang benar.'; return; }
+  $('err').textContent = '';
+  data = vals; refresh();
+}
+
+// build controls
+const dots = $('dots');
+const names = ['Rata-rata', 'Selisih', 'Kuadrat', 'Varians', 'Akar σ', 'SS & ROP', 'Simbol', 'Coba'];
+for (let i = 1; i <= STEPS; i++) {
+  const b = document.createElement('button');
+  b.textContent = i; b.title = `Langkah ${i}: ${names[i - 1]}`; b.setAttribute('aria-label', b.title);
+  b.onclick = () => goStep(i);
+  dots.appendChild(b);
+}
+const inputs = $('inputs');
+TABEL2.forEach((v, i) => {
+  const l = document.createElement('label');
+  l.innerHTML = `M${i + 1}<input inputmode="decimal" aria-label="Penjualan minggu ${i + 1} (kg)" value="${v}">`;
+  inputs.appendChild(l);
+});
+inputs.addEventListener('input', readInputs);
+$('reset').onclick = () => setData(TABEL2);
+$('unstable').onclick = () => setData(UNSTABLE);
+$('prev').onclick = () => goStep(step - 1);
+$('next').onclick = () => goStep(step + 1);
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') goStep(step + 1);
+  if (e.key === 'ArrowLeft') goStep(step - 1);
+});
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => drawStep(step), 150); });
+
+fillText(compute(data));
+const h = /#langkah-(\d)/.exec(location.hash);
+goStep(h ? +h[1] : 1);
+</script>
+</body>
+</html>
